@@ -35,13 +35,6 @@ int Perror(char *);
 void mvwaddstr_fill(WINDOW *, int, int, char *, int);
 void abend(int, char *);
 int nf_error(int, char *);
-void set_chyron_key(Chyron *, int, char *, int);
-bool is_set_chyron_key(Chyron *, int);
-void unset_chyron_key(Chyron *, int);
-void compile_chyron(Chyron *);
-int get_chyron_key(Chyron *, int);
-Chyron *new_chyron();
-Chyron *destroy_chyron(Chyron *chyron);
 int click_y;
 int click_x;
 void list_colors();
@@ -53,10 +46,20 @@ RGB xterm256_idx_to_rgb(int);
 int rgb_to_curses_clr(RGB *);
 int rgb_to_xterm256_idx(RGB *);
 void apply_gamma(RGB *);
+
+Chyron *new_chyron();
+void set_chyron_key(Chyron *, int, char *, int);
+bool is_set_chyron_key(Chyron *, int);
+void unset_chyron_key(Chyron *, int);
+void compile_chyron(Chyron *);
+int get_chyron_key(Chyron *, int);
+Chyron *destroy_chyron(Chyron *chyron);
+
 Chyron *wait_mk_chyron();
 WINDOW *wait_mk_win(Chyron *, char *);
 int wait_continue(WINDOW *, Chyron *, int);
 bool wait_destroy(Chyron *);
+
 int xwgetch(WINDOW *, Chyron *, int);
 
 bool init_clr_palette(SIO *);
@@ -160,6 +163,7 @@ int clr_pair_cnt = 1;
 cchar_t CCC_NORM;
 cchar_t CCC_BOX;
 cchar_t CCC_REVERSE;
+cchar_t CCC_REVERSE_HIGHLIGHT;
 cchar_t CCC_LN;
 /** Global file/pipe numbers */
 int tty_fd, pipe_in, pipe_out;
@@ -251,7 +255,9 @@ bool is_set_chyron_key(Chyron *chyron, int k) {
    first character of the text to '\0'.
 */
 void set_chyron_key(Chyron *chyron, int k, char *s, int kc) {
+
     if (*s != '\0')
+
         ssnprintf(chyron->key[k]->text, CHYRON_KEY_MAXLEN - 1, "%s", s);
     else
         chyron->key[k]->text[0] = '\0';
@@ -328,6 +334,7 @@ int get_chyron_key(Chyron *chyron, int x) {
     2. opens a terminal device for NCurses screen IO
     3. replaces STDERR_FILENO with terminal file descriptor
     @endcode */
+
 bool open_curses(SIO *sio) {
     char tmp_str[MAXLEN];
     char emsg0[MAXLEN];
@@ -388,11 +395,13 @@ bool open_curses(SIO *sio) {
 
     cp_norm = get_clr_pair(CLR_FG, CLR_BG);
     cp_reverse = get_clr_pair(CLR_BG, CLR_FG);
+    // cp_reverse_highlight = get_clr_pair(CLR_YELLOW, CLR_FG);
     cp_box = get_clr_pair(CLR_BO, CLR_BG);
     cp_ln = get_clr_pair(CLR_LN, CLR_LN_BG);
 
     CCC_NORM = mkccc(cp_norm);
     CCC_REVERSE = mkccc(cp_reverse);
+    // CCC_REVERSE_HIGHLIGHT = mkccc(cp_reverse_highlight);
     CCC_BOX = mkccc(cp_box);
     CCC_LN = mkccc(cp_ln);
     noecho();
