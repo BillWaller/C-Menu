@@ -1,113 +1,30 @@
 # @file Makefile
 # @brief Makefile for C-Menu application suite
 # @author Bill Waller
-# Copyright (c) 2025
+# Copyright (c) 2026
 # MIT License
 # billxwaller@gmail.com
-# @date 2026-03-25
+# @date 2026-06-10
 #
-# Before using this makefile, please EDIT THE FOLLOWING VARIABLES to match your 
-# system configuration.
-#
-#
-ifeq ($(CMENU_HOME),)
+ifneq ($(CMENU_HOME),)
 	CMENU_HOME = $(HOME)/menuapp
 endif
-DISPLAY_MANIFEST ?= 0
-#
-# PAM authentication is generally recommended for RSH, as it provides better 
-# security and is more widely supported. If you choose to use PAM 
-# authentication, you can enable it by uncommenting the following line:
-#
-RSH_CFLAGS = -DRSH_PAM
-#
-# Uncomment the following line to enable static linking of rsh
-# RSH_LD = -static
-# 
-# RSH_LD and -DRSH_SSH: If compiling with RSH_LD -static and -DRSH_SSH, you will
-# need to ensure that libssh.a is available on your system and that it is 
-# compatible with static linking. This may require additional dependencies and 
-# configuration, so please consult the documentation for libssh and your 
-# system's package manager for more information.
-#
-CFLAGS = -Ofast -flto -pthread -s
-LINKOPT = -pthread -flto
-#   -DLF_DEBUG \
-# CFLAGS = -Ofast \
-#    -march=native -flto -pthread -fno-omit-frame-pointer
-#
-# Uncomment the following line to enable NCurses Debugging with immedok(true).
-# CFLAGS=-O0 -ggdb -rdynamic -DDEBUG_LOG -DDEBUG_IMMEDOK -DDEBUG_RESIZE
-# -DEBUG_IMMEDOK will cause the screen to update immediately after each change, 
-#  which can be helpful for debugging screen drawing issues. However, it may 
-#  also cause performance issues, so it is not recommended for production 
-#  builds.
-#
-# -rdynamic passes -export-dynamic to the linker, which allows the symbols from
-#   the executable to be available for dynamic linking. This is necessary for 
-#   debugging with tools like gdb, as it allows gdb to access the symbols and 
-#   functions defined in the executable. Without -rdynamic, gdb may not be able 
-#   to access the symbols, making it more difficult to debug the program. 
-#   However, it may also increase the size of the executable and may not be 
-#   necessary for production builds, so it is typically used only for debugging 
-#   purposes.
-#
-# Standard Debugging Flags
-# CFLAGS=-O0 -g3 -pthread -fno-omit-frame-pointer -rdynamic
-# -DDEUBG_IMMEDOK
-# LINKOPT = -pthread
-# CFLAGS=-DDEBUG_RESIZE -DDEUBG_IMMEDOK -DDEBUG_LOG
-#
-# Helgrind Debugging Flags
-# CFLAGS=-O0 -g -pthread
-#
-# CFLAGS=-g -O3 -fsanitize=thread
-#
-# CFLAGS=-g -O3 -fsanitize=address -fsanitize=leak -fno-omit-frame-pointer \
-# -fno-sanitize-recover=all
-#
-#  Uncomment the following line to enable Address Sanitizer, Leak Sanitizer, and 
-#  Undefined Behavior Sanitizer.
-# -fsanitize=address fsanitize=leak
-# -fsanitize=undefined
-# -fno-omit-frame-pointer
-# -fno-sanitize-recover=all
-#
-# Uncomment the following line to enable debugging
-# CFLAGS=-O0 -g3 -pthread
-# -rdynamic
-# -DDEBUG_IMMEDOK
-# Additional debugging flags for C-Menu
-#	-DDEBUG_IMMEDOK -DDEBUG_RESIZE -DDEBUG_LOG
-# Add -gp for profiling
-# CFLAGS=-O0 -gp -rdynamic -DDEBUG_IMMEDOK -DDEBUG_RESIZE -DDEBUG_LOG
-# Additional flags for debugging with Address Sanitizer
-# ASAN_FLAGS=-no-pie -fsanitize=address -fsanitize=leak -fno-omit-frame-pointer 
-# -fno-sanitize-recover=all
-# CFLAGS=-O3 -g -fno-omit-frame-pointer -rdynamic
-# $(ASAN_FLAGS)
-# LIBASAN=-lasan $(ASAN_FLAGS)
-#	$(ASAN_FLAGS)
-#	-fsanitize=address -fsanitize=leak -fno-omit-frame-pointer \
-#	-fno-sanitize-recover=all
-# LIBASAN=-lasan $(ASAN_FLAGS)
-# export LD_PRELOAD=/usr/lib64/libasan.so.8
-# export ASAN_OPTIONS="log_path=asan.log:detect_leaks=1:color=never"
-#
-# Uncomment the following line to enable coverage.
-# CFLAGS=--coverage -O0 -ggdb -rdynamic -DNCDEBUG
-#
-# There should be no need to edit below this line unless you are developing 
-# C-Menu.
+DISPLAY_MANIFEST=0
+BUILD_TYPE=Debug
+ifeq ($(BUILD_TYPE), Release)
+	CFLAGS = -Ofast -flto -pthread
+	LINKOPT = -pthread -flto
+else
+	CFLAGS = -O0 -g3 -pthread -fno-omit-frame-pointer -rdynamic
+	LINKOPT = -pthread
+endif
+#	-DDEUBG_IMMEDOK
 #
 MAJOR=0
 MINOR=2
 PATCH=9
 VERSION=$(MAJOR).$(MINOR).$(PATCH)
-
 SYSDATE := $(shell date -u +"%Y-%m-%dT%H:%M:%SZ")
-
-
 LIB_DIR=/usr/lib64
 LIB_SHARED=libcm.so
 LIB_STATIC=libcm.a
@@ -117,15 +34,12 @@ BIN_DIR=$(CMENU_HOME)/bin
 MAN_DIR=$(CMENU_HOME)/man/man1
 RPATH=.:$(CMENU_LIB_DIR):$(LIB_DIR)
 PAM_DIR=/etc/pam.d
-
 INC_DIRS=./include
-
-# CX=-std=gnu23
 CX=-std=c23
-CC=gcc $(CX) $(CFLAGS) -Wall -Wextra -I$(INC_DIRS)
+CC=gcc $(CX) -Wall -Wextra -I$(INC_DIRS) $(CFLAGS)
 
-BINEXES=menu form pick view ckeys whence rsh_pam rsh_static rsh iloan \
-	  amort enterchr enterstr lf stripansi detach
+BINEXES=menu form pick view ckeys whence rsh rsh_static rsh_pam \
+		iloan amort enterchr enterstr lf stripansi detach
 
 MANPAGES=cmenu.1.gz lf.1.gz rsh.1.gz
 
@@ -133,13 +47,14 @@ LIB_SRCS=dwin.c futil.c scriou.c exec.c sig.c
 LIB_OBJS = $(LIB_SRCS:.c=.o)
 
 COMMON_HDRS=include/cm.h include/common.h include/menu.h \
-		include/form.h include/pick.h include/view.h include/version.h
+		include/form.h include/pick.h include/view.h include/version.h \
+		include/version.h.in
 COMMON_SRCS=menu_engine.c parse_menu_desc.c curskeys.c \
 			fields.c form_engine.c init.c init_view.c mem.c \
 			pick_engine.c popups.c view_engine.c
 COMMON_OBJS=$(COMMON_SRCS:.c=.o)
 
-LIBS = $(LIBASAN) $(LINKOPT) -L. -lcm -lncursesw -ltinfo -lm -luring -Wl,-rpath,$(RPATH)
+LIBS = $(LINKOPT) -L. -lcm -lncursesw -ltinfo -lm -luring -Wl,-rpath,$(RPATH)
 
 .PHONY: all config help install install_man clean uninstall helgrind valgrind
 
@@ -148,6 +63,7 @@ all:	$(LIB_SHARED) $(LIB_STATIC) $(BINEXES) CMenu.conf
 
 config:
 	@echo "   Build Date $(SYSDATE)"
+	@echo "   Build Type $(BUILD_TYPE)"
 	@echo "   CMENU_HOME $(CMENU_HOME)"
 	@echo "    BUILD_DIR $(BUILD_DIR)"
 	@echo "      VERSION $(VERSION)"
@@ -193,32 +109,26 @@ ckeys:	menu
 
 man: $(MANPAGES)
 
-enterchr:	enterchr.o $(LIB_SHARED)
-	$(CC) $< -o $@ $(LIBS)
-
-enterstr:	enterstr.o $(LIB_SHARED)
-	$(CC) $< -o $@ $(LIBS)
-
-whence:	whence.o $(LIB_SHARED)
-	$(CC) $< -o $@ $(LIBS)
-
-iloan:	iloan.o $(LIB_SHARED)
-	$(CC) $< -o $@ $(LIBS)
+rsh_static:	rsh.c
+	$(CC) $(RSH_CFLAGS) -static $< -o $@
 
 rsh_pam:	rsh.c
-	$(CC) -DRSH_PAM $< -o $(@) -lpam -lpam_misc
+	$(CC) -DRSH_PAM $(RSH_CFLAGS) $< -o $@ -lpam -lpam_misc
 
-rsh_static:	rsh.c
-	$(CC) -static $< -o $(@) -s
-
-rsh:	rsh.c
-	$(CC) $< -o $(@)
-
-lf: lf.c $(LIB_SHARED)
+%:	%.c $(LIB_SHARED)
 	$(CC) $< -o $@ $(LIBS)
 
-%:	%.o $(LIB_SHARED)
-	$(CC) $< -o $@ $(LIBS)
+%.o:	%.c
+	$(CC) 	-c $< -fPIC -o $@
+
+$(LIB_SHARED): $(LIB_OBJS)
+	$(CC) 	-shared -o $@ $^
+
+$(LIB_STATIC): $(LIB_OBJS)
+	ar rcs $@ $^
+
+CMenu.conf:
+	echo $(CMENU_LIB_DIR) >CMenu.conf
 
 cmenu.1.gz:	../docs/cmenu.md
 	pandoc -f markdown-smart -standalone --to man ../docs/cmenu.md -o cmenu.1
@@ -232,39 +142,15 @@ rsh.1.gz:	../docs/rsh.md
 	pandoc -f markdown-smart -standalone --to man ../docs/rsh.md -o rsh.1
 	gzip -f rsh.1
 
-stripansi:	include/cm.h stripansi.o $(LIB_SHARED)
-	$(CC) stripansi.o -o $@ $(LIBS)
-
-detach:	detach.c $(LIB_SHARED)
-	$(CC) detach.c -o $@ $(LIBS)
-
-CMenu.conf:
-	echo $(CMENU_LIB_DIR) >CMenu.conf
-
-$(LIB_SHARED): $(LIB_OBJS)
-	$(CC) 	-shared -o $@ $^
-
-$(LIB_STATIC): $(LIB_OBJS)
-	ar rcs $@ $^
-
-%.o:	%.c
-	$(CC) -c $< -fPIC -o $@
-
 clean:
 	rm -rf $(BINEXES) $(CFLOW_OUTPUT) .user_id .group_id core scan-build* \
 	CMenu.conf manifest.txt manifest.ls perf.* x xx* *.[aeos] *.diff *.so \
 	*.cflow *.gc.. *.out *.1 *.1.gz CMakeFiles cmake_install.cmake \
-   	CMakeCache.txt CMakefile
-
-test: snippets/strings_test1.c
-	$(CC) -o test_strings snippets/strings_test1.c $(LIBS)
+   	CMakeCache.txt CMakefile CMAKE_BUILD_TYPE=Debug
 
 helgrind: lf
 	valgrind --tool=helgrind --log-file=helgrind.out -s ./lf -H -L -T6 /home/bill 1>/dev/null 2>/dev/null
 
-# Run Valgrind with the project suppression file.
-# Any remaining output after applying suppressions indicates a real leak.
-# See docs/valgrind.md for full details.
 valgrind: lf
 	valgrind -v \
     	--log-file=valgrind.out \
@@ -279,35 +165,21 @@ valgrind: lf
 
 install:
 	rm -f	$(CMENU_LIB_DIR)/libcm*
-	install -CDp include/cm.h -t $(CMENU_HOME)/include
-	install -CDp include/common.h -t $(CMENU_HOME)/include
-	install -CDp include/form.h -t $(CMENU_HOME)/include
-	install -CDp include/menu.h -t $(CMENU_HOME)/include
-	install -CDp include/pick.h -t $(CMENU_HOME)/include
-	install -CDp include/view.h -t $(CMENU_HOME)/include
-	install -CDp menu	-t $(BIN_DIR)
-	install -CDp whence	-t $(BIN_DIR)
-	install -CDp lf     -t $(BIN_DIR)
-	install -Dp  rsh_pam	-t $(BIN_DIR)	-o root -g root -m 6711
-	install -Dp  rsh_static	-t $(BIN_DIR)	-o root -g root -m 6711
-	install -Dp  rsh	-t $(BIN_DIR)	-o root -g root -m 6711
-	install -CDp enterchr	-t $(BIN_DIR)
-	install -CDp enterstr	-t	$(BIN_DIR)
-	install -CDp iloan	-t $(BIN_DIR)
-	install -CDp amort	-t $(BIN_DIR)
-	install -CDp stripansi	-t $(BIN_DIR)
-	install -CDp detach		-t $(BIN_DIR)
-	install -CDp rsh-auth-pc -t $(PAM_DIR) -o root	-g root -m 0644
+	install -CDp 	$(COMMON_HDRS)	-t $(CMENU_HOME)/include
+	install -CDp	menu whence lf detach enterchr \
+					enterstr iloan amort stripansi -t $(BIN_DIR)
+	install -Dp -o root -g root -m 6711	rsh rsh_static rsh_pam -t $(BIN_DIR)
 	install -CDp $(LIB_STATIC) -t $(CMENU_LIB_DIR)
 	install	-CDp $(LIB_SHARED) -T $(CMENU_LIB_DIR)/$(LIB_SHARED).$(VERSION)
 	install -CDp CMenu.conf -t /etc/ld.so.conf.d
+	install -CDp rsh-auth-pc -t $(PAM_DIR) -o root -g root -m 644
+	ln	-sf	$(PAM_DIR)/rsh-auth-pc $(PAM_DIR)/rsh-auth
 	ln	-sf	$(CMENU_LIB_DIR)/$(LIB_SHARED).$(VERSION) $(CMENU_LIB_DIR)/$(LIB_SHARED)
 	ln	-sf	$(CMENU_LIB_DIR)/$(LIB_SHARED).$(VERSION) $(CMENU_LIB_DIR)/$(LIB_SHARED).$(MAJOR)
 	ln	-sf	$(BIN_DIR)/menu $(BIN_DIR)/form
 	ln	-sf	$(BIN_DIR)/menu $(BIN_DIR)/pick
 	ln	-sf	$(BIN_DIR)/menu $(BIN_DIR)/view
 	ln	-sf	$(BIN_DIR)/menu $(BIN_DIR)/ckeys
-	ln	-sf	$(PAM_DIR)/rsh-auth-pc $(PAM_DIR)/rsh-auth
 	ldconfig
 	./manifest.sh
 ifeq ($(DISPLAY_MANIFEST), 1)
@@ -328,7 +200,10 @@ uninstall:
 			$(BIN_DIR)/pick \
 			$(BIN_DIR)/view \
 			$(BIN_DIR)/ckeys \
+			$(BIN_DIR)/detach \
 			$(BIN_DIR)/rsh \
+			$(BIN_DIR)/rsh_static \
+			$(BIN_DIR)/rsh_pam \
 			$(BIN_DIR)/ush \
 			$(BIN_DIR)/enterchr \
 			$(BIN_DIR)/enterstr \
