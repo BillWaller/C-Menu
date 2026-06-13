@@ -1,90 +1,12 @@
-# C-Menu README
-
-Version 0.2.9 2026-05-25
-
-**_NEW_** - C-Menu 0.2.9 released with new features and improvements
-
-## C-Menu Detached Executables
-
-Some programs, such as Kitty, have a command line option to detach from the
-calling process and run independently. That is very handy, for example, if you
-want to start htop in a separate terminal window. My favorite terminal emulator, Ghostty, doesn't have such an option. However, C-Menu's detached executable feature provides that capability with any terminal program, including Ghostty. Just use the
-"dexe" command in your menu description file, and the specified command will run in a detached process. If you want to run a detached process outside of C-Menu, such
-as on the command line or in a script, you can use the detach command
-distributed with C-Menu.
-
-![Detached Executables](screenshots/dexe-composite.png)
-
-## C-Menu Themes
-
-There is no need to restart C-Menu to apply a new theme. Just click and done.
-You can choose one of the included themes or create your own. C-Menu's theming system is flexible and allows you to customize the appearance of your terminal applications with ease. I would only ask that you consider sharing your themes with the community if you create something you like. You can share your themes by submitting a pull request. Your themes will be appreciated by other users, and they will be a great way to contribute to the project. If you want to see how themes are created, you can check out the forthcoming [C-Menu Theme Documentation](docs/themes.md) for more information on how to create and customize themes. C-Menu makes it Easy Peasy and fun to boot!
-
-![A Few Samples of C-Menu Themes](screenshots/themes.png)
-
-![C-Menu Slate Theme](screenshots/Slate.png)
-
-[C-Menu Themes Documentation](docs/themes.md)
-
-## Installment Loan Calculator - Built with C-Menu
-
-The Installment Loan Calculator is a practical example of how C-Menu can be used
-to create a powerful financial modeling tool in just a few steps. It demonstrates how to use C-Menu's form component to enter loan parameters, perform calculations, and display results in an interactive terminal interface. The calculator allows users to input the principal amount, interest rate, loan term, and payment frequency, and then calculates the monthly payment, total interest paid, and total cost of the loan. This example showcases the versatility of C-Menu for building real-world applications that can be used for financial planning and decision-making.
-
-The same features used to create the Installment Loan Calculator can just as
-easily be used to perform database queries or interact with APIs. The possibilities are endless, and C-Menu provides a powerful and flexible framework for building a wide range of terminal-based applications.
-
-![Installment Loan Calculator](screenshots/iloan.png)
-
-## New Features for lf
-
-The design objectives for 'lf' were to create a fast, flexible, and super easy to use file finder with a minimal footprint. With multi-threaded worker queues, it is among the fastest file finders available, and it is designed to be used across a wide range of platforms, including those with limited resources. 'lf' is lean and powerful.
-
-![C-Menu lf Feature Update](screenshots/lf-composite.png)
-
-**_NEW_**:
-
-[lf manual page](docs/lf.md)
-
-## C-Menu View
-
-C-Menu's view component is a read-only viewer for files and command output. It supports Unicode, line numbering, regular-expression searching, horizontal scrolling with a large virtual pad, and highlighted output from tools such as Tree-sitter, `bat`, `pygments`, and `source-highlight`. View achieves incredible performance with zero-copy seek and read operations directly from the kernel's demand paged virtual memory. If you work with large datasets, you will love C-Menu View.
-
-![C-Menu View](screenshots/view.png)
-
-## C-Menu Introduction
-
 ![C-Menu Introduction](screenshots/C-Menu-Introduction.png)
+
+## What is C-Menu?
 
 C-Menu is a fast, modular toolkit for building terminal-based user interfaces on Linux. Its components can be combined to create responsive menus, forms, pick lists, viewers, file-finding workflows, and administrative tools without the overhead of a heavyweight GUI stack.
 
 Written in C and designed for speed, C-Menu works well for developer tools, system administration workflows, kiosk-style interfaces, and resource-constrained environments.
 
-## Table of Contents
-
-<!-- mtoc-start -->
-
-- [Why C-Menu](#why-c-menu)
-- [Components](#components)
-- [Quick Start](#quick-start)
-- [Core Concepts](#core-concepts)
-- [Examples](#examples)
-  - [Menu](#menu)
-  - [Form](#form)
-  - [Pick](#pick)
-  - [View](#view)
-  - [lf](#lf)
-  - [rsh](#rsh)
-- [Documentation](#documentation)
-- [Configuration](#configuration)
-- [Platform and Requirements](#platform-and-requirements)
-- [Security Notes](#security-notes)
-- [Why the Design Works](#why-the-design-works)
-- [Contributing](#contributing)
-
-<!-- mtoc-end -->
-
-## Why C-Menu
+## Why C-Menu?
 
 C-Menu is built for users who want terminal applications that are:
 
@@ -110,7 +32,7 @@ Instead of treating menus, forms, selection lists, and viewers as separate one-o
 
 ## Quick Start
 
-See [INSTALLATION](docs/INSTALL.md) for full build and install instructions.
+See [BUILD](docs/BUILD.md) for full build and install instructions.
 
 A typical workflow with C-Menu looks like this:
 
@@ -404,7 +326,7 @@ That makes it a strong fit for:
 
 If you are exploring C-Menu for the first time, a good path is:
 
-1. Read [INSTALLATION](docs/INSTALL.md)
+1. Read [BUILD](docs/BUILD.md)
 2. Read the [USER GUIDE](docs/C-Menu-UG.md)
 3. Try a small `menu` + `pick` workflow
 4. Expand into `form`, `view`, and `lf` integrations
