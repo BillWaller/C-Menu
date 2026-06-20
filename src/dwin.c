@@ -87,7 +87,7 @@ cchar_t mkcc(int, attr_t, char *);
 WINDOW *mouse_win;
 WINDOW *wait_mk_win(Chyron *, char *);
 SCREEN *screen;
-SIO *sio; /**< Global pointer to SIO struct for terminal and color settings */
+// SIO *sio; /**< Global pointer to SIO struct for terminal and color settings
 
 cchar_t ls, rs, ts, bs, tl, tr, bl, br;
 
@@ -125,11 +125,11 @@ double RED_GAMMA = 1.2;   /**< Gamma correction value for red colors. Set in .mi
 double GREEN_GAMMA = 1.2; /**< Gamma correction value for green colors. Set in .minitrc */
 double BLUE_GAMMA = 1.2;  /**< Gamma correction value for blue colors. Set in .minitrc */
 
-WINDOW *win_main;
-PANEL *panel_main;
+// WINDOW *win_main;
+// PANEL *panel_main;
 
-WINDOW *win;  /**< generic window pointer, used for various purposes */
-PANEL *panel; /**< generic panel pointer, used for various purposes */
+// WINDOW *win;  /**< generic window pointer, used for various purposes */
+// PANEL *panel; /**< generic panel pointer, used for various purposes */
 
 WINDOW *win_win[MAXWIN]; /**< array of pointers to windows */
 PANEL *panel_win[MAXWIN];
@@ -889,11 +889,9 @@ int box2_new(int wlines, int wcols, int wbegy, int wbegx, char *wtitle,
     top_panel(panel_box[win_ptr]);
     update_panels();
     doupdate();
-    cbox2(win_box[win_ptr]);
+    // ----------------------------------------
     mvwaddnwstr(win_box[win_ptr], 0, 1, &bw_rt, 1);
     mvwaddnwstr(win_box[win_ptr], 0, 2, &bw_sp, 1);
-
-    // ----------------------------------------
     // title
     cchar_t title_cc[MAXLEN] = {0};
     str_to_cc(title_cc, wtitle, WA_NORMAL, cp_title,
@@ -945,33 +943,27 @@ int box_new(int wlines, int wcols, int wbegy, int wbegx, char *wtitle,
         return 1;
     }
     panel_box[win_ptr] = new_panel(win_box[win_ptr]);
-    win_flags[win_ptr] = WF_BOX;
-#ifdef DEBUG_IMMEDOK
-    immedok(win_box[win_ptr], true);
-#endif
     wbkgrnd(win_box[win_ptr], &CC_BOX);
-    update_panels();
-    doupdate();
-    cbox(win_box[win_ptr]);
-    mvwaddnwstr(win_box[win_ptr], 0, 1, &bw_rt, 1);
-    mvwaddnwstr(win_box[win_ptr], 0, 2, &bw_sp, 1);
-
+    wbkgrndset(win_box[win_ptr], &CC_BOX);
+    wborder_set(win_box[win_ptr], &ls, &rs, &ts, &bs, &tl, &tr, &bl, &br);
+    win_flags[win_ptr] = WF_BOX;
     // ----------------------------------------
     // title
+    mvwaddnwstr(win_box[win_ptr], 0, 1, &bw_lt, 1);
+    mvwaddch(win_box[win_ptr], 0, 2, ' ');
     cchar_t title_cc[MAXLEN] = {0};
     str_to_cc(title_cc, wtitle, WA_NORMAL, cp_title,
               MAXLEN - 1);
     mvwadd_wchstr(win_box[win_ptr], 0, 3, title_cc);
-    // ----------------------------------------
-
     maxx = getmaxx(win_box[win_ptr]);
     int s = strlen(wtitle);
     if ((s + 3) < maxx)
         mvwaddch(win_box[win_ptr], 0, (s + 3), ' ');
     if ((s + 4) < maxx)
         mvwaddnwstr(win_box[win_ptr], 0, (s + 4), &bw_lt, 1);
-    // update_panels();
-    // doupdate();
+    top_panel(panel_box[win_ptr]);
+    update_panels();
+    doupdate();
     win_win[win_ptr] = nullptr;
     if (win_pair)
         win_new(wlines, wcols);
@@ -1277,12 +1269,12 @@ void cbox2(WINDOW *box) {
 
 /** @brief Display a message in a window or print to stderr if curses is not available
     @ingroup error_handling
-    @param em0 Message to display
+    @param msg Message to display
     @return Pointer to the created window, or nullptr if curses is not available or screen is too small */
 WINDOW *
-message_win(char *em0) {
+message_win(char *msg) {
     if (!f_curses_open) {
-        fprintf(stderr, "\n\n%s\n\n", em0);
+        fprintf(stderr, "\n\n%s\n\n", msg);
         return nullptr;
     }
     if (LINES < 4 || COLS < 42)
@@ -1299,8 +1291,8 @@ message_win(char *em0) {
 #endif
     wbkgrndset(win, &CC_BOX);
     cbox(win);
-    strnz(em0, 40);
-    mvwaddstr(win, 0, 1, em0);
+    strnz(msg, 40);
+    mvwaddstr(win, 0, 1, msg);
     update_panels();
     doupdate();
     return win;
@@ -1308,18 +1300,18 @@ message_win(char *em0) {
 /** answer_yn
     @brief Accept a single letter answer
     @ingroup error_handling
-    @param em0 First error message line
-    @param em1 Second error message line
-    @param em2 Third error message line
-    @param em3 Fourth error message line
+    @param msg0 First error message line
+    @param msg1 Second error message line
+    @param msg2 Third error message line
+    @param msg3 Fourth error message line
     @return Key code of user command */
-int answer_yn(char *em0, char *em1, char *em2, char *em3) {
+int answer_yn(char *msg0, char *msg1, char *msg2, char *msg3) {
     char title[MAXLEN];
-    int line, pos, em_l, em0_l, em1_l, em2_l, em3_l;
+    int line, pos, msg_l, msg0_l, msg1_l, msg2_l, msg3_l;
     WINDOW *error_win;
 
     if (!f_curses_open) {
-        fprintf(stderr, "\n\n%s\n%s\n%s\n%s\n\n", em0, em1, em2, em3);
+        fprintf(stderr, "\n\n%s\n%s\n%s\n%s\n\n", msg0, msg1, msg2, msg3);
         return 1;
     }
 
@@ -1329,30 +1321,30 @@ int answer_yn(char *em0, char *em1, char *em2, char *em3) {
     set_chyron_key(chyron, 3, "Y - Yes", 'y');
     compile_chyron(chyron);
 
-    em0_l = strnz(em0, COLS - 4);
-    em1_l = strnz(em1, COLS - 4);
-    em2_l = strnz(em2, COLS - 4);
-    em3_l = strnz(em1, COLS - 4);
-    em_l = max(em0_l, em1_l);
-    em_l = max(em_l, em2_l);
-    em_l = max(em_l, em3_l);
-    em_l = max(em_l, chyron->l);
-    em_l = min(em_l, COLS - 4);
+    msg0_l = strnz(msg0, COLS - 4);
+    msg1_l = strnz(msg1, COLS - 4);
+    msg2_l = strnz(msg2, COLS - 4);
+    msg3_l = strnz(msg1, COLS - 4);
+    msg_l = max(msg0_l, msg1_l);
+    msg_l = max(msg_l, msg2_l);
+    msg_l = max(msg_l, msg3_l);
+    msg_l = max(msg_l, chyron->l);
+    msg_l = min(msg_l, COLS - 4);
 
-    pos = ((COLS - em_l) - 4) / 2;
+    pos = ((COLS - msg_l) - 4) / 2;
     line = (LINES - 6) / 2;
     strnz__cpy(title, "Notification", MAXLEN - 1);
-    if (box_new(5, em_l + 2, line, pos, title, true)) {
+    if (box_new(5, msg_l + 2, line, pos, title, true)) {
         ssnprintf(title, MAXLEN - 1, "box_new(%d, %d, %d, %d, %s) failed", 5,
-                  em_l + 2, line, pos, title);
+                  msg_l + 2, line, pos, title);
         destroy_chyron(chyron);
         abend(-1, title);
     }
     error_win = win_win[win_ptr];
-    mvwaddstr(error_win, 0, 1, em0);
-    mvwaddstr(error_win, 1, 1, em1);
-    mvwaddstr(error_win, 2, 1, em2);
-    mvwaddstr(error_win, 3, 1, em3);
+    mvwaddstr(error_win, 0, 1, msg0);
+    mvwaddstr(error_win, 1, 1, msg1);
+    mvwaddstr(error_win, 2, 1, msg2);
+    mvwaddstr(error_win, 3, 1, msg3);
     display_chyron(error_win, chyron, 4, chyron->l + 1);
 
     do {
@@ -1369,21 +1361,21 @@ int answer_yn(char *em0, char *em1, char *em2, char *em3) {
 /** display_error
     @brief Display an error message window or print to stderr
     @ingroup error_handling
-    @param em0 First error message line
-    @param em1 Second error message line
-    @param em2 Third error message line
-    @param em3 Fourth error message line
+    @param msg0 First error message line
+    @param msg1 Second error message line
+    @param msg2 Third error message line
+    @param msg3 Fourth error message line
     @return Key code of user command */
-int display_error(char *em0, char *em1, char *em2, char *em3) {
+int display_error(char *msg0, char *msg1, char *msg2, char *msg3) {
     char title[MAXLEN];
-    int line, pos, em_l, em0_l, em1_l, em2_l, em3_l;
+    int line, pos, msg_l, msg0_l, msg1_l, msg2_l, msg3_l;
     WINDOW *error_win;
 
     if (!f_curses_open) {
-        fprintf(stderr, "\n\n%s\n", em0);
-        fprintf(stderr, "%s\n", em1);
-        fprintf(stderr, "%s\n", em2);
-        fprintf(stderr, "%s\n\n", em3);
+        fprintf(stderr, "\n\n%s\n", msg0);
+        fprintf(stderr, "%s\n", msg1);
+        fprintf(stderr, "%s\n", msg2);
+        fprintf(stderr, "%s\n\n", msg3);
         return 1;
     }
 
@@ -1393,30 +1385,30 @@ int display_error(char *em0, char *em1, char *em2, char *em3) {
     set_chyron_key(chyron, 10, "F10 Continue", KEY_F(10));
     compile_chyron(chyron);
 
-    em0_l = strnz(em0, COLS - 4);
-    em1_l = strnz(em1, COLS - 4);
-    em2_l = strnz(em2, COLS - 4);
-    em3_l = strnz(em1, COLS - 4);
-    em_l = max(em0_l, em1_l);
-    em_l = max(em_l, em2_l);
-    em_l = max(em_l, em3_l);
-    em_l = max(em_l, chyron->l);
-    em_l = min(em_l, COLS - 4);
+    msg0_l = strnz(msg0, COLS - 4);
+    msg1_l = strnz(msg1, COLS - 4);
+    msg2_l = strnz(msg2, COLS - 4);
+    msg3_l = strnz(msg1, COLS - 4);
+    msg_l = max(msg0_l, msg1_l);
+    msg_l = max(msg_l, msg2_l);
+    msg_l = max(msg_l, msg3_l);
+    msg_l = max(msg_l, chyron->l);
+    msg_l = min(msg_l, COLS - 4);
 
-    pos = ((COLS - em_l) - 4) / 2;
+    pos = ((COLS - msg_l) - 4) / 2;
     line = (LINES - 6) / 2;
     strnz__cpy(title, "Notification", MAXLEN - 1);
-    if (box_new(5, em_l + 2, line, pos, title, true)) {
+    if (box_new(5, msg_l + 2, line, pos, title, true)) {
         ssnprintf(title, MAXLEN - 1, "box_new(%d, %d, %d, %d, %s) failed", 5,
-                  em_l + 2, line, pos, title);
+                  msg_l + 2, line, pos, title);
         destroy_chyron(chyron);
         abend(-1, title);
     }
     error_win = win_win[win_ptr];
-    mvwaddstr(error_win, 0, 1, em0);
-    mvwaddstr(error_win, 1, 1, em1);
-    mvwaddstr(error_win, 2, 1, em2);
-    mvwaddstr(error_win, 3, 1, em3);
+    mvwaddstr(error_win, 0, 1, msg0);
+    mvwaddstr(error_win, 1, 1, msg1);
+    mvwaddstr(error_win, 2, 1, msg2);
+    mvwaddstr(error_win, 3, 1, msg3);
     display_chyron(error_win, chyron, 4, chyron->l + 1);
     do {
         cmd_key = xwgetch(error_win, chyron, -1);
@@ -1436,7 +1428,7 @@ int display_error(char *em0, char *em1, char *em2, char *em3) {
 int Perror(char *emsg_str) {
     char emsg[80];
     int emsg_max_len = 80;
-    unsigned cmd_key;
+    unsigned in_key;
     WINDOW *error_win;
     int len, line, pos;
     char title[MAXLEN];
@@ -1472,14 +1464,14 @@ int Perror(char *emsg_str) {
     display_chyron(error_win, chyron, 1, chyron->l + 1);
     if (f_xwgetch) {
         curs_set(1);
-        cmd_key = xwgetch(error_win, chyron, -1);
+        in_key = xwgetch(error_win, chyron, -1);
         curs_set(0);
         win_del();
     } else {
-        cmd_key = KEY_F(10);
+        in_key = KEY_F(10);
     }
     destroy_chyron(chyron);
-    return (cmd_key);
+    return (in_key);
 }
 /** wait_mk_chyron
     @brief Create a Chyron struct for the waiting message
