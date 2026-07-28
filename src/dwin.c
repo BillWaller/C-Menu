@@ -16,9 +16,9 @@
     @brief Manage NCurses windows and color settings
  */
 
+#include "include/cm.h"
 #include "include/ui_backend.h"
-#include "ui_ncurses/ui_ncurses_internal.h"
-#include <cm.h>
+#include "ncurses/ui_ncurses_internal.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <math.h>
