@@ -443,7 +443,7 @@ SCREEN *ui_ncurses_get_screen();
 void ui_endwin();
 RGB ui_hex_to_rgb(char *s);
 void ui_restore_wins();
-int ui_top_panel(UiSurface *s, uint w);
+int ui_top_surface(UiSurface *s, uint w);
 
 /* @brief backend identification and capability query
    @ingroup ui_backend */
