@@ -55,6 +55,29 @@ typedef enum {
     TS_MATCH_PLUS_ERROR = 3,
 } TerminationStatus;
 
+typedef struct {
+    dev_t dev;
+    ino_t ino;
+} DevIno;
+
+typedef struct TaskNode TaskNode;
+
+struct TaskNode {
+    DevIno *dev_ino;     /**< Array of dev/ino pairs for cycle detection */
+    TaskNode *next_task; /**< Pointer to the next node in the queue */
+    int depth;           /**< Current depth in the directory tree */
+    char *dir_path;      /**< Directory path to process */
+}; /**< Queue TaskNode (for work-stealing) */
+
+// ---------------------------------------------------------------
+//                              ╭───────────╮
+// ╭───────────╮     ╭──────────╯ dir_path  ╰───────────╮
+// │ TaskQueue ├─────┤ TaskNode   dev_ino     dev/inode │
+// ╰───────────╯     ╰──────────╮ depth     ╭───────────╯
+//                              │ next_task │
+//                              ╰───────────╯
+// ---------------------------------------------------------------
+
 #define print_file_type(mask, lf_type, dt_type, name)           \
     {                                                           \
         fprintf(stderr, "%c %08b (%3d) %08b (%2d) %s\n",        \
@@ -72,18 +95,6 @@ const char doc[] = "lf list files\vIf specified, DIRECTORY is the top-level "
 bool is_hidden(const char *);
 bool is_dirsys(const char *);
 static char args_doc[] = "[DIRECTORY] [REGULAR_EXPRESSION]";
-
-typedef struct {
-    dev_t dev;
-    ino_t ino;
-} History;
-typedef struct TaskNode TaskNode;
-struct TaskNode {
-    History *history;    /**< Array of dev/ino pairs for cycle detection */
-    TaskNode *next_task; /**< Pointer to the next node in the queue */
-    int depth;           /**< Current depth in the directory tree */
-    char *dir_path;      /**< Directory path to process */
-}; /**< Queue TaskNode (for work-stealing) */
 
 typedef struct {
     TaskNode *qhead;
@@ -143,19 +154,6 @@ unsigned char const lf_mask[15] = {
     0, 0b00000001, 0b00000010, 0, 0b00000100, 0, 0b00001000, 0, 0b00010000, 0,
     0b00100000, 0, 0b01000000, 0, 0b10000000};
 
-// typedef struct { /** not used yet */
-//     TaskNode *qhead;
-//     TaskNode *qtail;
-// } TaskQueue;
-// ---------------------------------------------------------------
-//                              ╭───────────╮
-// ╭───────────╮     ╭──────────╯ dir_path  ╰───────────╮
-// │ TaskQueue ├─────┤ TaskNode   history     dev/inode │
-// ╰───────────╯     ╰──────────╮ depth     ╭───────────╯
-//                              │ next_task │
-//                              ╰───────────╯
-// ---------------------------------------------------------------
-
 int lfargc;
 char *lfargs[3];
 char *exec;
@@ -175,7 +173,6 @@ bool build_full_path(char *, size_t, const char *, const char *, size_t *);
 void flush_output_buffer(LfContext *, OutputBuffer *);
 bool append_output_buffer(LfContext *, OutputBuffer *, const char *, size_t,
                           bool);
-// ---------------------------------------------------------------
 
 static struct argp_option options[] = {
     {"after", 'a', "time", 0, "Modified after YYYY-MM-DDTHH:MM:SS", 0},
@@ -624,9 +621,9 @@ bool init_find(LfContext *lf, int argc, char **argv) {
             child_task->dir_path = strdup(lf->base_path);
             child_task->depth = 0;
             child_task->next_task = NULL;
-            child_task->history = malloc(sizeof(History));
-            child_task->history[0].dev = st.st_dev;
-            child_task->history[0].ino = st.st_ino;
+            child_task->dev_ino = malloc(sizeof(DevIno));
+            child_task->dev_ino[0].dev = st.st_dev;
+            child_task->dev_ino[0].ino = st.st_ino;
             enqueue_dir(lf, child_task);
             lf->threads = calloc(lf->nthreads, sizeof(*lf->threads));
             if (!lf->threads) {
@@ -1026,7 +1023,7 @@ void *finder(void *arg) {
                 pthread_mutex_unlock(&lf->output_mutex);
             }
             free(current_task->dir_path);
-            free(current_task->history);
+            free(current_task->dev_ino);
             free(current_task);
             atomic_fetch_sub(&lf->active_tasks, 1);
             pthread_cond_broadcast(&lf->cond_var);
@@ -1044,7 +1041,7 @@ void *finder(void *arg) {
             }
             close(dir_fd);
             free(current_task->dir_path);
-            free(current_task->history);
+            free(current_task->dev_ino);
             free(current_task);
             atomic_fetch_sub(&lf->active_tasks, 1);
             pthread_cond_broadcast(&lf->cond_var);
@@ -1077,44 +1074,15 @@ void *finder(void *arg) {
             // error (if debugging is enabled) and continue to the next
             // entry without processing this one further.
             effective_type = entry->d_type;
-            rc = fstatat(dir_fd, entry->d_name, &st, AT_SYMLINK_NOFOLLOW);
-            if (rc == -1) {
-                atomic_fetch_add(&lf->error_count, 1);
-                if (lf->debug && (lf->report_errors || lf->report_warnings ||
-                                  lf->report_badlinks || lf->report_all)) {
-                    if (!build_full_path(full_path, sizeof(full_path),
-                                         current_task->dir_path,
-                                         entry->d_name, nullptr)) {
-                        ssnprintf(full_path, sizeof(full_path), "%s/%s",
-                                  current_task->dir_path, entry->d_name);
-                    }
-                    pthread_mutex_lock(&lf->output_mutex);
-                    fprintf(stderr, "LSTAT_FAIL,%s,%s\n", full_path,
-                            strerror(errno));
-                    pthread_mutex_unlock(&lf->output_mutex);
-                }
-                continue;
-            }
-            effective_type = (st.st_mode & S_IFMT) >> 12;
-            // Determine the real type of the entry. If the entry is a
-            // symbolic link, we set real_type to DT_LNK and then attempt to
-            // get the metadata of the target it points to using fstatat
-            // without AT_SYMLINK_NOFOLLOW. This allows us to determine the
-            // effective type of the entry based on the target's metadata,
-            // which is important for deciding how to process it (e.g.,
-            // whether it's a directory that we should enqueue for further
-            // searching). If fstatat fails when trying to get the target's
-            // metadata, we log the error (if debugging is enabled) but
-            // continue processing the entry based on its symbolic link
-            // metadata.
-            // if (effective_type == DT_LNK) {
-            // Get the target's metadata
-            if (S_ISLNK(st.st_mode)) {
-                rc = fstatat(dir_fd, entry->d_name, &st, 0);
+            if (effective_type == DT_DIR || effective_type == DT_LNK || effective_type == DT_UNKNOWN) {
+                // -----------------------------------------------------------
+                // AVOID FSTATAT IF POSSIBLE
+                // -----------------------------------------------------------
+                rc = fstatat(dir_fd, entry->d_name, &st, AT_SYMLINK_NOFOLLOW);
                 if (rc == -1) {
                     atomic_fetch_add(&lf->error_count, 1);
-                    if (lf->debug && (lf->report_all || lf->report_warnings ||
-                                      lf->report_errors || lf->report_badlinks)) {
+                    if (lf->debug && (lf->report_errors || lf->report_warnings ||
+                                      lf->report_badlinks || lf->report_all)) {
                         if (!build_full_path(full_path, sizeof(full_path),
                                              current_task->dir_path,
                                              entry->d_name, nullptr)) {
@@ -1122,14 +1090,51 @@ void *finder(void *arg) {
                                       current_task->dir_path, entry->d_name);
                         }
                         pthread_mutex_lock(&lf->output_mutex);
-                        fprintf(stderr, "STAT_FAIL,%s,%s\n", full_path,
+                        fprintf(stderr, "LSTAT_FAIL,%s,%s\n", full_path,
                                 strerror(errno));
                         pthread_mutex_unlock(&lf->output_mutex);
                     }
                     continue;
                 }
-                if (lf->follow_links)
-                    effective_type = (st.st_mode & S_IFMT) >> 12;
+                effective_type = (st.st_mode & S_IFMT) >> 12;
+                // Determine the real type of the entry. If the entry is a
+                // symbolic link, we set real_type to DT_LNK and then attempt to
+                // get the metadata of the target it points to using fstatat
+                // without AT_SYMLINK_NOFOLLOW. This allows us to determine the
+                // effective type of the entry based on the target's metadata,
+                // which is important for deciding how to process it (e.g.,
+                // whether it's a directory that we should enqueue for further
+                // searching). If fstatat fails when trying to get the target's
+                // metadata, we log the error (if debugging is enabled) but
+                // continue processing the entry based on its symbolic link
+                // metadata.
+                // if (effective_type == DT_LNK) {
+                // Get the target's metadata
+                if (S_ISLNK(st.st_mode)) {
+                    rc = fstatat(dir_fd, entry->d_name, &st, 0);
+                    if (rc == -1) {
+                        atomic_fetch_add(&lf->error_count, 1);
+                        if (lf->debug && (lf->report_all || lf->report_warnings ||
+                                          lf->report_errors || lf->report_badlinks)) {
+                            if (!build_full_path(full_path, sizeof(full_path),
+                                                 current_task->dir_path,
+                                                 entry->d_name, nullptr)) {
+                                ssnprintf(full_path, sizeof(full_path), "%s/%s",
+                                          current_task->dir_path, entry->d_name);
+                            }
+                            pthread_mutex_lock(&lf->output_mutex);
+                            fprintf(stderr, "STAT_FAIL,%s,%s\n", full_path,
+                                    strerror(errno));
+                            pthread_mutex_unlock(&lf->output_mutex);
+                        }
+                        continue;
+                    }
+                    if (lf->follow_links)
+                        effective_type = (st.st_mode & S_IFMT) >> 12;
+                }
+                // -----------------------------------------------------------
+                // END AVOID FSTATAT IF POSSIBLE
+                // -----------------------------------------------------------
             }
             if (effective_type != DT_DIR) {
                 if (is_hidden(entry->d_name)) {
@@ -1165,7 +1170,7 @@ void *finder(void *arg) {
                 // directories if desired.
                 //
                 // Check for cycles by comparing the current
-                // directory's dev/inode with the history of dev/inode pairs
+                // directory's dev/inode with the dev_ino of dev/inode pairs
                 // from parent directories. If a match is found, it
                 // indicates a cycle and we skip processing this directory.
                 bool cycle_found = false;
@@ -1177,16 +1182,16 @@ void *finder(void *arg) {
                 for (int i = 0; i < current_task->depth; i++) {
                     if (lf->debug && (lf->report_trace || lf->report_all)) {
                         pthread_mutex_lock(&lf->output_mutex);
-                        if (current_task->history[i].ino == st.st_ino)
+                        if (current_task->dev_ino[i].ino == st.st_ino)
                             fprintf(stderr, "%3d %ju %ju<===========\n", i,
-                                    current_task->history[i].ino, st.st_ino);
+                                    current_task->dev_ino[i].ino, st.st_ino);
                         else
                             fprintf(stderr, "%3d %ju %ju\n", i,
-                                    current_task->history[i].ino, st.st_ino);
+                                    current_task->dev_ino[i].ino, st.st_ino);
                         pthread_mutex_unlock(&lf->output_mutex);
                     }
-                    if (current_task->history[i].dev == st.st_dev &&
-                        current_task->history[i].ino == st.st_ino) {
+                    if (current_task->dev_ino[i].dev == st.st_dev &&
+                        current_task->dev_ino[i].ino == st.st_ino) {
                         cycle_found = true;
                         break;
                     }
@@ -1213,31 +1218,28 @@ void *finder(void *arg) {
                 //-------------------------------------------------------
                 // Create a new TaskNode for the subdirectory and enqueue it
                 // for processing by finder threads. We duplicate the
-                // current history of dev/inode pairs and add the current
-                // directory's dev/inode to the new history for the child
+                // current dev_ino of dev/inode pairs and add the current
+                // directory's dev/inode to the new dev_ino for the child
                 // task. This allows us to maintain a record of the
                 // directories we've visited in the current path, which is
-                // essential for cycle detection. By checking this history
+                // essential for cycle detection. By checking this dev_ino
                 // for each new directory we encounter, we can effectively
                 // prevent infinite loops caused by symbolic links or hard
                 // links that create cycles in the directory structure.
-                //
-                // What about using realloc? NO! All the directories in this
-                // subdirectory must share the same history array.
                 if (lf->max_depth != 0 && current_task->depth + 1 == lf->max_depth)
                     continue;
                 TaskNode *child_task = malloc(sizeof(TaskNode));
                 child_task->dir_path = strdup(full_path);
                 child_task->depth = current_task->depth + 1;
                 child_task->next_task = NULL;
-                child_task->history =
-                    malloc((child_task->depth) * sizeof(History));
+                child_task->dev_ino =
+                    malloc((child_task->depth) * sizeof(DevIno));
                 if (current_task->depth > 0) {
-                    memcpy(child_task->history, current_task->history,
-                           sizeof(History) * current_task->depth);
+                    memcpy(child_task->dev_ino, current_task->dev_ino,
+                           sizeof(DevIno) * current_task->depth);
                 }
-                child_task->history[current_task->depth].dev = st.st_dev;
-                child_task->history[current_task->depth].ino = st.st_ino;
+                child_task->dev_ino[current_task->depth].dev = st.st_dev;
+                child_task->dev_ino[current_task->depth].ino = st.st_ino;
                 enqueue_dir(lf, child_task);
                 scan_file(full_path, lf, effective_type, &st, &output);
                 continue;
@@ -1261,7 +1263,7 @@ void *finder(void *arg) {
         }
         closedir(dir);
         free(current_task->dir_path);
-        free(current_task->history);
+        free(current_task->dev_ino);
         free(current_task);
         atomic_fetch_sub(&lf->active_tasks, 1);
     }
