@@ -48,7 +48,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#define QUEUE_CAPACITY 32768
+#define QUEUE_CAPACITY 8192
 #define QUEUE_MASK (QUEUE_CAPACITY - 1)
 #define MAX_PATH_LEN 512
 #define MAX_DEPTH 64
@@ -197,7 +197,7 @@ bool init_find(LfContext *lf, int, char **);
 void sort_lf_output(LfContext *lf, int, char **);
 // void enqueue_dir(LfContext *lf, TaskNode *, LfContext *);
 // TaskNode *dequeue_dir(LfContext *lf);
-void queue_init(MPMCQueue *q);
+MPMCQueue *queue_init();
 bool enqueue_dir(LfContext *, const TaskNode *item);
 bool dequeue_dir(LfContext *, TaskNode *item);
 
@@ -619,7 +619,7 @@ bool init_find(LfContext *lf, int argc, char **argv) {
             child_task.depth = 0;
             child_task.dev_ino[0].dev = st.st_dev;
             child_task.dev_ino[0].ino = st.st_ino;
-            queue_init(&lf->q);
+            lf->q = *queue_init();
             if (!enqueue_dir(lf, &child_task)) {
                 fprintf(stderr, "Failed to enqueue initial directory\n");
                 return false;
@@ -818,8 +818,8 @@ void debug_out(LfContext *lf, int argc, char **argv) {
     @param q A pointer to the MPMCQueue struct representing the queue.
     @details This function initializes the MPMCQueue by setting up the sequence numbers for each cell in the queue and initializing the enqueue and dequeue positions. It ensures that the queue is ready for concurrent access by multiple producer and consumer threads.
    */
-void queue_init(MPMCQueue *q) {
-    int rc;
+MPMCQueue *queue_init() {
+    MPMCQueue *q = calloc(1, sizeof(MPMCQueue));
     for (size_t i = 0; i < QUEUE_CAPACITY; i++) {
         atomic_init(&q->cells[i].sequence, i);
     }
@@ -829,6 +829,7 @@ void queue_init(MPMCQueue *q) {
         perror("Mutex initialization failed");
     if (pthread_cond_init(&q->cond_var, NULL) != 0)
         perror("Mutex initialization failed");
+    return q;
 }
 /** @brief Enqueue a directory task into the MPMCQueue.
     @param q A pointer to the MPMCQueue struct representing the queue.
