@@ -1,22 +1,21 @@
+
 /** ANNOUNCEMENT: This file is part of the lf project, which is currently being
  * tested in anticipation of public release. The test suite consists of a test
  * script, lf_tests.sh, which uses diff to compare the output with find. There
  * is also an accompanying markdown file, lf_tests.md, that outlines the testing
  * methodology, cases, and expected results.
  *
- * One test run resulted in six files out of 600,000 listed by find that weren't
- * listed by lf. These were temporary files created by Google browser, Microsoft
- * Edge, and Thunderbird. lf rejected them because their inodes were fictitious.
- * find listed them without distinguising them from the other 599,993 normal
- * files. With find, you would never know about them. As a design choice, lf
- * segregates those files as errors. We aren't necessarily locked into our
- * design choices. Your feedback and suggestions are always welcome.
+ * As a design choice, lf segregates directory entries with fatal errors,
+ * meaning those that do not provide functionality conforming to known
+ * standards.
+ *
+ * Your feedback and suggestions are always welcome.
  *
  * Feel free to run the test script on your own system, and if you encounter any
  * issues, please report them to the author.
  */
 
-/** @file lf.c
+/** @file lf3.c
     @brief list files matching a regular expression
     @author Bill Waller
     Copyright (c) 2025
@@ -50,7 +49,7 @@
 
 #define QUEUE_CAPACITY 8192
 #define QUEUE_MASK (QUEUE_CAPACITY - 1)
-#define MAX_PATH_LEN 512
+#define MAX_PATH_LEN _POSIX_PATH_MAX
 #define MAX_DEPTH 64
 
 typedef struct {
@@ -65,17 +64,14 @@ typedef struct {
 } TaskNode;
 
 typedef struct {
-    _Atomic size_t sequence; /**< Sequence number for the cell */
+    alignas(64) _Atomic size_t sequence;
     TaskNode task;
 } QueueCell;
 
 typedef struct {
     QueueCell cells[QUEUE_CAPACITY];
-    // Aligned to prevent false sharing between producers and consumers
     alignas(64) _Atomic size_t enqueue_pos;
     alignas(64) _Atomic size_t dequeue_pos;
-    alignas(64) pthread_mutex_t queue_mutex;
-    alignas(64) pthread_cond_t cond_var;
 } MPMCQueue;
 
 typedef enum {
@@ -195,8 +191,6 @@ void debug_out(LfContext *lf, int, char **);
 
 bool init_find(LfContext *lf, int, char **);
 void sort_lf_output(LfContext *lf, int, char **);
-// void enqueue_dir(LfContext *lf, TaskNode *, LfContext *);
-// TaskNode *dequeue_dir(LfContext *lf);
 MPMCQueue *queue_init();
 bool enqueue_dir(LfContext *, const TaskNode *item);
 bool dequeue_dir(LfContext *, TaskNode *item);
@@ -646,10 +640,6 @@ bool init_find(LfContext *lf, int argc, char **argv) {
             rc = pthread_mutex_init(&lf->output_mutex, NULL);
             if (rc != 0)
                 perror("Mutex initialization failed");
-            pthread_mutex_lock(&lf->q.queue_mutex);
-            while (!lf->shut_down)
-                pthread_cond_wait(&lf->q.cond_var, &lf->q.queue_mutex);
-            pthread_mutex_unlock(&lf->q.queue_mutex);
 
             for (unsigned int i = 0; i < lf->nthreads; i++)
                 pthread_join(lf->threads[i], NULL);
@@ -664,8 +654,8 @@ bool init_find(LfContext *lf, int argc, char **argv) {
     }
     //--------------------------------------------------------------------
     // End Program
-    rc = pthread_mutex_destroy(&lf->q.queue_mutex);
-    rc = pthread_cond_destroy(&lf->q.cond_var);
+    // rc = pthread_mutex_destroy(&lf->q.queue_mutex);
+    // rc = pthread_cond_destroy(&lf->q.cond_var);
     rc = pthread_mutex_destroy(&lf->output_mutex);
     if (rc != 0)
         perror("Mutex initialization failed");
@@ -825,111 +815,69 @@ MPMCQueue *queue_init() {
     }
     atomic_init(&q->enqueue_pos, 0);
     atomic_init(&q->dequeue_pos, 0);
-    if (pthread_mutex_init(&q->queue_mutex, NULL) != 0)
-        perror("Mutex initialization failed");
-    if (pthread_cond_init(&q->cond_var, NULL) != 0)
-        perror("Mutex initialization failed");
+    // if (pthread_mutex_init(&q->queue_mutex, NULL) != 0)
+    //     perror("Mutex initialization failed");
+    // if (pthread_cond_init(&q->cond_var, NULL) != 0)
+    //     perror("Mutex initialization failed");
     return q;
 }
-/** @brief Enqueue a directory task into the MPMCQueue.
-    @param q A pointer to the MPMCQueue struct representing the queue.
-    @param item A pointer to the TaskNode struct representing the directory task to be enqueued.
-    @return true if the task was successfully enqueued, false if the queue is full.
-    @details This function attempts to enqueue a directory task into the MPMCQueue in a lock-free manner. It uses atomic operations to ensure thread safety and avoid race conditions. If the queue is full, it returns false; otherwise, it copies the task data into the reserved slot and updates the sequence number to indicate that the slot is now occupied.
-   */
+// ----------------------------------------------------------------------
+// ENQUEUE
+// ----------------------------------------------------------------------
 bool enqueue_dir(LfContext *lf, const TaskNode *item) {
     QueueCell *cell;
-    pthread_mutex_lock(&lf->q.queue_mutex);
-    // get pos from lf->q.enqueue_pos
-    size_t pos = lf->q.enqueue_pos;
-    // size_t pos = atomic_load_explicit(&lf->q.enqueue_pos,
-    // memory_order_relaxed);
+    size_t pos = atomic_load_explicit(&lf->q.enqueue_pos, memory_order_relaxed);
     while (true) {
         cell = &lf->q.cells[pos & QUEUE_MASK];
-        // get seq from cell->sequence
-        // size_t seq = atomic_load_explicit(&cell->sequence,
-        // memory_order_acquire);
-        size_t seq = cell->sequence;
+        size_t seq = atomic_load_explicit(&cell->sequence, memory_order_acquire);
         intptr_t diff = (intptr_t)seq - (intptr_t)pos;
         if (diff == 0) { // Empty slot, try to claim it
-            // if (atomic_compare_exchange_weak_explicit(&q->enqueue_pos, &pos,
-            // pos + 1, memory_order_relaxed, memory_order_relaxed))
-            if (lf->q.enqueue_pos == pos) {
-                lf->q.enqueue_pos = pos + 1;
+            if (atomic_compare_exchange_weak_explicit(&lf->q.enqueue_pos, &pos, pos + 1, memory_order_relaxed, memory_order_relaxed)) {
                 break;
             } else
-                pos = lf->q.enqueue_pos;
+                pos = atomic_load_explicit(&lf->q.enqueue_pos, memory_order_relaxed);
         } else if (diff < 0) { // Full queue
-            pthread_mutex_unlock(&lf->q.queue_mutex);
             return false;
         } else // Another thread has claimed this slot, try the next one
-            pos = lf->q.enqueue_pos;
-        // pos = atomic_load_explicit(&q->enqueue_pos, memory_order_relaxed);
+            pos = atomic_load_explicit(&lf->q.enqueue_pos, memory_order_relaxed);
     }
     lf->q.cells[pos & QUEUE_MASK].task = *item;
-    cell->sequence = pos + 1;
-    pthread_cond_signal(&lf->q.cond_var);
-    pthread_mutex_unlock(&lf->q.queue_mutex);
-    // atomic_store_explicit(&cell->sequence, pos + 1, memory_order_release);
+    atomic_store_explicit(&cell->sequence, pos + 1, memory_order_release);
     return true;
 }
-
 // ----------------------------------------------------------------------
 // DEQUEUE
 // ----------------------------------------------------------------------
-/** @brief Dequeue a directory task from the MPMCQueue.
-    @param q A pointer to the MPMCQueue struct representing the queue.
-    @param item A pointer to a TaskNode struct where the dequeued task will be stored.
-    @return true if a task was successfully dequeued, false if the queue is empty.
-    @details This function attempts to dequeue a directory task from the MPMCQueue in a lock-free manner. It uses atomic operations to ensure thread safety and avoid race conditions. If the queue is empty, it returns false; otherwise, it copies the task data from the reserved slot into the provided TaskNode and updates the sequence number to indicate that the slot is now free for future enqueues.
-   */
 bool dequeue_dir(LfContext *lf, TaskNode *item) {
     QueueCell *cell;
-    pthread_mutex_lock(&lf->q.queue_mutex);
-    size_t pos = lf->q.dequeue_pos;
-    // get dequeue_pos
-    // size_t pos = atomic_load_explicit(&lf->q.dequeue_pos,
-    // memory_order_relaxed);
+    size_t pos = atomic_load_explicit(&lf->q.dequeue_pos, memory_order_relaxed);
     while (true) {
         cell = &lf->q.cells[pos & QUEUE_MASK];
-        size_t seq = cell->sequence;
-        // size_t seq = atomic_load+explicit(&cell->sequence,
-        // memory_order_acquire);
+        size_t seq = atomic_load_explicit(&cell->sequence, memory_order_acquire);
         intptr_t diff = (intptr_t)seq - (intptr_t)(pos + 1);
         if (diff == 0) { // Full slot, try to claim it
             // compare and swap the dequeue position to ensure that only one thread can dequeue at a time
-            // if (atomic_compare_exchange_weak_explicit(&lf->q.dequeue_pos,
-            // &pos, pos + 1, memory_order_relaxed, memory_order_relaxed))
-            if (lf->q.dequeue_pos == pos) {
-                lf->q.dequeue_pos = pos + 1;
+            if (atomic_compare_exchange_weak_explicit(&lf->q.dequeue_pos, &pos, pos + 1, memory_order_relaxed, memory_order_relaxed))
                 break;
-            } else
-                pos = lf->q.dequeue_pos;
-        } else if (diff < 0) {   // Empty queue
-            if (lf->shut_down) { // If the queue is empty and the shutdown flag is set, return false
-                pthread_mutex_unlock(&lf->q.queue_mutex);
+            else
+                pos = atomic_load_explicit(&lf->q.dequeue_pos, memory_order_relaxed);
+        } else if (diff < 0) { // Empty queue
+            if (lf->shut_down) {
                 return false;
-            } else if (atomic_load(&lf->active_tasks) == 0) { // No active tasks and queue is empty, signal shutdown
+            } else if (atomic_load(&lf->active_tasks) == 0) {
+                // No active tasks and queue is empty, signal shutdown
                 lf->shut_down = 1;
-                pthread_cond_broadcast(&lf->q.cond_var);
                 break;
-            } // Is the queue empty? If so, wait for a signal that a new item has been enqueued
-            pthread_cond_wait(&lf->q.cond_var, &lf->q.queue_mutex);
-        } else // Another thread has claimed this slot, try the next one
-            pos = lf->q.dequeue_pos;
-        // get dequeue_pos
-        // pos = atomic_load_explicit(&lf->q.dequeue_pos, memory_order_relaxed);
+            }
+        } else
+            pos = atomic_load_explicit(&lf->q.dequeue_pos, memory_order_relaxed);
     }
-    if (lf->shut_down) { // If the queue is empty and the shutdown flag is set, return false
-        pthread_mutex_unlock(&lf->q.queue_mutex);
+    if (lf->shut_down) {
         return false;
     }
     *item = lf->q.cells[pos & QUEUE_MASK].task;
-    cell->sequence = pos + QUEUE_CAPACITY;
-    // atomic_store_explicit(&cell->sequence, pos + QUEUE_CAPACITY,
-    // memory_order_release);
+    atomic_store_explicit(&cell->sequence, pos + QUEUE_CAPACITY, memory_order_release);
     atomic_fetch_add(&lf->active_tasks, 1);
-    pthread_mutex_unlock(&lf->q.queue_mutex);
     return true;
 }
 bool build_full_path(char *dst, size_t dst_size, const char *dir_path,
@@ -1033,7 +981,7 @@ void *finder(void *arg) {
                 pthread_mutex_unlock(&lf->output_mutex);
             }
             atomic_fetch_sub(&lf->active_tasks, 1);
-            pthread_cond_broadcast(&lf->q.cond_var);
+            // pthread_cond_broadcast(&lf->q.cond_var);
             continue;
         }
         DIR *dir = fdopendir(dir_fd);
@@ -1048,7 +996,7 @@ void *finder(void *arg) {
             }
             close(dir_fd);
             atomic_fetch_sub(&lf->active_tasks, 1);
-            pthread_cond_broadcast(&lf->q.cond_var);
+            // pthread_cond_broadcast(&lf->q.cond_var);
             continue;
         }
         //--------------------------------------------------------------------
