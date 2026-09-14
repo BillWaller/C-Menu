@@ -1109,11 +1109,14 @@ void *finder(void *arg) {
                         }
                     }
                 }
-                if (effective_type != DT_DIR) {
-                    if (is_hidden(entry->d_name))
-                        if (!lf->include_hidden && !lf->hidden_only)
-                            continue;
+                if (is_hidden(entry->d_name)) {
+                    if (!lf->include_hidden && !lf->hidden_only)
+                        continue;
                 } else {
+                    if (lf->hidden_only)
+                        continue;
+                }
+                if (effective_type == DT_DIR) {
                     if (!build_full_path(full_path, sizeof(full_path),
                                          current_task.dir_path,
                                          entry->d_name, nullptr)) {
