@@ -73,11 +73,11 @@ struct QueuePayload {
 };
 
 struct MPMCQueue {
-    alignas(CACHE_LINE_SIZE) _Atomic size_t sequence[QUEUE_CAPACITY];
     alignas(CACHE_LINE_SIZE) _Atomic size_t enqueue_pos;
     alignas(CACHE_LINE_SIZE) _Atomic size_t dequeue_pos;
     alignas(CACHE_LINE_SIZE) _Atomic atomic_int active_tasks;
     alignas(CACHE_LINE_SIZE) _Atomic atomic_int shut_down;
+    alignas(CACHE_LINE_SIZE) _Atomic size_t sequence[QUEUE_CAPACITY];
     QueuePayload nodes[QUEUE_CAPACITY];
 };
 
