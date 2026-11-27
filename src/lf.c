@@ -945,7 +945,7 @@ void global_arena_destroy(GlobalContext *__G) {
    to zero.
    */
 void flush_output_buffer(GlobalContext *__G, OutputBuffer *output_buffer) {
-    if (__G == nullptr || output_buffer == nullptr, output_buffer->len == 0)
+    if (__G == nullptr || output_buffer == nullptr || output_buffer->len == 0)
         return;
     pthread_mutex_lock(&__G->output_mutex);
     fwrite_unlocked(output_buffer->data, 1, output_buffer->len, stdout);
@@ -957,17 +957,19 @@ void flush_output_buffer(GlobalContext *__G, OutputBuffer *output_buffer) {
 // ----------------------------------------------------------------------
 /** @brief Append a path to the output_buffer, flushing if necessary.
     @param lf A pointer to the GlobalContext struct containing the output mutex.
-    @param output_buffer A pointer to the OutputBuffer struct where the path will be appended.
+    @param output_buffer A pointer to the OutputBuffer struct where the path will be
+   appended.
     @param path The path string to append to the output_buffer.
     @param path_len The length of the path string.
-    @param append_slash A boolean indicating whether to append a slash after the path.
-    @return true if the path was successfully appended or flushed, false otherwise.
-    @details This function appends a given path to the output_buffer. If the
-   combined length of the current buffer and the new path exceeds the buffer's
-   capacity, it flushes the buffer to stdout before appending. It also handles
-   appending a slash if specified. The function ensures thread-safe access to
-   stdout using a mutex during flushing.
-*/
+    @param append_slash A boolean indicating whether to append a slash after the
+   path.
+    @return true if the path was successfully appended or printed, false if an
+   error occurred (e.g., null pointers).
+    @details This function appends a given path to an output_buffer. If the
+   buffer is full, it flushes the buffer to stdout. If the path is too long to
+   fit in the buffer, it prints it directly to stdout. The function uses a mutex
+   to ensure thread-safe access to stdout when printing directly.
+   */
 bool append_output_buffer(GlobalContext *__G, OutputBuffer *output_buffer, const char *path,
                           size_t path_len, bool append_slash) {
     if (__G == nullptr || output_buffer == nullptr || path == nullptr)
@@ -1194,8 +1196,6 @@ bool mpmc_dequeue(GlobalContext *__G, uint_fast32_t *dequeue_pos) {
 #ifdef DEBUGX
     fprintf(stderr, "line: %d, %s, dequeued pos %lu\n", __LINE__, __func__, *dequeue_pos);
 #endif
-    // atomic_store_explicit(&__G->sequence[pos & QUEUE_MASK],
-    //                       pos + QUEUE_NODES, memory_order_release);
     uint_fast32_t reset_seq = pos + QUEUE_NODES;
     atomic_exchange_explicit(&__G->sequence[pos & QUEUE_MASK], reset_seq, memory_order_release);
     return true;
@@ -1943,7 +1943,7 @@ void log_open(GlobalContext *__G, LogCtx *log_ctx, size_t thread_id) {
         }
         ssnprintf(__G->log_file_spec, MAXLEN - 1, "/tmp/%s_lf_%s%s.log", user,
                   time_s, tz_buf);
-        __G->log_fd = open(__G->log_file_spec, O_WRONLY | O_CREAT | O_APPEND, 0644);
+        __G->log_fd = open(__G->log_file_spec, O_WRONLY | O_CREAT | O_APPEND, 0o0644);
         if (__G->log_fd == -1) {
             ssnprintf(em0, MAXLEN - 1, _("Failed to open log file: %s"),
                       __G->log_file_spec);
