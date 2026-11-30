@@ -1,22 +1,69 @@
+#!/usr/bin/env bash
+# chkinst
+# check cmenu installation for missing and duplicate executables
+
+chkexe() {
+    whence -a $1
+}
+perror() {
+    echo $red$1$reset
+}
+
+red='[0;31m'
+green='[0;32m'
+reset='[0m'
+
 IFS="
 "
-libdirs() {
-for x in `cat /etc/ld.so.conf | grep -v "^#"`
-do
-    x1=`echo $x | cut -d' ' -f1`
-    x2=`echo $x | cut -d' ' -f2`
-    if [ "$x1" = "include" ]; then
-        echo $(cat $x2)
-    else
-        echo -n "$x1 "
+for file in $(echo "form
+lf
+menu
+pick
+view
+rsh
+rsh_static
+rsh_pam
+stripansi
+whence"); do
+    chkexe $file >/dev/null 2>&1
+
+    rc="$?"
+    if [ "$rc" = 0 ]; then
+        perror $red"$file not found"$reset
     fi
-done | sed 's/ /:/g'
-}
-./whence -a -p $(libdirs) libcm.so
-./whence -a view
-./whence -a menu
-./whence -a form
-./whence -a pick
-./whence -a whence
-./whence -a lf
-./whence -a stripansi
+    if [ "$rc" -gt "1" ]; then
+        perror $red"$file duplicates found"$reset
+        for found in $(whence -a $file); do
+            if [ "$f0" == "" ]; then
+                f0=$found
+            else
+                f1=$found
+                if [ "$f0" -nt "$f1" ]; then
+                    echo $f0 newer than $f1
+                    ans=$(enterchr "May I delete $f1? (Y/N)->")
+                    # echo $ans displays the answer and advances to a new line
+                    # it won't look right if you don't do this
+                    # be sure and test the answer for both upper and lower case
+                    # if that is your intention
+                    echo $ans
+                    if [ "$ans" = "Y" ] || [ "$ans" = "y" ]; then
+                        rm -f $f1
+                    fi
+                    f1=""
+                else
+                    echo $f1 newer than $f0
+                    ans=$(enterchr "May I delete $f0? (Y/N)->")
+                    echo $ans
+                    if [ "$ans" = "Y" ] || [ "$ans" = "y" ]; then
+                        rm -f $f0
+                    fi
+                    f0=$f1
+                    f1=""
+                fi
+            fi
+        done
+    fi
+    if [ "$rc" = 1 ]; then
+        echo $file ok
+    fi
+done

@@ -30,10 +30,13 @@
 /** @example
     @code
     key=$(enterchr "Are you sure?: ")
-    if [ "$key" = "Y" ]; then
+    # echo $key displays the answer and advances to the next line. If you want to
+    # display the answer and stay on the same line, use echo -n $key
+    echo $key
+    if [ "$key" = "Y" ] || [ "$key" = "y" ]; then
         echo "You entered Y"
     else
-        echo "You entered N"
+        echo "You did not enter Y"
     fi
     @endcode
  */

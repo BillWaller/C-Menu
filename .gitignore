@@ -30,6 +30,7 @@ src/xx
 src/CMenu.conf
 src/enterchr
 src/enterstr
+src/helgrind/.gawk*
 src/lf
 src/libcm.a
 src/libcm.so

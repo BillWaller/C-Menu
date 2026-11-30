@@ -1,13 +1,13 @@
-/** @file lf.c
-    @v0.3.3
-    @brief list files based on matching criteria
-    @author Bill Waller
-    Copyright (c) 2026
-    MIT License
-    billxwaller@gmail.com
-    @date 2026-09-22
- */
+// lf.c
+// Copyright (C) 2025-2026 Bill Waller <
+// lf - A lightning fast, lock-free, multi-threaded file finder for linux
+// lflfmtff
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
+#ifndef _XOPEN_SOURCE
+#define _XOPEN_SOURCE 700
+#endif
 #include "lf.h"
 #include <argp.h>
 #include <dirent.h>
@@ -15,6 +15,7 @@
 #include <fcntl.h>
 #include <grp.h>
 #include <inttypes.h>
+#include <linux/futex.h>
 #include <linux/limits.h>
 #include <locale.h>
 #include <pthread.h>
@@ -36,8 +37,9 @@
 #include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef F_VALGRIND
 #include <valgrind/helgrind.h>
-
+#endif
 MemMetrics mm;
 char em0[MAXLEN];
 char em1[MAXLEN];
@@ -51,9 +53,9 @@ struct tm tm_info;
 const char *argp_program_version = LF_VERSION;
 const char *argp_program_bug_address = "billxwaller@gmail.com";
 const char doc[] =
-    _("lf list files\nIf specified, DIRECTORY is the top-level\n directory to "
-      "search. REGULAR_EXPRESSION is a properly\nformatted regular expression "
-      "for which matching files\nwill be listed.");
+    _("lf list files\nIf specified, DIRECTORY is the top-level directory to "
+      "search. REGULAR_EXPRESSION is a properly formatted regular expression "
+      "for which matching files will be listed.");
 bool is_hidden(const char *);
 bool is_dirsys(const char *);
 static char args_doc[] = "[DIRECTORY] [REGULAR_EXPRESSION]";
@@ -106,10 +108,24 @@ char *file_types_p;
 char *perms_p;
 char *debug_p;
 char *log_p;
-static size_t path_data_alloc(GlobalContext *__G, const char *path, size_t len);
+static inline uint32_t node_alloc(GlobalContext *__G);
+static inline void node_free(GlobalContext *__G, uint32_t idx);
+
+static inline void futex_wait_epoch(GlobalContext *__G, uint32_t expected_epoch) {
+    syscall(SYS_futex, &__G->work_epoch, FUTEX_WAIT_PRIVATE, expected_epoch, NULL, NULL, 0);
+}
+
+static inline void futex_wake_workers(GlobalContext *__G, int count) {
+    atomic_fetch_add_explicit(&__G->work_epoch, 1, memory_order_release);
+    uint32_t waiting_workers = atomic_load_explicit(&__G->waiting_workers, memory_order_acquire);
+    if (waiting_workers > 0)
+        syscall(SYS_futex, &__G->work_epoch, FUTEX_WAKE_PRIVATE, count, NULL, NULL, 0);
+}
+
 unsigned char const lf_type_mask[15] = {
     0, 0b00000001, 0b00000010, 0, 0b00000100, 0, 0b00001000, 0,
     0b00010000, 0, 0b00100000, 0, 0b01000000, 0, 0b10000000};
+
 // ---------------------------------------------------------------
 static struct argp_option options[] = {
     {_("after"), 'a', _("time"), 0,
@@ -155,17 +171,6 @@ static struct argp_option options[] = {
     {_("count"), 'c', "s", OPTION_ARG_OPTIONAL,
      _("Count (s only report count)"), 0},
     {0}};
-/** @brief Parse a single option.
-    @param key The option key.
-    @param arg The argument associated with the option.
-    @param state The current state of the argument parser.
-    @return 0 on success, ARGP_ERR_UNKNOWN for unknown options.
-    @details This function is called by the argp library to handle each
-    command-line option. It updates the GlobalContext structure based on the
-    provided options and arguments. It also performs validation and error
-    handling for specific options, such as ensuring that the before time is
-    greater than the after time.
-  */
 static error_t parse_opt(int key, char *arg, struct argp_state *state) {
     GlobalContext *__G = state->input;
     int i = 0;
@@ -417,10 +422,14 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state) {
 }
 static struct argp argp = {options, parse_opt, args_doc, doc,
                            nullptr, nullptr, nullptr};
+
 int main(int argc, char **argv) {
+    setlocale(LC_NUMERIC, "");
     int stack_base;
     mm.stack_base = (uintptr_t)&stack_base;
-    GlobalContext *__G = (GlobalContext *)calloc(1, sizeof(GlobalContext));
+    // GlobalContext __g;
+    // GlobalContext *__G = &__g;
+    GlobalContext *__G = (GlobalContext *)malloc(sizeof(GlobalContext));
     __G->count = 0;
     termination_status = TS_ERROR;
     __G->error_count = 0;
@@ -428,6 +437,8 @@ int main(int argc, char **argv) {
     __G->file_level_mask = 0;
     __G->f_logging = false;
     __G->log_fd = -1;
+    __G->rmet_fd = -1;
+    __G->rmet_file_spec = "/tmp/lf_rmet.log";
     __G->log_error_count = false;
     __G->nthreads = 0;
     __G->ignore_case = false;
@@ -444,14 +455,20 @@ int main(int argc, char **argv) {
     __G->count_silently = false;
     __G->sbuffer = _("4G");
     __G->xdev = false;
-    setlocale(LC_NUMERIC, "");
+    __G->re = NULL;
+    __G->ere = NULL;
+#ifdef DEBUG_STRUCT
+    rmet_log("__G",
+             &__g,
+             sizeof(GlobalContext));
+#endif
     char tmp_str[MAX_PATH_LEN];
     argp_parse(&argp, argc, argv, 0, 0, __G);
     if (lfargc > 0) {
         strnz__cpy(tmp_str, lfargs[0], MAXLEN - 1);
         expand_tilde(tmp_str, MAXLEN - 1);
         if (is_directory(tmp_str) || is_symlink_to_dir(tmp_str)) {
-            __G->base_path = strdup(tmp_str);
+            strnz__cpy(__G->base_path, tmp_str, MAXLEN - 1);
         } else if (is_valid_regex(lfargs[0])) {
             __G->re = strdup(lfargs[0]);
             __G->flags |= LF_REGEX;
@@ -463,11 +480,11 @@ int main(int argc, char **argv) {
         }
     }
     if (lfargc > 1) {
-        if (!__G->base_path || __G->base_path[0] == '\0') {
+        if (__G->base_path[0] == '\0') {
             strnz__cpy(tmp_str, lfargs[1], MAXLEN - 1);
             expand_tilde(tmp_str, MAXLEN - 1);
             if (is_directory(tmp_str) || is_symlink_to_dir(tmp_str))
-                __G->base_path = strdup(tmp_str);
+                strnz__cpy(__G->base_path, tmp_str, MAXLEN - 1);
         }
         if ((!(__G->flags & LF_REGEX)) && is_valid_regex(lfargs[1])) {
             __G->re = strdup(lfargs[1]);
@@ -480,8 +497,8 @@ int main(int argc, char **argv) {
             exit(EXIT_FAILURE);
         }
     }
-    if (__G->base_path == nullptr || __G->base_path[0] == '\0')
-        __G->base_path = strdup(".");
+    if (__G->base_path[0] == '\0')
+        strnz__cpy(__G->base_path, ".", MAXLEN - 1);
     unsigned int nprocs = get_nprocs();
     if (nprocs == 0)
         nprocs = 1;
@@ -507,25 +524,14 @@ int main(int argc, char **argv) {
         fprintf(stderr, _("Errors: %zu\n"), __G->error_count);
         termination_status |= TS_ERROR;
     }
-    free(__G->base_path);
     free(__G->user_name);
-    free(__G->re);
-    free(__G->ere);
+    if (__G->re != NULL)
+        free(__G->re);
+    if (__G->ere != NULL)
+        free(__G->ere);
     free(__G->threads);
-    free(__G);
     exit(termination_status);
 }
-/** @brief Sort the output of the lf command using the system's sort utility.
-    @param lf A pointer to the GlobalContext struct containing the search settings.
-    @param argc The number of command-line arguments.
-    @param argv An array of command-line argument strings.
-    @details This function sets up a pipeline to sort the output of the lf
-   command. It creates a pipe, forks a child process to execute the sort
-   command, and redirects the standard input and output streams accordingly. The
-   sort command is executed with optional flags for parallel processing and
-   buffer size, as well as a reverse sort option if specified in the GlobalContext. The
-   function waits for the child process to complete before returning.
-   */
 int sort_lf_output(GlobalContext *__G, int argc, char **argv) {
     // char tmp_str[MAXLEN];
     char *eargv[MAX_ARGS];
@@ -569,16 +575,6 @@ int sort_lf_output(GlobalContext *__G, int argc, char **argv) {
 // ----------------------------------------------------------------------
 // DEBUG_OUT
 // ----------------------------------------------------------------------
-/** @brief Display everything and the kitchen sink on stderr
-    @param lf A pointer to the GlobalContext struct containing the debug settings.
-    @param argc The number of command-line arguments.
-    @param argv An array of command-line argument strings.
-    @details This function outputs debug information to stderr if debugging is
-   enabled in the GlobalContext. It includes a timestamp, user information, IP
-   addresses, command-line arguments, and various configuration settings. The
-   output is formatted for readability and includes details about file types,
-   permissions, regex patterns, and other relevant settings.
-   */
 void debug_out(GlobalContext *__G, int argc, char **argv) {
     int len = 0;
     int i;
@@ -712,22 +708,13 @@ void debug_out(GlobalContext *__G, int argc, char **argv) {
         fprintf(stderr, _("Sort output in ascending order.\n\n"));
     if (__G->sort_reverse)
         fprintf(stderr, _("Sort output in reverse order.\n\n"));
+    fprintf(stderr, "Data Sizes:\n\n");
+    fprintf(stderr, "QueueNode size: %zu bytes\n", sizeof(QueueNode));
     return;
 }
 // ----------------------------------------------------------------------
-// INIT_FIND
+// INIT_LF
 // ----------------------------------------------------------------------
-/** @brief Initialize the file search process.
-    @param lf A pointer to the GlobalContext struct containing the search settings.
-    @param argc The number of command-line arguments.
-    @param argv An array of command-line argument strings.
-    @return true if initialization is successful, false otherwise.
-    @details This function initializes the file search process based on the
-    provided settings in the GlobalContext struct. It sets up file type inclusion
-    and suppression, compiles regular expressions if specified, and creates a
-    multi-producer, multi-consumer queue for managing directory traversal tasks.
-    It also initializes threads for concurrent processing of directory entries.
-   */
 bool init_lf(GlobalContext *__G, int argc, char **argv) {
     if (__G->disp_level_mask || __G->file_level_mask)
         __G->f_logging = true;
@@ -776,9 +763,6 @@ bool init_lf(GlobalContext *__G, int argc, char **argv) {
     termination_status = TS_SUCCESS;
     int rc = 0;
     struct stat sb;
-    rc = pthread_mutex_init(&__G->output_mutex, NULL);
-    if (rc != 0)
-        perror(_("Mutex initialization failed"));
     rc = stat(__G->base_path, &sb);
     if (rc != 0)
         return false;
@@ -852,9 +836,9 @@ endlf:
         lf_log(INFO, "Waiting for threads to finish...");
     for (unsigned int i = 0; i < __G->nthreads; i++)
         pthread_join(__G->threads[i], NULL);
-    rc = pthread_mutex_destroy(&__G->output_mutex);
-    if (rc != 0)
-        perror(_("Mutex destroy failed"));
+    // rc = pthread_mutex_destroy(&__G->output_mutex);
+    // if (rc != 0)
+    //     perror(_("Mutex destroy failed"));
     if (__G->flags & LF_REGEX)
         regfree(&__G->compiled_re);
     if (__G->flags & LF_EXC_REGEX)
@@ -865,152 +849,255 @@ endlf:
 // ----------------------------------------------------------------------
 // GLOBAL ARENA
 // ----------------------------------------------------------------------
-/** @brief Create a queue arena for managing directory traversal tasks.
-    @param lf A pointer to the GlobalContext struct where the queue arena will be
-   created.
-    @param max_nodes The maximum number of nodes that the queue arena can hold.
-    @details This function allocates memory for a QueueArena structure and
-   initializes its properties. It uses mmap to allocate a contiguous block of
-   memory for the queue nodes, allowing for efficient management of directory
-   traversal tasks in a multi-threaded environment. The cursor is initialized to
-   zero, indicating that no nodes have been added yet.
-   */
+/**
+ * @brief Create a global arena for queue nodes.
+ *
+ * This function allocates memory for a global arena that will hold queue nodes
+ * used in the directory traversal. It initializes the arena and sets up the
+ * necessary fields for each queue node, including their sequence numbers and
+ * next free indices.
+ *
+ * @param __G Pointer to the global context containing the arena information.
+ * @return true if the arena was successfully created, false otherwise.
+ */
 bool global_arena_create(GlobalContext *__G) {
-    __G->queue_bytes = sizeof(QueueNode) * QUEUE_NODES;
-    __G->path_bytes = 32 * QUEUE_NODES;
-    __G->arena_bytes = (__G->queue_bytes + __G->path_bytes);
-    __G->arena = mmap(NULL, __G->arena_bytes, PROT_NONE,
+    __G->arena_bytes = sizeof(QueueNode) * QUEUE_NODES;
+    __G->arena = mmap(NULL, __G->arena_bytes, PROT_READ | PROT_WRITE,
                       MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
-    mprotect(__G->arena, __G->arena_bytes, PROT_READ | PROT_WRITE);
-    if (!__G->arena || __G->arena == MAP_FAILED) {
+    if (__G->arena == MAP_FAILED) {
         perror(_("mmap failed to reserve queue arena memory"));
         return false;
     }
     __G->queue = (QueueNode *)__G->arena;
-    __G->path_data = (char *)__G->arena + __G->queue_bytes;
-    for (size_t i = 0; i < QUEUE_NODES; i++)
-        atomic_init(&__G->sequence[i], i);
+#ifdef DEBUG_STRUCT
+    rmet_log("__G->queue",
+             &__G->queue,
+             __G->arena_bytes);
+#endif
+    for (size_t i = 0; i < QUEUE_NODES; i++) {
+        atomic_init(&__G->ring[i].sequence, i);
+        __G->queue[i].next_free = (uint32_t)(i + 1);
+    }
+    atomic_init(&__G->queue[QUEUE_NODES - 1].next_free, INVALID_NODE);
+    atomic_init(&__G->free_head, 0);
     return true;
 }
-/** @brief Push the root directory node into the queue arena.
-    @param lf A pointer to the GlobalContext struct containing the queue arena.
-    @param path_offset The offset of the root path in the path arena.
-    @param path_len The length of the root path string.
-    @param dev The device ID of the root directory.
-    @param ino The inode number of the root directory.
-    @return The index of the newly created root node in the queue arena.
-    @details This function initializes and pushes the root directory node into
-   the queue arena. It allocates a new directory context and cycle context for
-   the root node, sets up its properties, and returns its index in the queue
-   arena. This is typically called at the start of a file search operation to
-   establish the starting point for traversal.
-   */
+/**
+ * @brief Push the root node into the queue arena.
+ *
+ * This function initializes the root node of the directory traversal and
+ * enqueues it into the global queue. It sets up the necessary fields for the
+ * root node, including its device ID, inode number, and name length.
+ *
+ * @param __G Pointer to the global context containing the queue information.
+ * @param dev The device ID of the root directory.
+ * @param ino The inode number of the root directory.
+ */
 void push_root_node(GlobalContext *__G, dev_t dev, ino_t ino) {
+    uint32_t root_idx = node_alloc(__G);
     QueueNode root_node = {
         .parent_idx = NO_PARENT,
-        .path_offset = 0,
-        .path_len = strlen(__G->base_path),
-        .child_dirs_remaining = 0,
+        .child_dirs_remaining = 1,
         .depth = 0,
         .dev = dev,
+        .name_len = strlen(__G->base_path),
         .ino = ino,
     };
-    __G->queue_idx = 0;
+    memcpy(root_node.name, __G->base_path, root_node.name_len);
+    __G->queue_idx = root_idx;
     atomic_init(&__G->active_tasks, 1);
     mpmc_enqueue(__G, &root_node, __G->base_path, strlen(__G->base_path));
+    atomic_init(&__G->queue[0].child_dirs_remaining, 1);
     return;
 }
-/** @brief Destroy the queue arena and free associated resources.
-    @param lf A pointer to the GlobalContext struct containing the queue arena.
-    @details This function unmaps the memory allocated for the queue arena using
-   munmap. It checks if the arena pointer is valid before attempting to unmap it,
-   ensuring that resources are properly released when they are no longer needed.
-   */
+/**
+ * @brief Destroy the global arena and release allocated memory.
+ *
+ * This function checks if the global arena has been allocated and, if so,
+ * releases the memory using munmap. It ensures that the arena is properly
+ * cleaned up to prevent memory leaks.
+ *
+ * @param __G Pointer to the global context containing the arena information.
+ */
 void global_arena_destroy(GlobalContext *__G) {
     if (!__G->arena)
         return;
     munmap(__G->arena, __G->arena_bytes);
 }
-// ----------------------------------------------------------------------
-// FLUSH_OUTPUT_BUFFER
-// ----------------------------------------------------------------------
-/** @brief Flush the output_buffer to stdout in a thread-safe manner.
-    @param lf A pointer to the GlobalContext struct containing the output mutex.
-    @param output_buffer A pointer to the OutputBuffer struct containing the data to be
-   flushed.
-    @details This function writes the contents of the output_buffer to stdout
-   using fwrite_unlocked for efficiency. It uses a mutex to ensure that only one
-   thread can write to stdout at a time, preventing interleaved output from
-   multiple threads. After flushing, it resets the length of the output_buffer
-   to zero.
-   */
-void flush_output_buffer(GlobalContext *__G, OutputBuffer *output_buffer) {
-    if (__G == nullptr || output_buffer == nullptr, output_buffer->len == 0)
-        return;
-    pthread_mutex_lock(&__G->output_mutex);
-    fwrite_unlocked(output_buffer->data, 1, output_buffer->len, stdout);
-    pthread_mutex_unlock(&__G->output_mutex);
-    output_buffer->len = 0;
+/**
+ * @brief Write the entire buffer to stdout, handling partial writes.
+ *
+ * This function attempts to write the entire contents of the provided buffer
+ * to stdout. It handles cases where the write() system call may write fewer
+ * bytes than requested, and it continues writing until all bytes are written
+ * or an error occurs.
+ *
+ * @param buf Pointer to the buffer containing data to write.
+ * @param len The length of the buffer in bytes.
+ */
+static inline void write_all_stdout(const char *buf, size_t len) {
+    size_t written = 0;
+    while (written < len) {
+        ssize_t n = write(STDOUT_FILENO, buf + written, len - written);
+        if (__builtin_expect(n <= 0, 0)) {
+            if (n < 0 && errno == EINTR)
+                continue;
+            break;
+        }
+        written += (size_t)n;
+    }
 }
-// ----------------------------------------------------------------------
-// APPEND_OUTPUT_BUFFER
-// ----------------------------------------------------------------------
-/** @brief Append a path to the output_buffer, flushing if necessary.
-    @param lf A pointer to the GlobalContext struct containing the output mutex.
-    @param output_buffer A pointer to the OutputBuffer struct where the path will be appended.
-    @param path The path string to append to the output_buffer.
-    @param path_len The length of the path string.
-    @param append_slash A boolean indicating whether to append a slash after the path.
-    @return true if the path was successfully appended or flushed, false otherwise.
-    @details This function appends a given path to the output_buffer. If the
-   combined length of the current buffer and the new path exceeds the buffer's
-   capacity, it flushes the buffer to stdout before appending. It also handles
-   appending a slash if specified. The function ensures thread-safe access to
-   stdout using a mutex during flushing.
-*/
-bool append_output_buffer(GlobalContext *__G, OutputBuffer *output_buffer, const char *path,
+/**
+ * @brief Flush the thread-local output buffer to stdout.
+ *
+ * This function checks if the thread-local output buffer is non-empty and
+ * flushes its contents to stdout using a direct write() call. It ensures that
+ * the buffer is cleared after flushing.
+ *
+ * @param __G Pointer to the global context (unused).
+ * @param __tl Pointer to the thread-local context containing the output buffer.
+ */
+void flush_output_buffer(GlobalContext *__G, ThreadLocal *__tl) {
+    (void)__G;
+    if (__tl->output_buffer == nullptr || __tl->output_buffer->len == 0)
+        return;
+
+    // Direct write() to STDOUT_FILENO: zero user-space mutexes, zero glibc double-buffering!
+    // (If outputting to a slow TTY and you want strict line-group atomicity,
+    //  wrap ONLY write_all_stdout in __G->output_mutex.)
+    write_all_stdout(__tl->output_buffer->data, __tl->output_buffer->len);
+    __tl->output_buffer->len = 0;
+}
+/**
+ * @brief Append a path to the thread-local output buffer.
+ *
+ * This function appends a given path to the thread-local output buffer. If the
+ * buffer is full, it flushes the buffer to stdout before appending. It also
+ * handles optional appending of a slash and a newline character.
+ *
+ * @param __G Pointer to the global context.
+ * @param __tl Pointer to the thread-local context.
+ * @param path The path string to append.
+ * @param path_len The length of the path string.
+ * @param append_slash Whether to append a slash after the path.
+ * @return true if the path was successfully appended, false otherwise.
+ */
+bool append_output_buffer(GlobalContext *__G, ThreadLocal *__tl, const char *path,
                           size_t path_len, bool append_slash) {
-    if (__G == nullptr || output_buffer == nullptr || path == nullptr)
+    if (__tl->output_buffer == nullptr || path == nullptr)
         return false;
+
     size_t line_len = path_len + (append_slash ? 1 : 0) + 1;
-    if (line_len > sizeof(OutputBuffer)) {
-        pthread_mutex_lock(&__G->output_mutex);
-        fwrite_unlocked(path, 1, path_len, stdout);
+    if (__builtin_expect(line_len > sizeof(__tl->output_buffer->data), 0)) {
+        flush_output_buffer(__G, __tl);
+        write_all_stdout(path, path_len);
         if (append_slash)
-            fputc_unlocked('/', stdout);
-        fputc_unlocked('\n', stdout);
-        pthread_mutex_unlock(&__G->output_mutex);
+            write_all_stdout("/", 1);
+        write_all_stdout("\n", 1);
         return true;
     }
-    if (output_buffer->len + line_len > sizeof(output_buffer->data))
-        flush_output_buffer(__G, output_buffer);
-    memcpy(output_buffer->data + output_buffer->len, path, path_len);
-    output_buffer->len += path_len;
+
+    if (__tl->output_buffer->len + line_len > sizeof(__tl->output_buffer->data))
+        flush_output_buffer(__G, __tl);
+
+    char *dst = __tl->output_buffer->data + __tl->output_buffer->len;
+    memcpy(dst, path, path_len);
+    dst += path_len;
     if (append_slash)
-        output_buffer->data[output_buffer->len++] = '/';
-    output_buffer->data[output_buffer->len++] = '\n';
+        *dst++ = '/';
+    *dst++ = '\n';
+    __tl->output_buffer->len += line_len;
     return true;
 }
+
 // ----------------------------------------------------------------------
 // VYUKOV MPMC QUEUE
 // ----------------------------------------------------------------------
+/**
+ * @brief Allocate a free QueueNode from the global arena.
+ *
+ * This function attempts to allocate a free QueueNode from the global arena
+ * using a lock-free approach. It uses atomic operations to ensure thread safety
+ * and handles contention by spinning until a free node is available or the pool
+ * is exhausted.
+ *
+ * @param __G Pointer to the global context.
+ * @return The index of the allocated QueueNode, or INVALID_NODE if the pool is
+ *         exhausted.
+ */
+static inline uint32_t node_alloc(GlobalContext *__G) {
+    uint64_t head = atomic_load_explicit(&__G->free_head, memory_order_acquire);
+    while (true) {
+        uint32_t idx = (uint32_t)head;
+        if (idx == INVALID_NODE) {
+            return INVALID_NODE; // Pool exhausted
+        }
+        uint32_t next = atomic_load_explicit(&__G->queue[idx].next_free, memory_order_relaxed);
+        uint64_t tag = (head >> 32) + 1;
+        uint64_t new_head = (tag << 32) | next;
+        uint32_t free_head = atomic_compare_exchange_weak_explicit(
+            &__G->free_head, &head, new_head,
+            memory_order_acquire, memory_order_relaxed);
+        if (free_head)
+            return idx;
+#if defined(__x86_64__)
+        __builtin_ia32_pause();
+#endif
+    }
+}
+/**
+ * @brief Free a previously allocated QueueNode back to the global arena.
+ *
+ * This function returns a previously allocated QueueNode back to the global
+ * arena, making it available for future allocations. It uses atomic operations
+ * to ensure thread safety and handles contention by spinning until the node is
+ * successfully returned to the free list.
+ *
+ * @param __G Pointer to the global context.
+ * @param idx The index of the QueueNode to be freed.
+ */
+static inline void node_free(GlobalContext *__G, uint32_t idx) {
+    uint64_t head = atomic_load_explicit(&__G->free_head, memory_order_relaxed);
+    while (true) {
+        atomic_store_explicit(&__G->queue[idx].next_free, (uint32_t)head, memory_order_release);
+        uint64_t tag = (head >> 32) + 1;
+        uint64_t new_head = (tag << 32) | idx;
+        if (atomic_compare_exchange_weak_explicit(
+                &__G->free_head, &head, new_head,
+                memory_order_release, memory_order_relaxed)) {
+            return;
+        }
+#if defined(__x86_64__)
+        __builtin_ia32_pause();
+#endif
+    }
+}
+/**
+ * @brief Enqueue a QueueNode into the MPMC ring buffer.
+ *
+ * This function attempts to enqueue a single QueueNode into the MPMC ring buffer.
+ * It uses atomic operations to ensure thread safety and handles contention by
+ * spinning for a limited number of attempts before yielding the CPU.
+ *
+ * @param __G Pointer to the global context.
+ * @param node Pointer to the QueueNode to be enqueued.
+ * @param path The path associated with the QueueNode.
+ * @param len The length of the path string.
+ * @return true if the node was successfully enqueued, false if the queue is full or
+ *         if contention could not be resolved within the spin limit.
+ */
 bool mpmc_enqueue(GlobalContext *__G, QueueNode *node, const char *path, size_t len) {
-    size_t pos = atomic_load_explicit(&__G->enqueue_pos, memory_order_relaxed);
+    uint32_t pos = atomic_load_explicit(&__G->enqueue_pos, memory_order_relaxed);
     int spin_count = 0;
     const int SPIN_LIMIT = 8;
     while (true) {
-        size_t seq = atomic_load_explicit(&__G->sequence[pos & QUEUE_MASK],
-                                          memory_order_acquire);
+        uint32_t seq = atomic_load_explicit(&__G->ring[pos & QUEUE_MASK].sequence,
+                                            memory_order_acquire);
         intptr_t diff = (intptr_t)seq - (intptr_t)pos;
         if (diff == 0) { // Success
-            if (atomic_compare_exchange_weak_explicit(&__G->enqueue_pos, &pos,
-                                                      pos + 1, memory_order_acquire,
-                                                      memory_order_relaxed))
+            if (atomic_compare_exchange_weak_explicit(&__G->enqueue_pos, &pos, pos + 1, memory_order_acquire, memory_order_relaxed))
                 break;
         } else if (diff < 0) { // Queue full
-            // fprintf(stderr, "line: %d Insufficient contiguous nodes:
-            // queue_idx %lu, seq %lu, seq - pos %lu\n", __LINE__, seq, pos, seq
-            // - pos);
             return false;
         } else { // Contended, try again
             pos = atomic_load_explicit(&__G->enqueue_pos, memory_order_relaxed);
@@ -1026,217 +1113,166 @@ bool mpmc_enqueue(GlobalContext *__G, QueueNode *node, const char *path, size_t 
 #endif
     }
     __G->queue[pos] = *node;
-    uint32_t offset = atomic_fetch_add_explicit(&__G->path_offset, len + 1, memory_order_acquire);
-    memcpy(&__G->path_data[offset], path, len);
-    atomic_store_explicit(&__G->sequence[pos],
+    memcpy(&__G->queue[pos].name, path, len);
+    atomic_store_explicit(&__G->ring[pos].sequence,
                           pos + 1, memory_order_release);
     atomic_thread_fence(memory_order_release);
     return true;
 }
-/** @brief Bulk enqueue multiple nodes into the MPMC queue.
-    @param lf A pointer to the GlobalContext struct containing the queue.
-    @param tl A pointer to the ThreadLocal struct containing the nodes to enqueue.
-    @return true if the bulk enqueue was successful, false if the queue is full.
-    @details This function attempts to enqueue multiple nodes from a thread-local
-   buffer into a multi-producer, multi-consumer (MPMC) queue. It checks for
-   available slots in the queue and uses atomic operations to reserve space for
-   the nodes. If successful, it copies the nodes and their associated path data
-   into the global queue and updates the sequence numbers accordingly. If the
-   queue is full, it returns false, indicating that the caller should fall back
-   to local stack or single enqueue.
-   */
+/**
+ * @brief Bulk enqueue multiple QueueNodes into the MPMC ring buffer.
+ *
+ * This function attempts to enqueue multiple QueueNodes into the MPMC ring buffer
+ * in a single operation. It first allocates the required number of free QueueNodes,
+ * populates them with data, and then publishes their indices into the ring buffer.
+ *
+ * @param __G Pointer to the global context.
+ * @param __tl Pointer to the thread-local context containing the nodes to enqueue.
+ * @return true if all nodes were successfully enqueued, false otherwise.
+ */
 bool mpmc_bulk_enqueue(GlobalContext *__G, ThreadLocal *__tl) {
-    if (__tl->stage_idx == 0)
+    uint32_t count = __tl->stage_idx;
+    if (count == 0) {
         return true;
-    uint_fast32_t spin_count = 0;
-    uint_fast32_t base_idx = atomic_load_explicit(&__G->enqueue_pos, memory_order_relaxed);
+    }
+    uint32_t allocated_indices[STAGE_NODES];
+    // 1. Allocate 'count' free QueueNodes and populate them before publishing
+    for (uint32_t i = 0; i < count; i++) {
+        uint32_t idx = node_alloc(__G);
+        if (idx == INVALID_NODE) {
+            for (uint32_t j = 0; j < i; j++)
+                node_free(__G, allocated_indices[j]);
+            return false;
+        }
+        allocated_indices[i] = idx;
+        __G->queue[idx].parent_idx = __tl->stage[i].parent_idx;
+        __G->queue[idx].depth = __tl->stage[i].depth;
+        __G->queue[idx].dev = __tl->stage[i].dev;
+        __G->queue[idx].ino = __tl->stage[i].ino;
+        __G->queue[idx].name_len = __tl->stage[i].name_len;
+        memcpy(__G->queue[idx].name, __tl->stage[i].name, __tl->stage[i].name_len + 1);
+        atomic_init(&__G->queue[idx].child_dirs_remaining, 1); // 1 = directory itself is active
+    }
+    // 2. Publish the allocated node indices into the MPMC ring buffer
+    for (uint32_t i = 0; i < count; i++) {
+        uint32_t pos = atomic_load_explicit(&__G->enqueue_pos, memory_order_relaxed);
+        while (true) {
+            RingSlot *slot = &__G->ring[pos & QUEUE_MASK];
+            uint32_t seq = atomic_load_explicit(&slot->sequence, memory_order_acquire);
+            intptr_t diff = (intptr_t)seq - (intptr_t)pos;
+            if (diff == 0) {
+                if (atomic_compare_exchange_weak_explicit(
+                        &__G->enqueue_pos, &pos, pos + 1,
+                        memory_order_relaxed, memory_order_relaxed)) {
+                    slot->node_idx = allocated_indices[i];
+                    atomic_store_explicit(&slot->sequence, pos + 1, memory_order_release);
+                    break;
+                }
+            } else if (diff < 0) {
+                // Ring is temporarily full (unlikely since QUEUE_NODES == pool size)
+#if defined(__x86_64__)
+                __builtin_ia32_pause();
+#else
+                sched_yield();
+#endif
+                pos = atomic_load_explicit(&__G->enqueue_pos, memory_order_relaxed);
+            } else {
+                pos = atomic_load_explicit(&__G->enqueue_pos, memory_order_relaxed);
+            }
+        }
+    }
+    futex_wake_workers(__G, (int)count);
+    return true;
+}
+/**
+ * @brief Dequeue a QueueNode from the MPMC ring buffer.
+ *
+ * This function attempts to dequeue a single QueueNode from the MPMC ring buffer.
+ * It uses atomic operations to ensure thread safety and handles contention by
+ * spinning and waiting on a futex if necessary. The function also checks for
+ * shutdown conditions and active tasks to determine when to stop waiting.
+ *
+ * @param __G Pointer to the global context.
+ * @param q_pos Pointer to store the index of the dequeued QueueNode.
+ * @return true if a node was successfully dequeued, false if the queue is empty
+ *         or if shutdown conditions are met.
+ */
+bool mpmc_dequeue(GlobalContext *__G, uint32_t *q_pos) {
+    uint32_t pos = atomic_load_explicit(&__G->dequeue_pos, memory_order_relaxed);
+    int spin_count = 0;
     while (true) {
-        bool block_available = true;
-        bool queue_full = false;
-        uint_fast32_t i;
-        uint_fast32_t pos;
-        uint_fast32_t seq;
-        uint_fast32_t queue_idx;
-        for (i = 0; i < __tl->stage_idx; ++i) {
-            pos = base_idx + i;
-            queue_idx = pos & QUEUE_MASK;
-            seq = atomic_load_explicit(&__G->sequence[queue_idx], memory_order_acquire);
-            intptr_t dif = (intptr_t)seq - (intptr_t)pos;
-            if (dif < 0) {
-                // Slot is still occupied from the previous lap -> genuinely full
-                block_available = false;
-                queue_full = true;
-                break;
-            } else if (dif > 0) {
-                // Another producer already claimed this slot -> base_idx is stale
-                block_available = false;
-                break;
+        uint32_t shut_down = atomic_load_explicit(&__G->shut_down, memory_order_acquire);
+        if (shut_down)
+            return false;
+        RingSlot *slot = &__G->ring[pos & QUEUE_MASK];
+        uint32_t seq = atomic_load_explicit(&slot->sequence, memory_order_acquire);
+        intptr_t diff = (intptr_t)seq - (intptr_t)(pos + 1);
+        if (diff == 0) {
+            if (atomic_compare_exchange_weak_explicit(&__G->dequeue_pos, &pos, pos + 1, memory_order_acquire, memory_order_relaxed)) {
+                // Read the 32-bit node index and release the ring slot
+                // immediately
+                *q_pos = __G->ring[pos & QUEUE_MASK].node_idx;
+                atomic_store_explicit(&__G->ring[pos & QUEUE_MASK].sequence, pos + QUEUE_NODES, memory_order_release);
+                futex_wake_workers(__G, INT32_MAX);
+                return true;
             }
-        }
-        if (queue_full) {
-            return false; // Caller should fall back to local stack or single enqueue
-        }
-        if (block_available) { // Success
-            if (atomic_compare_exchange_weak_explicit(
-                    &__G->enqueue_pos, &base_idx, base_idx + __tl->stage_idx,
-                    memory_order_relaxed, memory_order_relaxed)) {
-                break; // Reservation finalized; base_idx holds our starting position
+            spin_count = 0;
+        } else if (diff < 0) {
+            uint32_t active_tasks = atomic_load_explicit(&__G->active_tasks, memory_order_acquire);
+            if (active_tasks == 0) {
+                uint32_t check_pos = atomic_load_explicit(&__G->dequeue_pos, memory_order_acquire);
+                uint32_t check_seq = atomic_load_explicit(
+                    &__G->ring[check_pos & QUEUE_MASK].sequence, memory_order_acquire);
+                if ((intptr_t)check_seq - (intptr_t)(check_pos + 1) < 0) {
+                    atomic_exchange_explicit(&__G->shut_down, 1, memory_order_release);
+                    return false;
+                }
             }
-            // CAS failed: base_idx was automatically updated with the current enqueue_pos
-        } else {
-            // dif > 0: Reload fresh base_idx before backing off/retrying
-            base_idx = atomic_load_explicit(&__G->enqueue_pos, memory_order_relaxed);
-        }
-        if (++spin_count < 64) {
-            for (i = 0; i < spin_count; i++) {
+            if (++spin_count < 256) {
 #if defined(__x86_64__)
                 __builtin_ia32_pause();
 #endif
-            }
-        } else {
-            sched_yield();
-        }
-    }
-    for (uint_fast32_t sidx = 0; sidx < __tl->stage_idx; ++sidx) {
-        uint_fast32_t enqueue_pos = (base_idx + sidx) & QUEUE_MASK;
-        __G->queue[enqueue_pos] = __tl->stage_node[sidx];
-        uint_fast32_t len_to_add = __tl->stage_node[sidx].path_len + 1;
-        uint_fast32_t offset = atomic_fetch_add_explicit(&__G->path_offset,
-                                                         len_to_add, memory_order_acquire);
-        if (__builtin_expect(offset + len_to_add >= PATH_BYTES, 0)) {
-            fprintf(stderr, "Fatal: Path arena exhausted (%lu / %d bytes)\n", offset + len_to_add, PATH_BYTES);
-            return false;
-        }
-        memcpy(&__G->path_data[offset],
-               &__tl->path_data[__tl->stage_node[sidx].path_offset],
-               __tl->stage_node[sidx].path_len);
-#ifdef DEBUGZ
-        char *path = &__tl->path_data[__tl->stage_node[sidx].path_offset];
-        fprintf(stderr, "line: %d, %s, enqueued pos %lu, sidx %lu, path: %s\n", __LINE__, __func__, enqueue_pos, sidx, path);
-#endif
-        __G->queue[enqueue_pos].path_offset = offset;
-        __G->path_data[offset + __tl->stage_node[sidx].path_len] = '\0';
-        // ANNOTATE_HAPPENS_BEFORE(&__G->queue[enqueue_pos]);
-        // forces unconditional atomic read-write that Helgrind can't
-        // misinterpret
-        uint_fast32_t target_seq = base_idx + sidx + 1;
-        atomic_exchange_explicit(&__G->sequence[enqueue_pos],
-                                 target_seq, memory_order_release);
-    }
-    __tl->stage_idx = 0;
-    __tl->cum_path_offset = 0;
-    __tl->path_data[0] = '\0';
-    return true;
-}
-/** @brief Dequeue a node from the MPMC queue.
-    @param lf A pointer to the GlobalContext struct containing the queue.
-    @param dequeue_pos A pointer to a uint_fast32_t variable where the dequeued
-   position will be stored.
-    @return true if a node was successfully dequeued, false if the queue is empty or
-   shut down.
-    @details This function attempts to dequeue a node from a multi-producer,
-   multi-consumer (MPMC) queue. It checks for available nodes in the queue and
-   uses atomic operations to claim a node for processing. If successful, it
-   updates the sequence number for the dequeued position and returns true. If the
-   queue is empty or has been shut down, it returns false, indicating that there
-   are no more nodes to process.
-   */
-bool mpmc_dequeue(GlobalContext *__G, uint_fast32_t *dequeue_pos) {
-    alignas(CACHE_LINE_SIZE) uint_fast32_t pos = atomic_load_explicit(&__G->dequeue_pos, memory_order_relaxed);
-    int spin_count = 0;
-    while (true) {
-        if (atomic_load_explicit(&__G->shut_down, memory_order_acquire)) {
-            ANNOTATE_HAPPENS_AFTER(&__G->shut_down);
-            return false;
-        }
-        alignas(CACHE_LINE_SIZE) uint_fast32_t seq = __G->sequence[pos & QUEUE_MASK];
-        intptr_t diff = (intptr_t)seq - (intptr_t)(pos + 1);
-        if (diff == 0) { // Catch!
-            if (atomic_compare_exchange_weak_explicit(&__G->dequeue_pos, &pos,
-                                                      pos + 1, memory_order_acquire, memory_order_relaxed)) {
-                ANNOTATE_HAPPENS_AFTER(&__G->sequence[pos & QUEUE_MASK]);
-                *dequeue_pos = pos;
-                break;
-            }
-            spin_count = 0;
-        } else if (diff < 0) { // No Joy!
-            if (atomic_load_explicit(&__G->active_tasks, memory_order_acquire) == 0) {
-                uint_fast32_t check_pos =
-                    atomic_load_explicit(&__G->dequeue_pos, memory_order_acquire);
-
-                uint_fast32_t enq_pos = atomic_load_explicit(&__G->enqueue_pos, memory_order_acquire);
-                if (enq_pos == check_pos) {
-                    uint_fast32_t check_seq = atomic_load_explicit(
-                        &__G->sequence[check_pos & QUEUE_MASK], memory_order_acquire);
-                    if ((intptr_t)check_seq - (intptr_t)(check_pos + 1) < 0) {
-                        atomic_exchange_explicit(&__G->shut_down, 1,
-                                                 memory_order_release);
-                        return false;
-                    }
-                }
-            }
-            if (++spin_count < 64) {
-                for (int i = 0; i < spin_count; i++) {
-#if defined(__x86_64__)
-                    __builtin_ia32_pause();
-#endif
-                }
             } else {
-                sched_yield();
+                uint32_t epoch = atomic_load_explicit(&__G->work_epoch, memory_order_acquire);
+                atomic_fetch_add_explicit(&__G->waiting_workers, 1, memory_order_acq_rel);
+                // Re-check shutdown and active_tasks AFTER incrementing
+                // waiting_workers
+                // to prevent a lost-wakeup deadlock!
+                shut_down = atomic_load_explicit(&__G->shut_down, memory_order_acquire);
+                active_tasks = atomic_load_explicit(&__G->active_tasks, memory_order_acquire);
+                if (!shut_down && active_tasks > 0)
+                    futex_wait_epoch(__G, epoch);
+                atomic_fetch_sub_explicit(&__G->waiting_workers, 1, memory_order_relaxed);
+                spin_count = 0;
             }
             pos = atomic_load_explicit(&__G->dequeue_pos, memory_order_acquire);
         } else {
-            // Snatched by another thread, try again
             pos = atomic_load_explicit(&__G->dequeue_pos, memory_order_acquire);
         }
-        *dequeue_pos = pos;
     }
-#ifdef DEBUGX
-    fprintf(stderr, "line: %d, %s, dequeued pos %lu\n", __LINE__, __func__, *dequeue_pos);
-#endif
-    // atomic_store_explicit(&__G->sequence[pos & QUEUE_MASK],
-    //                       pos + QUEUE_NODES, memory_order_release);
-    uint_fast32_t reset_seq = pos + QUEUE_NODES;
-    atomic_exchange_explicit(&__G->sequence[pos & QUEUE_MASK], reset_seq, memory_order_release);
-    return true;
-}
-/** @brief Release a slot in the MPMC queue after processing.
-    @param lf A pointer to the GlobalContext struct containing the queue.
-    @param pos The position of the slot to release.
-    @details This function updates the sequence number for a given slot in the
-   multi-producer, multi-consumer (MPMC) queue, indicating that the slot is now
-   available for reuse. It uses an atomic store operation with memory_order_release
-   to ensure proper synchronization between threads.
-   */
-static inline void mpmc_release_slot(GlobalContext *__G, uint_fast32_t pos) {
-    atomic_store_explicit(&__G->sequence[pos & QUEUE_MASK],
-                          pos + QUEUE_NODES, memory_order_release);
-    // mpmc_release_slot(__G, pos);
 }
 // ----------------------------------------------------------------------
-/** @brief Worker thread function for processing directory nodes.
-    @param arg A pointer to the GlobalContext struct containing the search settings.
-    @return NULL upon completion.
-    @details This function is executed by each worker thread. It dequeues
-   directory nodes from the global queue, reconstructs their paths, and invokes
-   the finder function to process them. Each thread maintains its own local
-   context, including a stage arena for temporary storage of nodes and path
-   data. The function continues processing until there are no more nodes to
-   dequeue or the search is shut down.
-   */
+// WORKER
+// ----------------------------------------------------------------------
+/**
+ * @brief Worker thread function for processing directory nodes.
+ *
+ * This function is executed by each worker thread. It dequeues directory nodes
+ * from the global queue, reconstructs their paths, and processes them using the
+ * finder function. It also manages thread-local resources and handles shutdown
+ * conditions.
+ *
+ * @param arg Pointer to the global context passed to the thread.
+ * @return NULL upon completion.
+ */
 void *worker(void *arg) {
     GlobalContext *__G = (GlobalContext *)arg;
     ThreadLocal __tl;
-    __tl.stage_queue_size = sizeof(QueueNode) * STAGE_NODES;
-    __tl.stage_path_size = 32 * STAGE_NODES;
-    __tl.stage_arena_size = (__tl.stage_queue_size + __tl.stage_path_size);
-    void *stage_arena = mmap(NULL, __tl.stage_arena_size, PROT_NONE,
-                             MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
-    mprotect(stage_arena, __tl.stage_arena_size, PROT_READ | PROT_WRITE);
+    __tl.stage_arena_size = sizeof(QueueNode) * STAGE_NODES;
+    void *stage_arena = mmap(NULL, __tl.stage_arena_size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
     __tl.stage_arena = stage_arena;
-    __tl.stage_node = (QueueNode *)__tl.stage_arena;
-    __tl.path_data = (char *)__tl.stage_arena + __tl.stage_queue_size;
-    __tl.cum_path_offset = 0;
+    __tl.stage = (QueueNode *)__tl.stage_arena;
+
     __tl.stage_idx = 0;
     __tl.thread_id = atomic_fetch_add_explicit(&__G->thread_id, 1, memory_order_relaxed);
     char dir_buf[DIR_BUF_SIZE];
@@ -1244,7 +1280,9 @@ void *worker(void *arg) {
     OutputBuffer output_buffer;
     __tl.output_buffer = &output_buffer;
     __tl.output_buffer->len = 0;
-    uint_fast32_t q_pos = 0;
+    uint32_t q_pos = 0;
+    char path[MAX_PATH_LEN];
+    __tl.path = path;
     LogCtx log_ctx = {};
     __tl.log_ctx = log_ctx;
     log_ctx.thread_id = __tl.thread_id;
@@ -1261,15 +1299,14 @@ void *worker(void *arg) {
         // Reconstruct the relative path for the dequeued directory node
         // ----------------------------------------------------------------
         __tl.queue_idx = q_pos;
-        uint_fast32_t q_path_len = __G->queue[q_pos].path_len;
-        uint_fast32_t q_path_offset = __G->queue[q_pos].path_offset;
+        uint32_t q_path_len = __G->queue[q_pos].name_len;
         // ----------------------------------------------------------------
         // Get the length of the parent path
         // ----------------------------------------------------------------
-        uint_fast32_t cum_path_len = q_path_len; // length of dequeued dir_node path
-        uint_fast32_t parent_idx = __G->queue[q_pos].parent_idx;
+        uint32_t cum_path_len = __G->queue[q_pos].name_len;
+        uint32_t parent_idx = __G->queue[q_pos].parent_idx;
         while (parent_idx != NO_PARENT) {
-            cum_path_len += __G->queue[parent_idx].path_len + 1;
+            cum_path_len += __G->queue[parent_idx].name_len + 1;
             parent_idx = __G->queue[parent_idx].parent_idx;
         }
         if (cum_path_len >= MAX_PATH_LEN) {
@@ -1279,59 +1316,88 @@ void *worker(void *arg) {
         // ----------------------------------------------------------------
         // Reconstruct the relative path for the dequeued directory node
         // ----------------------------------------------------------------
-        uint_fast32_t write_cursor = cum_path_len;
-        write_cursor -= q_path_len;
+        uint32_t write_cursor = cum_path_len;
+        write_cursor -= __G->queue[q_pos].name_len;
         memcpy(&__tl.path[write_cursor],
-               &__G->path_data[q_path_offset],
-               q_path_len);
+               &__G->queue[q_pos].name, __G->queue[q_pos].name_len);
         __tl.path[cum_path_len] = '\0';
 #ifdef DEBUGX
         fprintf(stderr, "line: %d, %s, T%lu, dequeued path %s\n", __LINE__, __func__, __tl.thread_id, __tl.path);
 #endif
         parent_idx = __G->queue[q_pos].parent_idx;
-        uint_fast32_t p_path_len;
-        uint_fast32_t p_path_offset;
+        uint32_t p_path_len;
         while (parent_idx != NO_PARENT) {
             write_cursor -= 1;
             __tl.path[write_cursor] = '/';
-            p_path_len = __G->queue[parent_idx].path_len;
-            p_path_offset = __G->queue[parent_idx].path_offset;
-            write_cursor -= p_path_len;
+            __tl.path_len = __G->queue[parent_idx].name_len;
+            write_cursor -= __tl.path_len;
             memcpy(&__tl.path[write_cursor],
-                   &__G->path_data[p_path_offset],
-                   p_path_len);
+                   &__G->queue[parent_idx].name,
+                   __G->queue[parent_idx].name_len);
             parent_idx = __G->queue[parent_idx].parent_idx;
         }
-#ifdef DEBUGY
+#ifdef DEBUGZ
         fprintf(stderr, "line: %d, %s, T%lu constructed path %s\n", __LINE__, __func__, __tl.thread_id, __tl.path);
 #endif
         __tl.parent_path_len = cum_path_len;
         // ----------------------------------------------------------------
         // __tl->path_data now contains a relative path to the directory to open
         // ----------------------------------------------------------------
-        __tl.child_dirs_remaining = 0;
         finder(__G, &__tl);
-        __G->queue[q_pos].child_dirs_remaining = __tl.child_dirs_remaining;
-        atomic_fetch_sub_explicit(&__G->active_tasks, 1, memory_order_relaxed);
+        release_directory_chain(__G, q_pos);
+        if (atomic_fetch_sub_explicit(&__G->active_tasks, 1, memory_order_acq_rel) == 1) {
+            atomic_store_explicit(&__G->shut_down, 1, memory_order_release);
+            futex_wake_workers(__G, INT32_MAX);
+        }
     }
+    flush_output_buffer(__G, &__tl);
     munmap(stage_arena, __tl.stage_arena_size);
     return NULL;
+}
+/**
+ * @brief Release the directory chain after processing a directory node.
+ *
+ * This function walks up the directory chain from the given queue position,
+ * decrementing the child_dirs_remaining count for each directory. If a
+ * directory's count reaches zero, it is freed and the function continues to
+ * its parent. This ensures that directories are properly released after their
+ * contents have been processed.
+ *
+ * @param __G Pointer to the global context.
+ * @param q_pos The queue position of the directory node to release.
+ */
+static inline void release_directory_chain(GlobalContext *__G, uint32_t q_pos) {
+    uint32_t curr = q_pos;
+    while (curr != NO_PARENT) {
+        // Atomically decrement and inspect the value BEFORE subtraction
+        uint32_t prev = atomic_fetch_sub_explicit(
+            &__G->queue[curr].child_dirs_remaining, 1, memory_order_acq_rel);
+        if (prev == 1) {
+            // Count just hit 0: no children remain and this directory is finished.
+            // Read parent_idx BEFORE releasing the slot to a producer!
+            uint32_t parent = __G->queue[curr].parent_idx;
+            node_free(__G, curr);
+            curr = parent;
+        } else {
+            break;
+        }
+    }
 }
 // ----------------------------------------------------------------------
 // FINDER
 // ----------------------------------------------------------------------
-/** @brief Traverse a directory and process its entries.
-    @param lf A pointer to the GlobalContext struct containing the search settings.
-    @param tl A pointer to the ThreadLocal struct containing the current directory context.
-    @return NULL upon completion.
-    @details This function opens a directory specified in the ThreadLocal context,
-   reads its entries, and processes each entry based on the provided settings in
-   the GlobalContext. It handles filtering of directory entries, retrieves
-   advanced metadata if necessary, and manages the traversal of subdirectories.
-   The function also logs errors and flushes output buffers as needed. It is
-   designed to be called by worker threads for concurrent processing of
-   directories.
-   */
+/**
+ * @brief Process a directory node by reading its entries and enqueuing child directories.
+ *
+ * This function opens the directory specified in the thread-local context,
+ * reads its entries, and processes each entry. It filters out certain entries,
+ * retrieves metadata if necessary, and enqueues child directories for further
+ * processing. It also handles errors and logging as needed.
+ *
+ * @param __G Pointer to the global context.
+ * @param __tl Pointer to the thread-local context containing the directory path.
+ * @return NULL upon completion.
+ */
 void *finder(GlobalContext *__G, ThreadLocal *__tl) {
     long nread;
     struct stat sb = {};
@@ -1342,9 +1408,8 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
     int rc;
     LogCtx *log_ctx = &__tl->log_ctx;
     __tl->stage_idx = 0;
-    __tl->stage_node->path_offset = 0;
     struct open_how how = {
-        .flags = O_RDONLY | O_DIRECTORY | O_CLOEXEC,
+        .flags = O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOATIME,
         .mode = 0};
     how.resolve = RESOLVE_NO_MAGICLINKS;
     if (!__G->follow_links)
@@ -1352,12 +1417,16 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
     if (__G->xdev)
         how.resolve |= RESOLVE_NO_XDEV;
     int dir_fd = openat2(AT_FDCWD, __tl->path, &how, sizeof(struct open_how));
+    if (dir_fd == -1 && errno == 1) {
+        how.flags &= ~(O_NOATIME);
+        dir_fd = openat2(AT_FDCWD, __tl->path, &how, sizeof(struct open_how));
+    }
     if (dir_fd == -1) {
         if (__G->f_logging) {
             lf_log(ERROR, "OPEN_FAIL,%s,%s", __tl->path, strerror(errno));
         } else
             fprintf(stderr, "OPEN_FAIL,%s,%d:%s\n", __tl->path, errno, strerror(errno));
-        flush_output_buffer(__G, __tl->output_buffer);
+        flush_output_buffer(__G, __tl);
         return NULL;
     }
     while (1) {
@@ -1370,7 +1439,7 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
         }
         if (nread == 0)
             break;
-        for (uint_fast32_t bpos = 0; bpos < (size_t)nread;) {
+        for (uint32_t bpos = 0; bpos < (size_t)nread;) {
             entry = (struct linux_dirent64 *)(__tl->dir_buf + bpos);
             bpos += entry->d_reclen;
 #ifdef DEBUGT
@@ -1382,7 +1451,7 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
             // -------------------------------------------------------------------
             // FILTER DIRECTORY ENTRIES
             // -------------------------------------------------------------------
-            if (__builtin_expect(actual_type == DT_DIR, 0)) {
+            if (actual_type == DT_DIR) {
                 if (entry->d_name[0] == '.') {
                     if (entry->d_name[1] == '\0')
                         continue;
@@ -1441,14 +1510,14 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
             // --------------------------------------------------------------------
             // DIRECTORY PROCESSING
             // --------------------------------------------------------------------
-            if (__tl->effective_type == DT_DIR) {
+            if (__builtin_expect(__tl->effective_type == DT_DIR, 0)) {
                 __tl->depth = __G->queue[__tl->queue_idx].depth + 1;
                 if (__G->max_depth > 0 && __tl->depth + 1 > __G->max_depth)
                     continue;
                 // ----------------------------------------------------------------
                 // HIGH-PERFORMANCE CYCLE DETECTION (Only if links followed)
                 // ----------------------------------------------------------------
-                if (__G->follow_links && actual_type == DT_LNK) {
+                if (__builtin_expect(__G->follow_links && actual_type == DT_LNK, 0)) {
                     bool cycle_found = false;
                     char target_path[MAX_PATH_LEN];
                     //  = {'\0'};
@@ -1469,7 +1538,7 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                         }
                     }
                     // CYCLE Backtrack verification
-                    uint_fast32_t current_parent_idx = __tl->queue_idx;
+                    uint32_t current_parent_idx = __tl->queue_idx;
                     while (current_parent_idx != NO_PARENT) {
                         QueueNode *ancestor = &__G->queue[current_parent_idx];
                         if (effective_dev == ancestor->dev &&
@@ -1490,48 +1559,32 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                 // ----------------------------------------------------------------
                 // STAGE BUFFERING
                 // ----------------------------------------------------------------
-                if ((__tl->stage_idx >= STAGE_NODES - 1) ||
-                    __tl->cum_path_offset >= STAGE_PATH_BYTES - MAX_PATH_LEN) {
-                    atomic_fetch_add_explicit(&__G->active_tasks, __tl->stage_idx, memory_order_relaxed);
-                    if (mpmc_bulk_enqueue(__G, __tl) == false) {
-                        atomic_fetch_sub_explicit(&__G->active_tasks, __tl->stage_idx, memory_order_relaxed);
-                        atomic_fetch_add_explicit(&__G->error_count, 1, memory_order_relaxed);
-                        if (__G->f_logging)
-                            lf_log(ERROR, "STAGE_ENQUEUE_FAIL,%s\n",
-                                   __tl->path);
-                        return NULL;
-                    }
-                    __tl->stage_idx = 0;
-                }
+                if (__tl->stage_idx >= STAGE_NODES - 1)
+                    flush_stage_buffer(__G, __tl);
                 __tl->d_name = entry->d_name;
 #ifdef DEBUGT
                 fprintf(stderr, "line: %d, %s, T%lu, path %s, d_name %s, tl->stage_idx %lu\n", __LINE__, __func__, __tl->thread_id, __tl->path, entry->d_name, __tl->stage_idx);
 #endif
-                QueueNode *stage_node = &__tl->stage_node[__tl->stage_idx];
-                stage_node->parent_idx = __tl->queue_idx;
-                stage_node->path_offset = __tl->cum_path_offset;
-                stage_node->path_len = __tl->d_name_len;
-                stage_node->depth = __tl->depth;
-                stage_node->child_dirs_remaining = 0;
-                stage_node->dev = effective_dev;
-                stage_node->ino = effective_ino;
-                memcpy(__tl->path_data + stage_node->path_offset,
-                       __tl->d_name,
-                       __tl->d_name_len);
-                __tl->cum_path_offset += __tl->d_name_len;
-                __tl->path_data[__tl->cum_path_offset++] = '\0';
+                QueueNode *stage = &__tl->stage[__tl->stage_idx];
+                stage->parent_idx = __tl->queue_idx;
+                stage->depth = __tl->depth;
+                stage->child_dirs_remaining = 1;
+                stage->dev = effective_dev;
+                stage->ino = effective_ino;
+                stage->name_len = __tl->d_name_len;
+                memcpy(stage->name, __tl->d_name, __tl->d_name_len);
+                stage->name[__tl->d_name_len] = '\0';
                 __tl->stage_idx++;
                 // --------------------------------------------------------
                 // CONDITIONALLY PRINT AS DIRECTORY
                 // --------------------------------------------------------
-                if (entry->d_name[0] == '.') {
+                if (__builtin_expect(entry->d_name[0] == '.', 0)) {
                     if (!__G->include_hidden && !__G->hidden_only)
                         continue;
                 } else {
                     if (__G->hidden_only)
                         continue;
                 }
-                __tl->child_dirs_remaining++;
                 if (!__G->only_errors) {
                     build_path(__tl, entry->d_name);
                     print_file(__G, __tl);
@@ -1540,7 +1593,7 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                 // --------------------------------------------------------
                 // FILE PROCESSING FAST-PATH
                 // --------------------------------------------------------
-                if (entry->d_name[0] == '.') {
+                if (__builtin_expect(entry->d_name[0] == '.', 0)) {
                     if (!__G->include_hidden && !__G->hidden_only)
                         continue;
                 } else {
@@ -1555,31 +1608,45 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
         }
     }
     close(dir_fd);
-    flush_output_buffer(__G, __tl->output_buffer);
-    if (__tl->stage_idx > 0) {
-        atomic_fetch_add_explicit(&__G->active_tasks, __tl->stage_idx, memory_order_relaxed);
-        if (mpmc_bulk_enqueue(__G, __tl) == false) {
-            atomic_fetch_sub_explicit(&__G->active_tasks, __tl->stage_idx, memory_order_relaxed);
-            atomic_fetch_add_explicit(&__G->error_count, 1,
-                                      memory_order_relaxed);
-            if (__G->f_logging)
-                lf_log(ERROR, "STAGE_ENQUEUE_FAIL,%s\n",
-                       __tl->path);
-            return NULL;
-        }
-        __tl->stage_idx = 0;
-    }
+    flush_output_buffer(__G, __tl);
+    if (__tl->stage_idx > 0)
+        flush_stage_buffer(__G, __tl);
     return NULL;
 }
-/** @brief Build the full path for a file or directory entry.
-    @param tl A pointer to the ThreadLocal struct containing the current directory context.
-    @param file_name The name of the file or directory entry to append to the path.
-    @details This function constructs the full path for a given file or directory
-   entry by appending its name to the parent path stored in the ThreadLocal
-   context. It updates the path length and ensures that the resulting path is
-   null-terminated. This function is used during directory traversal to prepare
-   paths for processing and output.
-   */
+/**
+ * @brief Flush the stage buffer by enqueuing staged directory nodes into the global queue.
+ *
+ * This function takes the staged directory nodes in the thread-local context and
+ * attempts to enqueue them into the global MPMC queue. It updates the active task
+ * count and child directory counts accordingly. If the enqueue operation fails,
+ * it rolls back the counts and logs an error if logging is enabled.
+ *
+ * @param __G Pointer to the global context.
+ * @param __tl Pointer to the thread-local context containing the staged nodes.
+ */
+void flush_stage_buffer(GlobalContext *__G, ThreadLocal *__tl) {
+    LogCtx *log_ctx = &__tl->log_ctx;
+    atomic_fetch_add_explicit(&__G->active_tasks, __tl->stage_idx, memory_order_relaxed);
+    atomic_fetch_add_explicit(&__G->queue[__tl->queue_idx].child_dirs_remaining, __tl->stage_idx, memory_order_relaxed);
+    if (mpmc_bulk_enqueue(__G, __tl) == false) {
+        atomic_fetch_sub_explicit(&__G->queue[__tl->queue_idx].child_dirs_remaining, __tl->stage_idx, memory_order_relaxed);
+        atomic_fetch_sub_explicit(&__G->active_tasks, __tl->stage_idx, memory_order_relaxed);
+        atomic_fetch_add_explicit(&__G->error_count, 1, memory_order_relaxed);
+        if (__G->f_logging)
+            lf_log(ERROR, "STAGE_ENQUEUE_FAIL,%s\n", __tl->path);
+    }
+    __tl->stage_idx = 0;
+}
+/**
+ * @brief Build the full path for a file or directory entry.
+ *
+ * This function constructs the full path for a given file or directory entry
+ * by appending the entry's name to the parent path stored in the thread-local
+ * context. It updates the path length and ensures the path is null-terminated.
+ *
+ * @param __tl Pointer to the thread-local context containing the parent path.
+ * @param file_name The name of the file or directory entry to append.
+ */
 void build_path(ThreadLocal *__tl, char *file_name) {
     __tl->path_len = __tl->parent_path_len;
     __tl->path[__tl->path_len++] = '/';
@@ -1588,17 +1655,17 @@ void build_path(ThreadLocal *__tl, char *file_name) {
     __tl->path_len += __tl->d_name_len;
     __tl->path[__tl->path_len] = '\0';
 }
-/** @brief Print the path of a file or directory entry based on filtering criteria.
-    @param lf A pointer to the GlobalContext struct containing the search settings.
-    @param tl A pointer to the ThreadLocal struct containing the current directory context.
-    @return true if the file or directory entry was printed, false otherwise.
-    @details This function checks various filtering criteria specified in the
-   GlobalContext, such as type suppression, regex matching, user ownership,
-   permissions, modification time, and file size. If the entry passes all
-   filters, it increments the file count and appends the path to the output
-   buffer for printing. The function returns true if the entry was printed and
-   false if it was excluded based on any of the filtering criteria.
-   */
+/**
+ * @brief Print the file or directory entry based on the filtering criteria.
+ *
+ * This function checks various filtering criteria such as type, regex patterns,
+ * ownership, permissions, modification time, and size. If the entry passes all
+ * filters, it increments the file count and appends the entry to the output buffer.
+ *
+ * @param __G Pointer to the global context containing filtering criteria.
+ * @param __tl Pointer to the thread-local context containing the entry's path and metadata.
+ * @return true if the entry was printed (added to output), false otherwise.
+ */
 int print_file(GlobalContext *__G, ThreadLocal *__tl) {
     while (1) {
         if (__G->suppress_types & lf_type_mask[__tl->effective_type])
@@ -1674,7 +1741,7 @@ int print_file(GlobalContext *__G, ThreadLocal *__tl) {
                 path_len -= 2;
             }
             if (path_len > 0) {
-                append_output_buffer(__G, __tl->output_buffer, path, path_len,
+                append_output_buffer(__G, __tl, path, path_len,
                                      __tl->effective_type == DT_DIR);
             }
             break;
@@ -1685,13 +1752,16 @@ int print_file(GlobalContext *__G, ThreadLocal *__tl) {
 // -----------------------------------------------------------------------
 // Logging
 // -----------------------------------------------------------------------
-/** iso8601_timestamp
-    @brief Generate an ISO 8601 timestamp string
-    @ingroup logging
-    @param buf Buffer to store the timestamp string
-    @param n Size of the buffer
-    @param local If true, use local time; if false, use UTC
-    @return Pointer to the buffer containing the timestamp string */
+/**
+ * @brief Generate an ISO 8601 timestamp and store it in the log context.
+ *
+ * This function retrieves the current time, formats it according to the
+ * specified ISO 8601 style (local or UTC), and stores the formatted timestamp
+ * in the log context's time buffer. The timestamp is enclosed in square brackets.
+ *
+ * @param __G Pointer to the global context containing timestamp style settings.
+ * @param log_ctx Pointer to the log context where the timestamp will be stored.
+ */
 void iso8601_timestamp(GlobalContext *__G, LogCtx *log_ctx) {
     char buf[64];
     time_t tm = time(NULL);
@@ -1704,28 +1774,45 @@ void iso8601_timestamp(GlobalContext *__G, LogCtx *log_ctx) {
     ssnprintf(log_ctx->time_buf, 64, "[%s]", buf);
     return;
 }
+/**
+ * @brief Precomputed table for fast conversion of numbers to strings.
+ *
+ * This table contains string representations of numbers from 0 to 99,
+ * allowing for efficient conversion of two-digit numbers to their string
+ * equivalents without the need for division or modulo operations.
+ */
 static const char DIV100_TABLE[] = "0001020304050607080910111213141516171819"
                                    "2021222324252627282930313233343536373839"
                                    "4041424344454647484950515253545556575859"
                                    "6061626364656667686970717273747576777879"
                                    "8081828384858687888990919293949596979899";
+/**
+ * @brief Macro to write a string to a buffer.
+ *
+ * This macro takes a pointer to a buffer and a string, and writes the string
+ * to the buffer, advancing the pointer as it writes. It is used for efficient
+ * string output in logging and timestamp generation.
+ *
+ * @param p Pointer to the buffer where the string will be written.
+ * @param str The string to be written to the buffer.
+ */
 #define WRITE_STR(p, str)      \
     do {                       \
         const char *s = (str); \
         while (*s)             \
             *p++ = *s++;       \
     } while (0)
-/** @brief Write a 3-digit unsigned integer to a buffer.
-    @ingroup logging
-    @param p Pointer to the buffer where the integer will be written.
-    @param val The unsigned integer value to write (0-999).
-    @return Pointer to the next position in the buffer after writing the integer.
-    @details This function writes a 3-digit unsigned integer to a provided
-   buffer. It calculates the hundreds, tens, and units digits and uses a lookup
-   table for efficient conversion of the last two digits. The function ensures
-   that the value is correctly formatted as a 3-digit string, even if the value
-   is less than 100, by padding with leading zeros as necessary.
-   */
+/**
+ * @brief Write a three-digit unsigned integer to a buffer.
+ *
+ * This function takes a pointer to a buffer and a long integer value, and
+ * writes the value as a three-digit string to the buffer. It uses the
+ * precomputed DIV100_TABLE for efficient conversion of the last two digits.
+ *
+ * @param p Pointer to the buffer where the string will be written.
+ * @param val The long integer value to be written as a three-digit string.
+ * @return Pointer to the next position in the buffer after writing.
+ */
 static inline char *write_uint3d(char *p, long val) {
     long hundreds = val / 100;
     long remainder = val % 100;
@@ -1734,36 +1821,24 @@ static inline char *write_uint3d(char *p, long val) {
     *p++ = DIV100_TABLE[remainder * 2 + 1];
     return p;
 }
-/** @brief Write a 2-digit unsigned integer to a buffer.
-    @ingroup logging
-    @param p Pointer to the buffer where the integer will be written.
-    @param val The unsigned integer value to write (0-99).
-    @return Pointer to the next position in the buffer after writing the integer.
-    @details This function writes a 2-digit unsigned integer to a provided
-   buffer. It uses a lookup table for efficient conversion of the value into its
-   string representation. The function ensures that the value is correctly
-   formatted as a 2-digit string, even if the value is less than 10, by padding
-   with a leading zero as necessary.
-   */
 static inline char *write_uint2d(char *p, long val) {
     *p++ = DIV100_TABLE[val * 2];
     *p++ = DIV100_TABLE[val * 2 + 1];
     return p;
 }
-/** @brief Write an interval in seconds to a buffer, handling values greater
-   than 99.
-    @ingroup logging
-    @param p Pointer to the buffer where the interval will be written.
-    @param val The interval value in seconds to write.
-    @return Pointer to the next position in the buffer after writing the
-   interval.
-    @details This function writes an interval value in seconds to a provided
-   buffer. If the value is 99 or less, it uses a fast path to write two digits.
-   For larger values, it constructs the string representation in reverse order
-   and then copies it forward into the buffer. This approach ensures efficient
-   handling of both small and large interval values while maintaining correct
-   formatting.
-   */
+/**
+ * @brief Write an interval in seconds to a buffer.
+ *
+ * This function takes a pointer to a buffer and a long integer value
+ * representing an interval in seconds. It writes the value as a string
+ * to the buffer. For values less than or equal to 99, it uses the
+ * write_uint2d function for efficient conversion. For larger values,
+ * it builds the string backwards and then copies it forward.
+ *
+ * @param p Pointer to the buffer where the string will be written.
+ * @param val The long integer value representing the interval in seconds.
+ * @return Pointer to the next position in the buffer after writing.
+ */
 static inline char *write_interval_sec(char *p, long val) {
     if (val <= 99) {
         return write_uint2d(p, val);
@@ -1782,20 +1857,6 @@ static inline char *write_interval_sec(char *p, long val) {
     }
     return p;
 }
-/** @brief Initialize the timer for a thread, capturing the start time and
-   setting up interval tracking.
-    @ingroup logging
-    @param lf A pointer to the GlobalContext struct containing the search settings.
-    @param log_ctx A pointer to the LogCtx struct where timing information will
-   be stored.
-    @return void
-    @details This function retrieves the current time using clock_gettime and
-   initializes both the start time and the previous interval time in the
-   provided LogCtx structure. It also sets the corresponding values in the GlobalContext
-   structure for global timing reference. This setup is essential for accurate
-   timestamping of log entries and interval calculations during program
-   execution.
-   */
 void initialize_thread_timer(GlobalContext *__G, LogCtx *log_ctx) {
     struct timespec tp;
     clock_gettime(CLOCK_REALTIME, &tp);
@@ -1804,20 +1865,6 @@ void initialize_thread_timer(GlobalContext *__G, LogCtx *log_ctx) {
     log_ctx->p_int_sec = tp.tv_sec;
     log_ctx->p_int_nsec = tp.tv_nsec;
 }
-/** @brief Initialize the timer for logging, capturing the start time and
-   setting up interval tracking.
-    @ingroup logging
-    @param lf A pointer to the GlobalContext struct containing the search settings.
-    @param log_ctx A pointer to the LogCtx struct where timing information will
-   be stored.
-    @return void
-    @details This function retrieves the current time using clock_gettime and
-   initializes both the start time and the previous interval time in the
-   provided LogCtx structure. It also sets the corresponding values in the GlobalContext
-   structure for global timing reference. This setup is essential for accurate
-   timestamping of log entries and interval calculations during program
-   execution.
-   */
 void initialize_timer(GlobalContext *__G, LogCtx *log_ctx) {
     struct timespec tp;
     clock_gettime(CLOCK_REALTIME, &tp);
@@ -1830,20 +1877,6 @@ void initialize_timer(GlobalContext *__G, LogCtx *log_ctx) {
     __G->p_int_sec = tp.tv_sec;
     __G->p_int_nsec = tp.tv_nsec;
 }
-/** coders_timestamp
-    @brief Generate a timestamp string for logging, including both current time
-   and interval since last log entry.
-    @ingroup logging
-    @param log_ctx A pointer to the LogCtx struct containing timing information.
-    @return void
-    @details This function calculates the current time since the start of the
-   program and the interval since the last log entry. It formats these values
-   into a timestamp string stored in log_ctx->time_buf. The timestamp includes
-   seconds, milliseconds, microseconds, and nanoseconds, with color-coded
-   formatting for better visibility in logs. If you are wondering about the
-   seemingly complex output section, it is designed to mitigate the classical
-   and unavoidable observation error.
-   */
 void coders_timestamp(LogCtx *log_ctx) {
     struct timespec tp;
     clock_gettime(CLOCK_REALTIME, &tp);
@@ -1911,10 +1944,6 @@ void coders_timestamp(LogCtx *log_ctx) {
     *p++ = ']';
     *p = '\0';
 }
-/** log_open
-    @brief Open the log file for writing
-    @ingroup logging
-    @return FILE pointer to the opened log file */
 void log_open(GlobalContext *__G, LogCtx *log_ctx, size_t thread_id) {
     bool local = true;
     if (!__G->disp_level_mask && !__G->file_level_mask)
@@ -1943,7 +1972,7 @@ void log_open(GlobalContext *__G, LogCtx *log_ctx, size_t thread_id) {
         }
         ssnprintf(__G->log_file_spec, MAXLEN - 1, "/tmp/%s_lf_%s%s.log", user,
                   time_s, tz_buf);
-        __G->log_fd = open(__G->log_file_spec, O_WRONLY | O_CREAT | O_APPEND, 0644);
+        __G->log_fd = open(__G->log_file_spec, O_WRONLY | O_CREAT | O_APPEND, 0o0644);
         if (__G->log_fd == -1) {
             ssnprintf(em0, MAXLEN - 1, _("Failed to open log file: %s"),
                       __G->log_file_spec);
@@ -1965,22 +1994,26 @@ void log_open(GlobalContext *__G, LogCtx *log_ctx, size_t thread_id) {
                    cmenu_user, thread_id, ttyname);
     return;
 }
-/** @brief Write a log message to the log file and/or display
-    @ingroup logging
-    @param level The log level (e.g., INFO, ERROR)
-    @param lf Pointer to the GlobalContext struct containing logging settings
-    @param log_ctx Pointer to the LogCtx struct for the current thread
-    @param file The source file name where the log is generated
-    @param func The function name where the log is generated
-    @param line The line number in the source file where the log is generated
-    @param fmt The format string for the log message
-    @param ... Additional arguments for the format string
-    @details This function checks if the specified log level is enabled for file
-   or display output. If enabled, it formats the log message with a timestamp,
-   source information, and user-provided message. It handles opening the log
-   file if necessary and manages log rotation based on size limits. The
-   formatted message is written to the appropriate output destinations.
- */
+void rmet_write(GlobalContext *__G,
+                char *obj_name,
+                void *obj_addr,
+                size_t obj_size) {
+    if (__G->rmet_fd == -1)
+        __G->rmet_fd = open(__G->rmet_file_spec, O_WRONLY | O_CREAT | O_TRUNC, 0o0644);
+    if (__G->rmet_fd == -1) {
+        close(__G->rmet_fd);
+        perror("Failed to open rmet file");
+    }
+    char tmp_str[MAXLEN];
+    ssnprintf(tmp_str, MAXLEN - 1, "%-35s %p %zu\n",
+              obj_name,
+              obj_addr,
+              obj_size);
+    size_t tmp_str_len = strlen(tmp_str);
+    if (write(__G->rmet_fd, tmp_str, tmp_str_len) == -1)
+        perror("Failed to write atomic rmet record");
+    return;
+}
 void log_write(const ll_e level, GlobalContext *__G, LogCtx *log_ctx, const char *file,
                const char *func, const int line, const char *fmt, ...) {
     if (!(__G->file_level_mask & ll_t[level].bits) &&
@@ -2034,17 +2067,6 @@ void log_write(const ll_e level, GlobalContext *__G, LogCtx *log_ctx, const char
         return;
     }
 }
-/** @brief Parse a local timestamp string into a time_t value
-    @ingroup utility_functions
-    @param s - the string containing the local timestamp in the format
-   "YYYY-MM-DDTHH:MM:SS"
-    @param out - pointer to a time_t variable where the parsed value will be
-   stored
-    @returns true if parsing was successful, false otherwise
-    @details This function uses strptime to parse a local timestamp string into
-   a struct tm, and then converts it to a time_t value using mktime. The caller
-   is responsible for providing a valid buffer for the output time_t value.
- */
 bool parse_local_timestamp(const char *s, time_t *out) {
     struct tm tmv;
     memset(&tmv, 0, sizeof tmv);
@@ -2057,35 +2079,12 @@ bool parse_local_timestamp(const char *s, time_t *out) {
     *out = t;
     return true;
 }
-/** @brief Format a time_t value into a local timestamp string
-    @ingroup utility_functions
-    @param t - the time_t value to format
-    @param buf - the buffer to store the formatted timestamp
-    @param n - the size of the buffer
-    @returns a pointer to the buffer containing the formatted timestamp
-    @details This function converts a time_t value into a local timestamp string
-   in the format "YYYY-MM-DDTHH:MM:SS". It uses localtime_r to convert the
-   time_t value into a struct tm, and then formats it using strftime. The caller
-   is responsible for ensuring that the buffer is large enough to hold the
-   resulting string.
- */
 char *format_local_timestamp(time_t t, char *buf, size_t n) {
     struct tm tmv;
     localtime_r(&t, &tmv);
     strftime(buf, n, "%Y-%m-%dT%H:%M:%S", &tmv);
     return buf;
 }
-/** @brief Expand a tilde (~) in a file path to the user's home directory
-    @ingroup utility_functions
-    @param str - the string containing the path to expand
-    @param path_maxlen - the maximum length of the path buffer
-    @returns true if expansion was successful, false otherwise
-    @details This function checks if the input string starts with a tilde (~)
-   and replaces it with the user's home directory obtained from the HOME
-   environment variable. It ensures that the resulting path does not exceed the
-   specified maximum length. The caller is responsible for ensuring that the
-   input string has enough space to accommodate the expanded path.
- */
 bool expand_tilde(char *str, uint path_maxlen) {
     if (str == nullptr || *str == '\0')
         return false;
@@ -2100,19 +2099,6 @@ bool expand_tilde(char *str, uint path_maxlen) {
     free(tmp);
     return true;
 }
-/** @brief Replace all occurrences of a target substring in a string with a
-   replacement substring
-    @ingroup utility_functions
-    @param org_s - the original string
-    @param tgt_s - the target substring to be replaced
-    @param rep_s - the replacement substring
-    @returns a newly allocated string with replacements made, or nullptr on
-   error
-    @details This function searches for all occurrences of the target substring
-   in the original string and replaces them with the replacement substring. It
-   handles edge cases such as empty strings and overlapping substrings. The
-   caller is responsible for freeing the returned string.
- */
 char *rep_substring(const char *org_s, const char *tgt_s, const char *rep_s) {
     if (*org_s == '\0' || *tgt_s == '\0' || *rep_s == '\0')
         return nullptr;
@@ -2152,20 +2138,6 @@ char *rep_substring(const char *org_s, const char *tgt_s, const char *rep_s) {
     strnz__cpy(tmp, ip, MAXLEN - 1);
     return out_s;
 }
-/** @brief A safer vsnprintf that ensures null-termination and handles edge
-   cases
-    @ingroup utility_functions
-    @param buf - the buffer to write to
-    @param buf_size - the size of the buffer
-    @param format - the format string
-    @param args - the variable argument list for formatting
-    @returns the number of characters written, excluding the null terminator
-    @details This function wraps vsnprintf to provide a safer interface for
-   formatted string output. It ensures that the output is always null-terminated
-   and handles cases where the buffer is NULL or has zero size. It also returns
-   the number of characters that would have been written if enough space had
-   been available, allowing for proper buffer management.
- */
 size_t vssnprintf(char *buf, size_t buf_size, const char *format,
                   va_list args) {
     /* Handle edge cases: an explicit NULL buffer or zero size */
@@ -2183,19 +2155,6 @@ size_t vssnprintf(char *buf, size_t buf_size, const char *format,
         return buf_size - 1; // Return the exact length of the truncated string
     return bytes_written;
 }
-/** @brief A safer snprintf that ensures null-termination and handles edge cases
-    @ingroup utility_functions
-    @param buf - the buffer to write to
-    @param buf_size - the size of the buffer
-    @param format - the format string
-    @param ... - additional arguments for formatting
-    @returns the number of characters written, excluding the null terminator
-    @details This function wraps vsnprintf to provide a safer interface for
-   formatted string output. It ensures that the output is always null-terminated
-   and handles cases where the buffer is NULL or has zero size. It also returns
-   the number of characters that would have been written if enough space had
-   been available, allowing for proper buffer management.
- */
 ATTR_FORMAT(printf, 3, 4)
 size_t ssnprintf(char *buf, size_t buf_size, const char *format, ...) {
     if (buf == nullptr || format == nullptr || buf_size == 0)
@@ -2207,16 +2166,6 @@ size_t ssnprintf(char *buf, size_t buf_size, const char *format, ...) {
     va_end(args);
     return result;
 }
-/** @brief Check if a given path is a symbolic link that points to a directory
-    @ingroup utility_functions
-    @param path - the path to check
-    @returns true if the path is a symbolic link to a directory, false otherwise
-    @details This function uses lstat to determine if the specified path is a
-   symbolic link. If it is, it then uses stat to check if the target of the
-   symbolic link is a directory. This is useful for file system traversal and
-   validation, especially when handling symbolic links that may point to
-   directories.
- */
 bool is_symlink_to_dir(const char *path) {
     struct stat link_stat;
     struct stat target_stat;
@@ -2227,17 +2176,6 @@ bool is_symlink_to_dir(const char *path) {
                     return true; // symbolic link to a directory
     return false;
 }
-/** @brief Convert a string to an unsigned long with optional size suffixes
-    @ingroup utility_functions
-    @param str - the string to convert
-    @returns the converted unsigned long value, or 0 if conversion fails
-    @details This function attempts to convert the input string str to an
-   unsigned long integer. It supports optional size suffixes: 'k' for
-   kilobytes, 'm' for megabytes, and 'g' for gigabytes. The conversion is done
-   using strtoull, and if the conversion fails (e.g., due to invalid input),
-   it returns 0. This is useful for parsing user input or configuration values
-   that may include size specifications.
- */
 unsigned long a_to_ul(const char *str) {
     char *endptr;
     unsigned long value = (unsigned long)strtoull(str, &endptr, 10);
@@ -2254,19 +2192,6 @@ unsigned long a_to_ul(const char *str) {
         return value;
     }
 }
-/** @brief Convert a string to an integer with error checking
-    @ingroup utility_functions
-    @param s - the string to convert
-    @param a_toi_error - pointer to a boolean that will be set to true if an
-   error occurs
-    @returns the converted integer, or -1 if an error occurs
-    @details This function attempts to convert the input string s to an integer.
-   If the conversion fails (e.g., due to invalid input or overflow), it sets
-   the boolean pointed to by a_toi_error to true and returns -1. Otherwise, it
-   returns the converted integer and sets a_toi_error to false. This is useful
-   for safely parsing user input or configuration values where invalid data may
-   be encountered.
- */
 int a_toi(char *s, bool *a_toi_error) {
     if (s == nullptr || *s == '\0') {
         *a_toi_error = true;
@@ -2283,19 +2208,6 @@ int a_toi(char *s, bool *a_toi_error) {
     }
     return rc;
 }
-/** @brief safer alternative to strncpy
-    @ingroup utility_functions
-    @param d - destination string
-    @param s - source string
-    @param max_len - maximum length to copy
-    @returns length of resulting string
-    @details Copy string s to d, ensuring that the total length of d does not
-   exceed max_len, and that the resulting string is null-terminated. It also
-   treats newline and carriage return characters as string terminators,
-   preventing them from being included in the result. This is particularly
-   useful when copying user input or file data, where embedded newlines could
-   cause issues.
- */
 size_t strnz__cpy(char *d, const char *s, size_t max_len) {
     if (d == nullptr || s == nullptr)
         return 0;
@@ -2314,19 +2226,6 @@ size_t strnz__cpy(char *d, const char *s, size_t max_len) {
     *d = '\0';
     return len;
 }
-/** @brief safer alternative to strncat
-    @ingroup utility_functions
-    @param d - destination string
-    @param s - source string
-    @param max_len - maximum length to copy
-    @returns length of resulting string
-    @details Append string s to d, ensuring that the total length of d does not
-   exceed max_len, and that the resulting string is null-terminated. It also
-   treats newline and carriage return characters as string terminators,
-   preventing them from being included in the result. This is particularly
-   useful when concatenating user input or file data, where embedded newlines
-   could cause issues.
- */
 size_t strnz__cat(char *d, const char *s, size_t max_len) {
     if (d == nullptr || s == nullptr)
         return 0;
@@ -2346,15 +2245,6 @@ size_t strnz__cat(char *d, const char *s, size_t max_len) {
     *d = '\0';
     return len;
 }
-/** @brief Check if a given path is a directory
-    @ingroup utility_functions
-    @param path - the file system path to check
-    @returns true if the path is a directory, false otherwise
-    @details This function uses the stat system call to retrieve information
-   about the file at the specified path. It then checks the file mode to
-   determine if it is a directory. This is useful for filtering or validating
-   paths in file system operations.
- */
 bool is_directory(const char *path) {
     struct stat statbuf;
     if (stat(path, &statbuf) == 0)
@@ -2362,15 +2252,6 @@ bool is_directory(const char *path) {
             return true;
     return false;
 }
-/** @brief Check if a given path is a regular file
-    @ingroup utility_functions
-    @param path - the file system path to check
-    @returns true if the path is a regular file, false otherwise
-    @details This function uses the stat system call to retrieve information
-   about the file at the specified path. It then checks the file mode to
-   determine if it is a regular file. This is useful for filtering or validating
-   paths in file system operations.
- */
 bool is_valid_regex(const char *pattern) {
     regex_t regex;
     uint ret = regcomp(&regex, pattern, REG_EXTENDED);

@@ -6,9 +6,14 @@ Written in C and designed for speed, C-Menu works well for developer tools, syst
 
 With C-Menu, you can leverage the raw speed and power of a terminal interface without the bloated dead weight of a full GUI framework. C-Menu is a toolkit that provides a framework for composing polished applications from small, focused components. Even previously unwieldy tools, such as awk, grep, sed, find, and shell scripts can be encapsulated in simple, menu-driven workflows that are easy to use and easy to maintain.
 
-More sophisticated applications can be be built using the C-Menu API that is fully integrated with modern development environments like Vim and Neovim. As you type C-Menu API function names, the editor provides auto-completion and inline documentation, making it easy to learn and use. That's why C-Menu is an indispensable tool for skill levels ranging from shell script hobbyists to professional developers and system administrators.
+There is simply no better way to build terminal-based applications than with
+C-Menu. The learning curve is gentle enough that even hobbyists with no programming background can be completing menu driven front-ends in an afternoon.
 
-The image below shows a screenshot of the C-Menu's UAL API in action, with auto-completion and inline documentation provided by the Neovim editor. The UAL API allows building with either NCurses or Notcurses. It is a powerful tool for developers who want to create terminal-based applications that are fast, user-friendly, and portable.
+For more sophisticated developers, complex applications can be be built using the C-Menu API that is fully integrated with modern editors and IDEs. As you type C-Menu API function names, you have auto-completion and inline documentation, making it easy to learn and use. That's why C-Menu is an indispensable tool for skill levels ranging from shell script hobbyists to professional developers and system administrators.
+
+C-Menu is also a great way to learn how to build applications that are useful, powerful, and efficient. You can choose between the battle-tested NCurses backend or the more modern and feature-rich Notcurses backend. And, the C-Menu API is designed to be easy to use and understand, abstracting away the arcane nuances of the backend library so you can focus on building your application rather than worrying about the underlying implementation details. C-Menu is full of practical examples and documentation to help you get started quickly.
+
+The image below shows a screenshot of the C-Menu's UAL API in action, with auto-completion and inline documentation integrated into your favorite editor or IDE. The screen below shows the Hover-K function in Neovim. Simply move the cursor over the function name, press K, and the documentation for that function will be displayed in a pop-up window. This makes it easy to learn and use the C-Menu API, and to create terminal-based applications that are both powerful and user-friendly.
 
 ![UAL API Screenshot](screenshots/UAL_API.png)
 
@@ -18,8 +23,9 @@ The image below shows a screenshot of the C-Menu's UAL API in action, with auto-
 
 ![lf](screenshots/lf_banner.png)
 
-[Check out the lf file finder](docs/lf.md) for more information on this powerful component of C-Menu.
+lf is a regular-expression-based file finder that can be used stand-alone or integrated into the C-Menu workflow. lf is like `find`, but without find's unwieldy command line syntax. In tests, lf produced identical output, but 10 times faster than find and 3 times faster than fd. That's no small feat, considering that find has been around for decades and is a well-optimized utility. fd is a newer file finder written in rust and renowned for its incredible speed, but lf is 3 times faster than fd.
 
+[Check out the lf file finder](docs/lf.md) for more information on this powerful component of C-Menu.
 
 ## Uniform Abstraction Layer User Interface
 

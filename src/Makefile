@@ -74,7 +74,7 @@ ifeq ($(UI), "-DNOTCURSES_UI")
 BINEXES+=ui_hello ui_visual
 endif
 
-MANPAGES:=cmenu.1.gz form.1.gz pick.1.gz view.1.gz lf.1.gz rsh.1.gz
+MANPAGES:=cmenu.1.gz form.1.gz pick.1.gz view.1.gz lf.1.gz rsh.1.gz whence.1.gz
 
 OTHER:=CMenu.conf
 
@@ -233,8 +233,8 @@ cmenu.1.gz:	../docs/cmenu.md
 	pandoc -f markdown-smart -standalone --to man ../docs/cmenu.md -o cmenu.1
 	gzip -f cmenu.1
 
-lf.1.gz:	../docs/lf.md
-	pandoc -f markdown-smart -standalone --to man ../docs/lf.md -o lf.1
+lf.1.gz:	../docs/lf.1.md
+	pandoc -f markdown-smart -standalone --to man ../docs/lf.1.md -o lf.1
 	gzip -f lf.1
 
 rsh.1.gz:	../docs/rsh.md
@@ -252,6 +252,10 @@ form.1.gz:	../docs/form.md
 pick.1.gz:	../docs/pick.md
 	pandoc -f markdown-smart -standalone --to man ../docs/pick.md -o pick.1
 	gzip -f pick.1
+
+whence.1.gz:	../docs/whence.1.md
+	pandoc -f markdown-smart -standalone --to man ../docs/whence.1.md -o whence.1
+	gzip -f whence.1
 
 clean:
 	rm -rf $(BINEXES) $(CFLOW_OUTPUT) .user_id .group_id core scan-build* \
@@ -323,6 +327,7 @@ install:
 	install -CDp view.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp form.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp pick.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp whence.1.gz	-t $(INSTALL_MAN_DIR)
 	./manifest.sh
 ifeq ($(DISPLAY_MANIFEST), 1)
 	cat manifest.txt
@@ -338,6 +343,7 @@ install_man:
 	install -CDp view.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp form.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp pick.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp whence.1.gz	-t $(INSTALL_MAN_DIR)
 
 uninstall:
 	$(INSTALL_BIN_DIR)/menu \

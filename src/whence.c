@@ -38,7 +38,7 @@ typedef enum { WH_ALL = 1,
 int wh_flags = 0;
 const char *argp_program_version = CM_VERSION;
 const char *argp_program_bug_address = "billxwaller@gmail.com";
-static char doc[] = _("whence locate files in path");
+static char doc[] = _("locate files in path\nreturns number of matches found");
 static char args_doc[] = "";
 
 static struct argp_option options[] = {
@@ -110,9 +110,7 @@ int main(int argc, char **argv) {
         printf("%s\n", path_p);
     while (i < wh_opts.argc)
         found = whence(wh_opts.argv[i++], wh_opts.flags);
-    if (found == 0)
-        exit(1);
-    exit(0);
+    exit(found);
 }
 /** @brief Find the full path of a file in the directories specified by the PATH
    environment variable

@@ -67,7 +67,6 @@ expected 465412 files, found 465412 files
 ```
 
 ---
-
 ### Baseline lf version 0.3.3
 
 ```
@@ -430,6 +429,32 @@ Therefore, it is recommended to use CMake for building lf, at least initially.
 Once the compile_commands.json file is generated, you can use your favorite IDE
 or code editor to build and run lf, and to debug and profile it. 
 
+## Augmentation
+
+For shell scripting, it is strongly recommended that you augment lf with xargs, an application that builds and executes command lines from standard input. See:
+
+```bash
+man xargs.
+```
+
+Usage:
+
+```bash
+lf [option ...] [path] | xargs [option ...] [command] [initial-argument ...]
+```
+
+For a tui interface, augment lf with C-Menu or C-Menu pick, which allows you to select individual or multiple files from the output of lf. See:
+
+```bash
+man pick
+```
+
+
+```bash
+!pick -S "lf rustlings -L \".*exercises.*\.rs$\" -d4 -S -T9" -v -n 1 -T "Rustlings Source - Edit" -c "nvim %%"
+```
+
 ## Limitations
 
-lf currently supports 1024 * 1024 = 1,048,576 directories, which should be equivalent to about 10 million files, assuming an average of 10 files per directory. This was a temporary compromise, resulting in a 4 Mb ring buffer that would comfortably fit in stack space, even on legacy systems, without pruning exhausted nodes. To take full advantage of the ring buffer topology, it is essential to prune exhausted nodes as they are encountered. This will allow lf to traverse a virtually unlimited number of directories, reduce the sequence array size, and improve performance. This work is underway, and it is expected to be completed in the near future. Once this work is completed, lf will be able to handle virtually unlimited numbers of directories and files, making it an even more powerful tool for file discovery and filtering.
+The restriction of ~10 million files has been removed.
+

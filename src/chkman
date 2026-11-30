@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# chkman
+# check for manual pages
+
+if [ "$#" -ne 1 ]; then
+    echo "Usage: $0 \<manpage\>"
+    exit 1
+fi
+manpage=$1
+if [ "$MANPATH" == "" ]; then
+    MANPATH=$(manpath 2>/dev/null)
+fi
+manpath=$(echo $MANPATH | sed 's/:/ /g')
+for dir in $(echo $manpath); do
+    lf $(echo $dir) '\/'$manpage'\.'
+done

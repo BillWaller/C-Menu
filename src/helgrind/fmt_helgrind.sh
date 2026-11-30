@@ -26,7 +26,7 @@
 # 1. Ensure you have Valgrind installed.
 # 2. Run run your program with Helgrind:
 #
-#    valgrind --tool=helgrind --log-file=helgrind.out -s ./lf3 -H
+#    valgrind --tool=helgrind --log-file=helgrind.out -s ./lf -H
 #    or
 #    make helgrind if you have a Makefile target for it.
 #
@@ -139,9 +139,15 @@ if [ "$f_seq" -eq 1 ]; then
 fi
 newfile="$newfile.out"
 if [ "$target" = "" ]; then
-    target=lf3
+    target=lf
 fi
 target=$(cut -d. -f1 <<<"$target")
+file ../"$target" | grep "with debug_info" >/dev/null 2>&1
+if [ "$?" -ne 0 ]; then
+    echo "Error: $target does not have debug info."
+    echo "Build with -DCMAKE_BUILD_TYPE=Debug"
+    exit 1
+fi
 if [ "$enumber" != "" ]; then
     newbase=$target"_"$enumber
 fi
@@ -159,10 +165,11 @@ TMP_ERRS=h_errs.tmp
 TMP_CONFLICT1=h_conflict1.tmp
 TMP_CONFLICT2=h_conflict2.tmp
 TMP_INTERNAL=h_internal.tmp
+TMP_TARGET=h_target.tmp
 grep -v -e "vg_replace" -e "hg_intercepts" -e "Locks held:" helgrind.out |
     sed -n '6,$p' |
     sed '/^$/d
-    s/^..........//  
+    s/^==[0-9]*== //  
     /^---Thread.*/,/^--*$/d
     s/^   by 0x//
     s/^----------*$//
@@ -187,7 +194,7 @@ awk 'BEGIN {
             if ($0 == "" || $9 == "line" || $9 == "-----" || $9 == "") {
                 continue
             }
-            printf("%s %s\n", $9, $2)
+            printf("%s %s %s\n", $9, $2, $3)
         }
 }' $TMP_INTERNAL | sort -n | awk -f fh_errs.awk >$TMP_ERRS
 awk -f fh_conflict1.awk $TMP_PASS1 | sort -n | uniq >$TMP_CONFLICT1
@@ -195,9 +202,28 @@ sort -n $TMP_CONFLICT1 | awk -f fh_conflict2.awk >$TMP_CONFLICT2
 echo >>"$TMP_CONFLICT2"
 cat $TMP_RPT >>"$newfile"
 echo >>"$newfile"
+echo "Helgrind Cross Reference" >>"$newfile"
+echo >>"$newfile"
 paste $TMP_ERRS $TMP_CONFLICT2 | sed 's/\t/ /g' >>"$newfile"
+echo >>"$newfile"
+echo "Relevant source code from $target.c" >>$newfile
+echo >>"$newfile"
+cp ../"$target.c" $TMP_TARGET
+awk 'NR == FNR {
+    if (match($1, /[0-9]+/)) {
+        target[substr($1, RSTART, RLENGTH)] = 1
+    }
+    next
+}
+FNR in target { printing = 1 }
+printing {
+    printf("%6d\t%s\n", FNR, $0)
+    if (/;/) printing = 0
+}' "$TMP_ERRS" "$TMP_TARGET" >>"$newfile"
+echo >>"$newfile"
 echo created "$newfile"
-rm -f $TMP_PASS1 $TMP_RPT $TMP_ERRS $TMP_CONFLICT1 $TMP_CONFLICT2 $TMP_INTERNAL
+rm -f $TMP_PASS1 $TMP_RPT $TMP_ERRS $TMP_CONFLICT1 $TMP_CONFLICT2 $TMP_TARGET \
+    $TMP_INTERNAL
 cd ..
 cp $target.c "$newbase.c"
 echo copied "$target".c to "$newbase".c
