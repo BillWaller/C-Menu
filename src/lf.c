@@ -938,7 +938,6 @@ void global_arena_destroy(GlobalContext *__G) {
         return;
     munmap(__G->arena, __G->arena_bytes);
 }
-<<<<<<< HEAD
 /*  ╭──────────────────────────────────────────────────────────────╮
     │ OUTPUT BUFFERING                                             │
     ╰──────────────────────────────────────────────────────────────╯*/
@@ -1001,48 +1000,6 @@ void flush_output_buffer(GlobalContext *__G, ThreadLocal *__tl) {
  * @return true if the path was successfully appended, false otherwise.
  */
 bool append_output_buffer(GlobalContext *__G, ThreadLocal *__tl, const char *path,
-=======
-// ----------------------------------------------------------------------
-// FLUSH_OUTPUT_BUFFER
-// ----------------------------------------------------------------------
-/** @brief Flush the output_buffer to stdout in a thread-safe manner.
-    @param lf A pointer to the GlobalContext struct containing the output mutex.
-    @param output_buffer A pointer to the OutputBuffer struct containing the data to be
-   flushed.
-    @details This function writes the contents of the output_buffer to stdout
-   using fwrite_unlocked for efficiency. It uses a mutex to ensure that only one
-   thread can write to stdout at a time, preventing interleaved output from
-   multiple threads. After flushing, it resets the length of the output_buffer
-   to zero.
-   */
-void flush_output_buffer(GlobalContext *__G, OutputBuffer *output_buffer) {
-    if (__G == nullptr || output_buffer == nullptr || output_buffer->len == 0)
-        return;
-    pthread_mutex_lock(&__G->output_mutex);
-    fwrite_unlocked(output_buffer->data, 1, output_buffer->len, stdout);
-    pthread_mutex_unlock(&__G->output_mutex);
-    output_buffer->len = 0;
-}
-// ----------------------------------------------------------------------
-// APPEND_OUTPUT_BUFFER
-// ----------------------------------------------------------------------
-/** @brief Append a path to the output_buffer, flushing if necessary.
-    @param lf A pointer to the GlobalContext struct containing the output mutex.
-    @param output_buffer A pointer to the OutputBuffer struct where the path will be
-   appended.
-    @param path The path string to append to the output_buffer.
-    @param path_len The length of the path string.
-    @param append_slash A boolean indicating whether to append a slash after the
-   path.
-    @return true if the path was successfully appended or printed, false if an
-   error occurred (e.g., null pointers).
-    @details This function appends a given path to an output_buffer. If the
-   buffer is full, it flushes the buffer to stdout. If the path is too long to
-   fit in the buffer, it prints it directly to stdout. The function uses a mutex
-   to ensure thread-safe access to stdout when printing directly.
-   */
-bool append_output_buffer(GlobalContext *__G, OutputBuffer *output_buffer, const char *path,
->>>>>>> 733380d71eae17ac77038208a81c5bfc9cde763b
                           size_t path_len, bool append_slash) {
     if (__tl->output_buffer == nullptr || path == nullptr)
         return false;
@@ -1319,15 +1276,6 @@ bool mpmc_dequeue(GlobalContext *__G, uint32_t *q_pos) {
             pos = atomic_load_explicit(&__G->dequeue_pos, memory_order_acquire);
         }
     }
-<<<<<<< HEAD
-=======
-#ifdef DEBUGX
-    fprintf(stderr, "line: %d, %s, dequeued pos %lu\n", __LINE__, __func__, *dequeue_pos);
-#endif
-    uint_fast32_t reset_seq = pos + QUEUE_NODES;
-    atomic_exchange_explicit(&__G->sequence[pos & QUEUE_MASK], reset_seq, memory_order_release);
-    return true;
->>>>>>> 733380d71eae17ac77038208a81c5bfc9cde763b
 }
 /*  ╭──────────────────────────────────────────────────────────────╮
     │ WORKER                                                       │
