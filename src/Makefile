@@ -241,8 +241,8 @@ rsh.1.gz:	../docs/rsh.md
 	pandoc -f markdown-smart -standalone --to man ../docs/rsh.md -o rsh.1
 	gzip -f rsh.1
 
-view.1.gz:	../docs/view.md
-	pandoc -f markdown-smart -standalone --to man ../docs/view.md -o view.1
+view.1.gz:	../docs/view.1.md
+	pandoc -f markdown-smart -standalone --to man ../docs/view.1.md -o view.1
 	gzip -f view.1
 
 form.1.gz:	../docs/form.md

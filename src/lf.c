@@ -126,7 +126,9 @@ unsigned char const lf_type_mask[15] = {
     0, 0b00000001, 0b00000010, 0, 0b00000100, 0, 0b00001000, 0,
     0b00010000, 0, 0b00100000, 0, 0b01000000, 0, 0b10000000};
 
-// ---------------------------------------------------------------
+/*  ╭──────────────────────────────────────────────────────────────╮
+    │ ARGP_OPTIONS                                                 │
+    ╰──────────────────────────────────────────────────────────────╯*/
 static struct argp_option options[] = {
     {_("after"), 'a', _("time"), 0,
      _("Last Modified after YYYY-MM-DDTHH:MM:SS"), 0},
@@ -171,6 +173,10 @@ static struct argp_option options[] = {
     {_("count"), 'c', "s", OPTION_ARG_OPTIONAL,
      _("Count (s only report count)"), 0},
     {0}};
+
+/*  ╭──────────────────────────────────────────────────────────────╮
+    │ PARSE_OPT                                                    │
+    ╰──────────────────────────────────────────────────────────────╯*/
 static error_t parse_opt(int key, char *arg, struct argp_state *state) {
     GlobalContext *__G = state->input;
     int i = 0;
@@ -427,6 +433,9 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state) {
 static struct argp argp = {options, parse_opt, args_doc, doc,
                            nullptr, nullptr, nullptr};
 
+/*  ╭──────────────────────────────────────────────────────────────╮
+    │ MAIN                                                         │
+    ╰──────────────────────────────────────────────────────────────╯*/
 int main(int argc, char **argv) {
     setlocale(LC_NUMERIC, "");
     int stack_base;
@@ -577,9 +586,9 @@ int sort_lf_output(GlobalContext *__G, int argc, char **argv) {
         free(eargv[i]);
     return 0;
 }
-// ----------------------------------------------------------------------
-// DEBUG_OUT
-// ----------------------------------------------------------------------
+/* ╭──────────────────────────────────────────────────────────────╮
+   │ DEBUG OUT                                                    │
+   ╰──────────────────────────────────────────────────────────────╯*/
 void debug_out(GlobalContext *__G, int argc, char **argv) {
     int len = 0;
     int i;
@@ -717,9 +726,9 @@ void debug_out(GlobalContext *__G, int argc, char **argv) {
     fprintf(stderr, "QueueNode size: %zu bytes\n", sizeof(QueueNode));
     return;
 }
-// ----------------------------------------------------------------------
-// INIT_LF
-// ----------------------------------------------------------------------
+/* ╭──────────────────────────────────────────────────────────────╮
+   │ INIT_LF                                                      │
+   ╰──────────────────────────────────────────────────────────────╯*/
 bool init_lf(GlobalContext *__G, int argc, char **argv) {
     if (__G->disp_level_mask || __G->file_level_mask)
         __G->f_logging = true;
@@ -771,9 +780,9 @@ bool init_lf(GlobalContext *__G, int argc, char **argv) {
     rc = stat(__G->base_path, &sb);
     if (rc != 0)
         return false;
-    // --------------------------------------------------------------------
-    // INITIALIZE ARENAS
-    // --------------------------------------------------------------------
+    /*  ╭──────────────────────────────────────────────────────────────╮
+        │ INITIALIZE ARENAS                                            │
+        ╰──────────────────────────────────────────────────────────────╯*/
     if (__G->f_logging)
         lf_log(INFO, "Initializing lf Memory");
     atomic_init(&__G->enqueue_pos, 0);
@@ -784,9 +793,9 @@ bool init_lf(GlobalContext *__G, int argc, char **argv) {
         goto endlf;
     }
     atomic_init(&__G->thread_id, 0);
-    // --------------------------------------------------------------------
-    // CREATE_ROOT_NODE
-    // --------------------------------------------------------------------
+    /*  ╭──────────────────────────────────────────────────────────────╮
+        │ CREATE_ROOT_NODE                                             │
+        ╰──────────────────────────────────────────────────────────────╯*/
     // 4. Resolve the root path string and stat details to populate slot 0
     size_t path_len = strlen(__G->base_path);
     if (stat(__G->base_path, &sb) == -1) {
@@ -810,9 +819,9 @@ bool init_lf(GlobalContext *__G, int argc, char **argv) {
         lf_log(INFO, _("Root path: %s"), __G->base_path);
     // Push the root node into the queue arena
     push_root_node(__G, sb.st_dev, sb.st_ino);
-    // ------------------------------------------------------------
-    // LOOSE THE THREADS
-    // ------------------------------------------------------------
+    /*  ╭──────────────────────────────────────────────────────────────╮
+        │ LAUNCH THREADS                                               │
+        ╰──────────────────────────────────────────────────────────────╯*/
     if (__G->f_logging)
         lf_log(INFO, _("Starting threads"));
     __G->threads = calloc(__G->nthreads, sizeof(pthread_t));
@@ -833,9 +842,9 @@ bool init_lf(GlobalContext *__G, int argc, char **argv) {
             goto endlf;
         }
     }
-// ------------------------------------------------------------
-// THREAD SHUTDOWN
-// ------------------------------------------------------------
+/*  ╭──────────────────────────────────────────────────────────────╮
+    │ THREAD SHUTDOWN                                              │
+    ╰──────────────────────────────────────────────────────────────╯*/
 endlf:
     if (__G->f_logging)
         lf_log(INFO, "Waiting for threads to finish...");
@@ -851,9 +860,9 @@ endlf:
     global_arena_destroy(__G);
     return true;
 }
-// ----------------------------------------------------------------------
-// GLOBAL ARENA
-// ----------------------------------------------------------------------
+/*  ╭──────────────────────────────────────────────────────────────╮
+    │ GLOBAL_ARENA_CREATE                                          │
+    ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @brief Create a global arena for queue nodes.
  *
@@ -929,6 +938,9 @@ void global_arena_destroy(GlobalContext *__G) {
         return;
     munmap(__G->arena, __G->arena_bytes);
 }
+/*  ╭──────────────────────────────────────────────────────────────╮
+    │ OUTPUT BUFFERING                                             │
+    ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @brief Write the entire buffer to stdout, handling partial writes.
  *
@@ -1015,9 +1027,9 @@ bool append_output_buffer(GlobalContext *__G, ThreadLocal *__tl, const char *pat
     return true;
 }
 
-// ----------------------------------------------------------------------
-// VYUKOV MPMC QUEUE
-// ----------------------------------------------------------------------
+/*  ╭──────────────────────────────────────────────────────────────╮
+    │ VYUKOV MPMC QUEUE                                            │
+    ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @brief Allocate a free QueueNode from the global arena.
  *
@@ -1077,6 +1089,9 @@ static inline void node_free(GlobalContext *__G, uint32_t idx) {
 #endif
     }
 }
+/*  ╭──────────────────────────────────────────────────────────────╮
+    │ MPMC_ENQUEUE                                                 │
+    ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @brief Enqueue a QueueNode into the MPMC ring buffer.
  *
@@ -1124,6 +1139,9 @@ bool mpmc_enqueue(GlobalContext *__G, QueueNode *node, const char *path, size_t 
     atomic_thread_fence(memory_order_release);
     return true;
 }
+/*  ╭──────────────────────────────────────────────────────────────╮
+    │ MPMC_BULK_ENQUEUE                                            │
+    ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @brief Bulk enqueue multiple QueueNodes into the MPMC ring buffer.
  *
@@ -1189,6 +1207,9 @@ bool mpmc_bulk_enqueue(GlobalContext *__G, ThreadLocal *__tl) {
     futex_wake_workers(__G, (int)count);
     return true;
 }
+/*  ╭──────────────────────────────────────────────────────────────╮
+    │ MPMC_DEQUEUE                                                 │
+    ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @brief Dequeue a QueueNode from the MPMC ring buffer.
  *
@@ -1256,9 +1277,9 @@ bool mpmc_dequeue(GlobalContext *__G, uint32_t *q_pos) {
         }
     }
 }
-// ----------------------------------------------------------------------
-// WORKER
-// ----------------------------------------------------------------------
+/*  ╭──────────────────────────────────────────────────────────────╮
+    │ WORKER                                                       │
+    ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @brief Worker thread function for processing directory nodes.
  *
@@ -1300,14 +1321,11 @@ void *worker(void *arg) {
             break;
         }
         atomic_thread_fence(memory_order_acquire);
-        // ----------------------------------------------------------------
-        // Reconstruct the relative path for the dequeued directory node
-        // ----------------------------------------------------------------
         __tl.queue_idx = q_pos;
         uint32_t q_path_len = __G->queue[q_pos].name_len;
-        // ----------------------------------------------------------------
-        // Get the length of the parent path
-        // ----------------------------------------------------------------
+        /*  ╭──────────────────────────────────────────────────────────────╮
+            │ GET LENGTH OF PARENT PATH                                    │
+            ╰──────────────────────────────────────────────────────────────╯*/
         uint32_t cum_path_len = __G->queue[q_pos].name_len;
         uint32_t parent_idx = __G->queue[q_pos].parent_idx;
         while (parent_idx != NO_PARENT) {
@@ -1318,9 +1336,9 @@ void *worker(void *arg) {
             atomic_fetch_sub_explicit(&__G->active_tasks, 1, memory_order_relaxed);
             continue;
         }
-        // ----------------------------------------------------------------
-        // Reconstruct the relative path for the dequeued directory node
-        // ----------------------------------------------------------------
+        /*  ╭──────────────────────────────────────────────────────────────╮
+            │ RECONSTRUCT RELATIVE PATH FOR DEQUEUED DIRECTORY NODE        │
+            ╰──────────────────────────────────────────────────────────────╯*/
         uint32_t write_cursor = cum_path_len;
         write_cursor -= __G->queue[q_pos].name_len;
         memcpy(&__tl.path[write_cursor],
@@ -1345,9 +1363,9 @@ void *worker(void *arg) {
         fprintf(stderr, "line: %d, %s, T%lu constructed path %s\n", __LINE__, __func__, __tl.thread_id, __tl.path);
 #endif
         __tl.parent_path_len = cum_path_len;
-        // ----------------------------------------------------------------
-        // __tl->path_data now contains a relative path to the directory to open
-        // ----------------------------------------------------------------
+        /*  ╭──────────────────────────────────────────────────────────────╮
+            │ __tl->path_data RELATIVE PATH TO OPEN IN FINDER              │
+            ╰──────────────────────────────────────────────────────────────╯*/
         finder(__G, &__tl);
         release_directory_chain(__G, q_pos);
         if (atomic_fetch_sub_explicit(&__G->active_tasks, 1, memory_order_acq_rel) == 1) {
@@ -1388,9 +1406,9 @@ static inline void release_directory_chain(GlobalContext *__G, uint32_t q_pos) {
         }
     }
 }
-// ----------------------------------------------------------------------
-// FINDER
-// ----------------------------------------------------------------------
+/*  ╭──────────────────────────────────────────────────────────────╮
+    │ FINDER                                                       │
+    ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @brief Process a directory node by reading its entries and enqueuing child directories.
  *
@@ -1453,9 +1471,9 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
             actual_type = entry->d_type;
             __tl->d_name_len = strlen(entry->d_name);
             __tl->effective_type = actual_type;
-            // -------------------------------------------------------------------
-            // FILTER DIRECTORY ENTRIES
-            // -------------------------------------------------------------------
+            /*  ╭──────────────────────────────────────────────────────────────╮
+                │ FILTER DIRECTORY ENTRIES                                     │
+                ╰──────────────────────────────────────────────────────────────╯*/
             if (actual_type == DT_DIR) {
                 if (entry->d_name[0] == '.') {
                     if (entry->d_name[1] == '\0')
@@ -1464,9 +1482,9 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                         continue;
                 }
             }
-            // -------------------------------------------------------------------
-            // GET ADVANCED METADATA
-            // -------------------------------------------------------------------
+            /*  ╭──────────────────────────────────────────────────────────────╮
+                │ GET ADVANCED METADATA                                        │
+                ╰──────────────────────────────────────────────────────────────╯*/
             bool need_metadata = (__G->follow_links && actual_type == DT_LNK);
             // Only evaluate the complex logging mask arrays if logging is
             // explicitly active
@@ -1493,9 +1511,9 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                 }
                 if (S_ISLNK(sb.st_mode)) {
                     if (__G->follow_links) {
-                        // -------------------------------------------------------
-                        // GET LINK METADATA
-                        // -------------------------------------------------------
+                        /*  ╭──────────────────────────────────────────────────────╮
+                            │ GET LINK METADATA                                    │
+                            ╰──────────────────────────────────────────────────────╯*/
                         rc = fstatat(dir_fd, entry->d_name, &sb, 0);
                         if (rc == -1) {
                             atomic_fetch_add(&__G->error_count, 1);
@@ -1512,16 +1530,16 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                     }
                 }
             }
-            // --------------------------------------------------------------------
-            // DIRECTORY PROCESSING
-            // --------------------------------------------------------------------
+            /*  ╭──────────────────────────────────────────────────────────────╮
+                │ DIRECTORY PROCESSING                                         │
+                ╰──────────────────────────────────────────────────────────────╯*/
             if (__builtin_expect(__tl->effective_type == DT_DIR, 0)) {
                 __tl->depth = __G->queue[__tl->queue_idx].depth + 1;
                 if (__G->max_depth > 0 && __tl->depth + 1 > __G->max_depth)
                     continue;
-                // ----------------------------------------------------------------
-                // HIGH-PERFORMANCE CYCLE DETECTION (Only if links followed)
-                // ----------------------------------------------------------------
+                /*  ╭──────────────────────────────────────────────────────────╮
+                    │ HIGH-PERFORMANCE CYCLE DETECTION (IF LINKS FOLLOWED)     │
+                    ╰──────────────────────────────────────────────────────────╯*/
                 if (__builtin_expect(__G->follow_links && actual_type == DT_LNK, 0)) {
                     bool cycle_found = false;
                     char target_path[MAX_PATH_LEN];
@@ -1561,9 +1579,9 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                         continue;
                     }
                 }
-                // ----------------------------------------------------------------
-                // STAGE BUFFERING
-                // ----------------------------------------------------------------
+                /*  ╭──────────────────────────────────────────────────────────────╮
+                    │ STAGE BUFFERING                                              │
+                    ╰──────────────────────────────────────────────────────────────╯*/
                 if (__tl->stage_idx >= STAGE_NODES - 1)
                     flush_stage_buffer(__G, __tl);
                 __tl->d_name = entry->d_name;
@@ -1580,9 +1598,9 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                 memcpy(stage->name, __tl->d_name, __tl->d_name_len);
                 stage->name[__tl->d_name_len] = '\0';
                 __tl->stage_idx++;
-                // --------------------------------------------------------
-                // CONDITIONALLY PRINT AS DIRECTORY
-                // --------------------------------------------------------
+                /*  ╭──────────────────────────────────────────────────────────────╮
+                    │ CONDITIONALLY PRINT AS DIRECTORY                             │
+                    ╰──────────────────────────────────────────────────────────────╯*/
                 if (__builtin_expect(entry->d_name[0] == '.', 0)) {
                     if (!__G->include_hidden && !__G->hidden_only)
                         continue;
@@ -1595,9 +1613,9 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                     print_file(__G, __tl);
                 }
             } else {
-                // --------------------------------------------------------
-                // FILE PROCESSING FAST-PATH
-                // --------------------------------------------------------
+                /*  ╭──────────────────────────────────────────────────────────────╮
+                    │ FILE PROCESSING FAST-PATH                                    │
+                    ╰──────────────────────────────────────────────────────────────╯*/
                 if (__builtin_expect(entry->d_name[0] == '.', 0)) {
                     if (!__G->include_hidden && !__G->hidden_only)
                         continue;
@@ -1660,6 +1678,9 @@ void build_path(ThreadLocal *__tl, char *file_name) {
     __tl->path_len += __tl->d_name_len;
     __tl->path[__tl->path_len] = '\0';
 }
+/*  ╭──────────────────────────────────────────────────────────────╮
+    │ PRINT_FILE                                                   │
+    ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @brief Print the file or directory entry based on the filtering criteria.
  *
@@ -1754,9 +1775,9 @@ int print_file(GlobalContext *__G, ThreadLocal *__tl) {
     }
     return true;
 }
-// -----------------------------------------------------------------------
-// Logging
-// -----------------------------------------------------------------------
+/*  ╭──────────────────────────────────────────────────────────────╮
+    │ LOGGING                                                      │
+    ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @brief Generate an ISO 8601 timestamp and store it in the log context.
  *

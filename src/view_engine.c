@@ -1339,6 +1339,7 @@ void page_prev(View *view) {
         else
             view->ln_no = 0;
         view->page_top_ln_no = view->ln_no;
+        view->page_bot_ln_no = view->ln_no;
     }
     page_next(view);
 }
@@ -1356,7 +1357,7 @@ void page_prev(View *view) {
     __page_next
 */
 void page_next(View *view) {
-
+    view->ln_no = view->page_bot_ln_no;
     view->file_pos = view->ln_tbl[view->ln_no];
     if (view->file_pos == view->file_size)
         return;
@@ -2223,8 +2224,10 @@ int fmt_line(View *view) {
                     wstr[1] = L'\0';
                     ui_set_cell(view->sfc, PAD, &cc, wstr, attrs, cpx, nullptr);
                     for (int z = 0; z < tab_spaces; z++) {
-                        view->stripped_line_out[x++] = ' ';
-                        cmplx_buf[j++] = cc;
+                        if (x < PAD_COLS - 1)
+                            view->stripped_line_out[x++] = ' ';
+                        if (j < PAD_COLS - 1)
+                            cmplx_buf[j++] = cc;
                     }
                     if (view->wrap) {
                         sl_cols += word_cols + tab_spaces;
@@ -2237,36 +2240,32 @@ int fmt_line(View *view) {
                 }
                 size_t bytes_consumed = 0;
                 unsigned char c = in_str[i];
-                // printf("c=%c, %x, %d\n", c, c, c);
-                if (c > (unsigned char)'~' || c < (unsigned char)' ' || c == (unsigned char)0x7f) {
+                if (c > (unsigned char)'~' || c < (unsigned char)' ' ||
+                    c == (unsigned char)0x7f) {
                     CellToken cell_token = decode_token(
                         &in_str[i],
                         in_str_max_len - i,
                         &mbstate,
                         &bytes_consumed);
                     char_width = cell_token.width;
-                    // len = mbrtowc(wstr, &cell_token.display[k],
-                    // MB_CUR_MAX, &mbstate);
-                    // k += len;
-                    // attrs |= WA_DIM;
                     int k = 0;
                     while (k < cell_token.width) {
                         len = mbrtowc(wstr, &cell_token.display[k], in_str_max_len - i, &mbstate);
-                        ui_set_cell(view->sfc, PAD,
-                                    &cc,
-                                    wstr,
-                                    attrs,
-                                    cpx,
-                                    nullptr);
-                        cmplx_buf[j++] = cc;
+                        ui_set_cell(view->sfc, PAD, &cc, wstr, attrs,
+                                    cpx, nullptr);
+                        if (j < PAD_COLS - 1)
+                            cmplx_buf[j++] = cc;
                         k += len;
                     }
-                    view->stripped_line_out[x++] = cell_token.display[0];
+                    if (x < PAD_COLS - 1)
+                        view->stripped_line_out[x++] = cell_token.display[0];
                     if (char_width > 1) {
                         for (int n = 1; n < char_width; n++)
-                            view->stripped_line_out[x++] = ' ';
+                            if (x < PAD_COLS - 1)
+                                view->stripped_line_out[x++] = ' ';
                     }
-                    view->stripped_line_out[x++] = '\0';
+                    if (x < PAD_COLS - 1)
+                        view->stripped_line_out[x++] = '\0';
                 } else {
                     len = mbrtowc(wstr, &in_str[i], in_str_max_len - i, &mbstate);
                     if (len <= 0) {
@@ -2282,22 +2281,16 @@ int fmt_line(View *view) {
                         len = 1;
                     }
                     ui_set_cell(view->sfc, PAD, &cc, wstr, attrs, cpx, nullptr);
-                    cmplx_buf[j++] = cc;
-                    view->stripped_line_out[x++] = in_str[i];
+                    if (j < PAD_COLS - 1)
+                        cmplx_buf[j++] = cc;
+                    if (x < PAD_COLS - 1)
+                        view->stripped_line_out[x++] = in_str[i];
                     if (char_width > 1) {
                         for (int n = 1; n < char_width; n++)
-                            view->stripped_line_out[x++] = ' ';
+                            if (x < PAD_COLS - 1)
+                                view->stripped_line_out[x++] = ' ';
                     }
                 }
-                // if (j > PAD_COLS - 1) {
-                //     char_width = 1;
-                //     wstr[0] = L'\0';
-                //     wstr[1] = L'\0';
-                //     len = 1;
-                //     ui_set_cell(view->sfc, PAD, &cc, wstr, attrs,
-                //     cpx, nullptr);
-                //    break;
-                // }
                 i += len;
                 if (view->wrap) {
                     word_cols += char_width;
@@ -2380,8 +2373,10 @@ int fmt_line(View *view) {
     wstr[0] = '\0';
     wstr[1] = '\0';
     ui_set_cell(view->sfc, PAD, &cc, wstr, WA_NORMAL, cpx, nullptr);
-    cmplx_buf[j] = cc;
-    view->stripped_line_out[x] = '\0';
+    if (j < PAD_COLS - 1)
+        cmplx_buf[j] = cc;
+    if (x < PAD_COLS - 1)
+        view->stripped_line_out[x] = '\0';
     return j;
 }
 
