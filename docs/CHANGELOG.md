@@ -2,6 +2,12 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-01T19:12:26-06:00* - FEATURE UPGRADE Added code to synthesize symbols for non-printing characters below ASCII 0x20, and 0x7F and above in a format similar to Neovim. 
+
+*2026-12-01T09:11:53-06:00* - DOCUMENTATION UPDATES 
+
+*2026-11-30T16:07:28-06:00* - Update CHANGELOG.md 
+
 *2026-11-30T16:07:17-06:00* - DOCUMENTATION UPDATE 
 
 *2026-11-30T16:04:41-06:00* - Update CHANGELOG.md 
