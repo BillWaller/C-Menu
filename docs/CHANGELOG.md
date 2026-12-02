@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-02T12:32:52-06:00* - FIX: view_engine.c: In certain situations, pressing Page Up caused the next page to be displayed as if Page Down had been pressed. This was due to the failure of prev_page() to track view->page_bot_ln_no. 
+
+*2026-12-01T23:23:20-06:00* - Update CHANGELOG.md 
+
 *2026-12-01T23:22:07-06:00* - FEATURE UPGRADE view_engine.c added support for cp437 and other multibyte characters. 
 
 *2026-12-01T19:19:36-06:00* - Update CHANGELOG.md 
