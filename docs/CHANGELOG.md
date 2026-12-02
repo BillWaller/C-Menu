@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-01T23:22:07-06:00* - FEATURE UPGRADE view_engine.c added support for cp437 and other multibyte characters. 
+
+*2026-12-01T19:19:36-06:00* - Update CHANGELOG.md 
+
 *2026-12-01T19:12:26-06:00* - FEATURE UPGRADE Added code to synthesize symbols for non-printing characters below ASCII 0x20, and 0x7F and above in a format similar to Neovim. 
 
 *2026-12-01T09:11:53-06:00* - DOCUMENTATION UPDATES 
