@@ -1,6 +1,10 @@
 # CHANGELOG
 
-## C-Menu-0.2.9
+## C-Menu-0.2.9Merge: 5c3e6df 733380d 
+
+*2026-12-02T13:48:54-06:00* - Merge branch 'main' of ssh://git.code.sf.net/p/c-menu/code into HEAD 
+
+*2026-12-02T12:45:18-06:00* - Update CHANGELOG.md 
 
 *2026-12-02T12:32:52-06:00* - FIX: view_engine.c: In certain situations, pressing Page Up caused the next page to be displayed as if Page Down had been pressed. This was due to the failure of prev_page() to track view->page_bot_ln_no. 
 
@@ -37,6 +41,8 @@
 *2026-11-26T20:23:13-06:00* - DOCUMENTATION UPDATE 2 
 
 *2026-11-26T19:55:12-06:00* - Update remove CHANGELOG.md 
+
+*2026-11-26T19:57:06-06:00* - Update CHANGELOG.md 
 
 *2026-11-26T19:55:12-06:00* - Update CHANGELOG.md 
 
