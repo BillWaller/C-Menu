@@ -1,12 +1,18 @@
 # CHANGELOG
 
-## C-Menu-0.2.9
+## C-Menu-0.2.9Merge: cdc9747 03a1d1d 
+
+*2026-12-02T15:36:22-06:00* - Merge remote-tracking branch 'sourceforge/main' 
+
+*2026-12-02T14:53:42-06:00* - Update CHANGELOG.md 
+
+*2026-12-02T14:50:11-06:00* - Update CHANGELOG.md 
 
 *2026-12-02T14:50:11-06:00* - Update CHANGELOG.md 
 
 *2026-12-02T14:47:41-06:00* - Update CHANGELOG.md 
 
-*2026-12-02T14:45:59-06:00* - Update CHANGELOG.md Merge: 5c3e6df 733380d 
+*2026-12-02T14:45:59-06:00* - Update CHANGELOG.md Merge: 2d9371f fb852e7 
 
 *2026-12-02T13:48:54-06:00* - Merge branch 'main' of ssh://git.code.sf.net/p/c-menu/code into HEAD 
 
@@ -452,7 +458,7 @@
 
 *2026-09-09T17:32:21-05:00* - HARDENING: Reorganized several things to make the code more robust and easier to maintain. I had been using 2 32 bit integers for wide characters because I wanted to make sure whatever was reading it would encounter a zero and stop reading. It is unnecessary because Notcurses had the foresight to add a guaranteed null terminator immediately after the wide character gcluster. I added a couple of macros and new functions that make it easier to satisfy the interface requirements for creating cchar_t cells (NCurses) and nccells (Notcurses). You can use same function call and the abstraction layer will take care of the rest. The idea is to completely eliminate the need for #ifdefs in your code, and we are very close to that goal. I have changed the names of the functions, getcchar and setcchar to ui_get_cell and ui_set_cell, and those functions work identically for both Notcurses and NCurses. The NCurses display output function calls, 19 of them, from waddch through mvwadd_wchnstr have been implemented for Notcurses. Only the legacy chtype functions have been omitted because they are problematic and obsolete. This commit addressed Notcurses issues and was built using Notcurses. That means the resulting NCurses incompatibilities have not yet been addressed. I will do that later today and commit the changes tonight. 
 
-*2026-09-08T22:20:30-05:00* - Update CHANGELOG.md Merge: 7626ec1 103b610 
+*2026-09-08T22:20:30-05:00* - Update CHANGELOG.md Merge: 5027574 ae4db7d 
 
 *2026-09-08T22:20:17-05:00* - Merge branch 'main' of github.com:BillWaller/C-Menu 
 
@@ -460,7 +466,7 @@
 
 *2026-09-08T21:53:30-05:00* - Update CHANGELOG.md 
 
-*2026-09-08T21:41:06-05:00* - FIXES: Extensive testing and hardening of lf. Corrected problem when viewing "bat" highlighted files because Notcurses doesn't digest Unicode code points. Notcurses expects UTF-8 encoded strings, but "bat" prints Unicode code points for its line drawing characters. The abstraction layer has been modified to automatically convert Unicode code points to UTF-8 encoded strings before passing them to Notcurses. Merge: bc0e2c8 f49ce0f 
+*2026-09-08T21:41:06-05:00* - FIXES: Extensive testing and hardening of lf. Corrected problem when viewing "bat" highlighted files because Notcurses doesn't digest Unicode code points. Notcurses expects UTF-8 encoded strings, but "bat" prints Unicode code points for its line drawing characters. The abstraction layer has been modified to automatically convert Unicode code points to UTF-8 encoded strings before passing them to Notcurses. Merge: c51f289 40755aa 
 
 *2026-09-07T21:05:33-05:00* - Merge pull request #8 from BillWaller/copilot/update-lf-testing-script Enhancing lf_tests.sh for better testing outcomes 
 
@@ -1462,13 +1468,11 @@
 
 *2026-04-20T17:17:32-05:00* - Fine tuning Pick's line editor. 
 
-*2026-04-20T08:49:42-05:00* - Valgrind documentation update Merge: 1475850 5f7fa6d 
+*2026-04-20T08:49:42-05:00* - Valgrind documentation update Merge: 81c713a 79e24a2 
 
 *2026-04-20T07:17:59-05:00* - Merge pull request #4 from BillWaller/copilot/fix-valgrind-still-reachable Fix Valgrind still-reachable leaks: free new_init() allocations, suppress ncurses internals 
 
 *2026-04-20T03:28:42Z* - Fix Valgrind still-reachable leaks: free new_init allocs, add suppression file, Makefile target, and docs Agent-Logs-Url: https://github.com/BillWaller/C-Menu/sessions/79b9264f-614c-417f-b8d5-a1a6aab29c5f Co-authored-by: BillWaller <10166578+BillWaller@users.noreply.github.com> 
-
-*2026-04-20T03:23:51Z* - Initial plan 
 
 *2026-04-19T22:07:29-05:00* - Fixing valgrind errors. 
 
@@ -2045,8 +2049,6 @@
 *2026-02-11T18:39:58-06:00* - Documentation Updates 
 
 *2026-02-11T18:02:41-06:00* - Documentation Updates 
-
-*2026-02-11T18:07:44-06:00* - Add files via upload Signed-off-by: Bill Waller <billxwaller@gmail.com> 
 
 *2026-02-11T18:06:14-06:00* - Add files via upload Signed-off-by: Bill Waller <billxwaller@gmail.com> 
 
