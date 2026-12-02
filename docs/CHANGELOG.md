@@ -1,6 +1,8 @@
 # CHANGELOG
 
-## C-Menu-0.2.9Merge: 5c3e6df 733380d 
+## C-Menu-0.2.9
+
+*2026-12-02T14:45:59-06:00* - Update CHANGELOG.md Merge: 5c3e6df 733380d 
 
 *2026-12-02T13:48:54-06:00* - Merge branch 'main' of ssh://git.code.sf.net/p/c-menu/code into HEAD 
 
