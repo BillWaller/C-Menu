@@ -19,13 +19,11 @@ The image below shows a screenshot of the C-Menu's UAL API in action, with auto-
 
 ---
 
-###
+## lf - File Finder
 
 ![lf](screenshots/lf_banner.png)
 
-lf is a regular-expression-based file finder that can be used stand-alone or integrated into the C-Menu workflow. lf is like `find`, but without find's unwieldy command line syntax. In tests, lf produced identical output, but 10 times faster than find and 3 times faster than fd. That's no small feat, considering that find has been around for decades and is a well-optimized utility. fd is a newer file finder written in rust and renowned for its incredible speed, but lf is 3 times faster than fd.
-
-[Check out the lf file finder](docs/lf.md) for more information on this powerful component of C-Menu.
+[Introduction to the lf File Finder](docs/lf.md)
 
 ## Uniform Abstraction Layer User Interface
 

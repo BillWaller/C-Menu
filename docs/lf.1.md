@@ -446,6 +446,38 @@ chkman view
 
     VIM - Vi IMproved 9.2 (2026 Feb 14)
 
+# PERFORMANCE
+
+The performance of any file finder is highly dependent on the number of files in the directory tree and the speed of the storage device. lf is optimized for performance on multi-core systems fast storage devices. The following benchmarks were run on a system with 8 CPU cores (circa 2016) and an ultra-low-latency NVMe SSD (Intel Optane). The performance of all file finders will be significantly better on modern systems with more CPU cores.
+
+    Command     User  Sys   Elap  %CPU   Memory   Pfaults  Files
+    find        0.39  0.46  0.86   100   35,220k   11,980  511,170
+    fd . -H -I  0.79  0.60  0.15   923  125,584k    3,627  511,169
+    lf -H       0.23  0.67  0.08  1052   13,776k    3,488  511,169
+
+NOTE: find counts the root base path while lf and fd only count the files actually found during the search. As a result, find reports one more file than lf or fd. Accordingly, subtract 1 from the count reported by find to get an accurate count.
+
+# MEMORY HYGIENE
+
+    valgrind options:
+        --tool=memcheck
+        --leak-check=full
+        --show-leak-kinds=definite
+        --show-reachable=no
+        --num-callers=30
+        --leak-resolution=high
+        --track-origins=yes
+        --keep-debuginfo=yes
+        --suppressions=valgrind.supp
+        --gen-suppressions=all
+
+    valgrind output:
+        HEAP SUMMARY:
+            in use at exit: 0 bytes in 0 blocks
+          total heap usage: 81 allocs, 81 frees, 13,581,697 bytes allocated
+        All heap blocks were freed -- no leaks are possible
+        ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+
 # REPORTING BUGS
 
 Report bugs to <billxwaller@gmail.com>.
