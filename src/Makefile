@@ -7,11 +7,11 @@
 # @date 2026-06-10
 #
 PREFIX=/home/bill/menuapp
-BUILD_TYPE=Release
+# BUILD_TYPE=Release
 BUILD_TYPE=Debug
 # UI?=-DUAL_UI
 # UI?=-DNCURSES_UI
-# UI?=-DNOTCURSES_UI
+UI?=-DNOTCURSES_UI
 include UI.mk
 # EXP= Experimental executable name, e.g. lf2
 # EXP1=lf3

@@ -106,6 +106,12 @@
         ui_render();       \
     }
 
+typedef struct {
+    char display[8]; // UTF-8 string to render (e.g., "^A", "<80>", "ÿ", "★")
+    int width;       // Exact terminal column width (1, 2, 4, or tab width)
+    bool is_special; // True if Neovim highlights with SpecialKey / NonText
+} CellToken;
+CellToken decode_token(const char *buf, int *len, mbstate_t *state, int *bytes_consumed);
 char prev_regex_pattern[MAXLEN];
 FILE *dbgfp;
 int view_file(Init *);
@@ -2120,8 +2126,8 @@ int pad_refresh(View *view) {
 int fmt_line(View *view) {
     char ansi_tok[MAXLEN];
     uint i = 0, j = 0, x = 0;
-    uint len = 0;
-    uint tab_spaces = 0;
+    int len = 0;
+    int tab_spaces = 0;
     int char_width;
     attr_t attrs = WA_NORMAL;
     ushort cpx = cp_nt;
@@ -2215,7 +2221,7 @@ int fmt_line(View *view) {
                     wstr[0] = L' ';
                     wstr[1] = L'\0';
                     ui_set_cell(view->sfc, PAD, &cc, wstr, attrs, cpx, nullptr);
-                    for (uint z = 0; z < tab_spaces; z++) {
+                    for (int z = 0; z < tab_spaces; z++) {
                         view->stripped_line_out[x++] = ' ';
                         cmplx_buf[j++] = cc;
                     }
@@ -2228,38 +2234,60 @@ int fmt_line(View *view) {
                     i++;
                     continue;
                 }
-                wstr[1] = L'\0';
-                len = mbrtowc(wstr, &in_str[i], MB_CUR_MAX, &mbstate);
-                if (len <= 0) {
-                    wstr[0] = L'?';
-                    wstr[1] = L'\0';
-                    len = 1;
-                }
-                char_width = wcwidth(wstr[0]);
-                if (char_width < 0) {
-                    char_width = 1;
-                    wstr[0] = L'?';
-                    wstr[1] = L'\0';
-                    len = 1;
-                }
-                if (x > PAD_COLS - 1) {
+                unsigned char c = in_str[i];
+                // printf("c=%c, %x, %d\n", c, c, c);
+                if (c > (unsigned char)'~' || c < (unsigned char)' ' || c == (unsigned char)0x7f) {
+                    CellToken cell_token = decode_token(
+                        &in_str[i],
+                        &len,
+                        &mbstate,
+                        &char_width);
+                    char_width = cell_token.width;
+                    int k = 0;
+                    while (k < char_width) {
+                        len = mbrtowc(wstr, &cell_token.display[k], MB_CUR_MAX, &mbstate);
+                        k += len;
+                        attrs |= WA_DIM;
+                        ui_set_cell(view->sfc, PAD, &cc, wstr, attrs, cpx, nullptr);
+                        cmplx_buf[j++] = cc;
+                    }
+                    view->stripped_line_out[x++] = cell_token.display[0];
+                    if (char_width > 1) {
+                        for (int n = 1; n < char_width; n++)
+                            view->stripped_line_out[x++] = ' ';
+                    }
                     view->stripped_line_out[x++] = '\0';
-                    break;
-                }
-                view->stripped_line_out[x++] = in_str[i];
-                if (char_width > 1)
-                    for (int n = 1; n < char_width; n++)
-                        view->stripped_line_out[x++] = ' ';
-                if (j > PAD_COLS - 1) {
-                    char_width = 1;
-                    wstr[0] = L'\0';
-                    wstr[1] = L'\0';
-                    len = 1;
+                } else {
+                    len = mbrtowc(wstr, &in_str[i], MB_CUR_MAX, &mbstate);
+                    if (len <= 0) {
+                        wstr[0] = L'?';
+                        wstr[1] = L'\0';
+                        len = 1;
+                    }
+                    char_width = wcwidth(wstr[0]);
+                    if (char_width < 0) {
+                        char_width = 1;
+                        wstr[0] = L'?';
+                        wstr[1] = L'\0';
+                        len = 1;
+                    }
                     ui_set_cell(view->sfc, PAD, &cc, wstr, attrs, cpx, nullptr);
-                    break;
+                    cmplx_buf[j++] = cc;
+                    view->stripped_line_out[x++] = in_str[i];
+                    if (char_width > 1) {
+                        for (int n = 1; n < char_width; n++)
+                            view->stripped_line_out[x++] = ' ';
+                    }
                 }
-                ui_set_cell(view->sfc, PAD, &cc, wstr, attrs, cpx, nullptr);
-                cmplx_buf[j++] = cc;
+                // if (j > PAD_COLS - 1) {
+                //     char_width = 1;
+                //     wstr[0] = L'\0';
+                //     wstr[1] = L'\0';
+                //     len = 1;
+                //     ui_set_cell(view->sfc, PAD, &cc, wstr, attrs,
+                //     cpx, nullptr);
+                //    break;
+                // }
                 i += len;
                 if (view->wrap) {
                     word_cols += char_width;
@@ -2345,6 +2373,87 @@ int fmt_line(View *view) {
     cmplx_buf[j] = cc;
     view->stripped_line_out[x] = '\0';
     return j;
+}
+/** @brief Decode Neovim Token
+    @ingroup view_display
+    @param buf pointer to the input buffer containing the token to decode
+    @param len length of the input buffer
+    @param state pointer to the mbstate_t structure for multibyte state
+    @param col current column position in the line
+    @param tabstop number of spaces per tab stop
+    @param bytes_consumed pointer to size_t variable to store the number of bytes consumed during decoding
+    @return CellToken structure containing the decoded token information, including display representation, width, and special character flag
+    @details This function decodes a token from the input buffer, handling ASCII control characters, UTF-8 sequences, and special cases. It returns a CellToken structure that contains information about how to display the token in the terminal.
+ */
+CellToken decode_token(const char *buf, int *len, mbstate_t *state, int *bytes_consumed) {
+    CellToken tok = {.display = {0}, .width = 1, .is_special = false};
+    unsigned char b = (unsigned char)buf[0];
+    // 1. Handle ASCII C0 control characters (0x00..0x1F) and DEL (0x7F)
+    if (b < 0x20 || b == 0x7F) {
+        *bytes_consumed = 1;
+        if (b == '\t') {
+            memset(tok.display, ' ', 2);
+            return tok;
+        }
+        tok.width = 2;
+        tok.is_special = true;
+        tok.display[0] = '^';
+        tok.display[1] = (b == 0x7F) ? '?' : (char)(b + '@'); // 0x00->^@, 0x01->^A, 0x7F->^?
+        return tok;
+    }
+    // 2. Attempt UTF-8 decode via mbrtowc
+    wchar_t wc;
+    size_t res = mbrtowc(&wc,
+                         buf,
+                         *len,
+                         state);
+    if (res == (size_t)-1 || res == (size_t)-2) {
+        // Invalid or truncated UTF-8 byte -> Neovim single-byte fallback
+        memset(state, 0, sizeof(*state));
+        *bytes_consumed = 1;
+        if (b >= 0x80 && b <= 0x9F) {
+            snprintf(tok.display, sizeof(tok.display), "<%02x>", b);
+            tok.width = 4;
+            tok.is_special = true;
+        } else {
+            // 0xA0..0xFF -> Unicode U+00A0..U+00FF (2-byte UTF-8)
+            if (b == 0xA0) {
+                tok.display[0] = (char)(0x2b);
+                tok.width = 1;
+                tok.is_special = true;
+                return tok;
+            }
+            tok.display[0] = (char)(0xC0 | (b >> 6));
+            tok.display[1] = (char)(0x80 | (b & 0x3F));
+            tok.width = 1;
+            tok.is_special = (b == 0xA0); // Non-breaking space (nbsp)
+        }
+        return tok;
+    }
+    // 3. Valid UTF-8 sequence (res = 1..4)
+    *bytes_consumed = res;
+    // Catch valid UTF-8 C1 control codepoints (U+0080..U+009F)
+    if (wc >= 0x80 && wc <= 0x9F) {
+        snprintf(tok.display, sizeof(tok.display), "<%02x>", (unsigned int)wc);
+        tok.width = 4;
+        tok.is_special = true;
+        return tok;
+    }
+    // Normal printable character: compute safe cell width
+    int w = wcwidth(wc);
+    if (w < 0) {
+        // Other non-printable Unicode controls (e.g., U+2028) -> <xxxx>
+        snprintf(tok.display, sizeof(tok.display), "<%04x>", (unsigned int)wc);
+        tok.width = 6;
+        tok.is_special = true;
+        return tok;
+    }
+    // Copy original valid UTF-8 bytes directly (or encode via
+    // unicode_to_utf8_gcluster)
+    memcpy(tok.display, buf, res);
+    tok.width = w; // 0 for combining marks, 1 for standard, 2 for CJK/emoji
+    tok.is_special = (wc == 0x00A0);
+    return tok;
 }
 /** @brief Log Stripped Line Output
     @ingroup view_display
