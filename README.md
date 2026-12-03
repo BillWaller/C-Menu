@@ -25,6 +25,8 @@ The image below shows a screenshot of the C-Menu's UAL API in action, with auto-
 
 [Introduction to the lf File Finder](docs/lf.md)
 
+---
+
 ## Uniform Abstraction Layer User Interface
 
 C-Menu has fully integrated the new Uniform Abstraction Layer (UAL) for UI Backends. Currently, NCurses and Notcurses are fully supported, and additional backends such as GTK and qt can be added in the future. The UAL allows C-Menu to provide a consistent interface across different terminal environments, while also enabling advanced features such as mouse support, color management, and improved performance. This makes C-Menu more versatile and adaptable to a wider range of use cases.

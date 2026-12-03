@@ -1889,6 +1889,7 @@ void go_to_eof(View *view) {
     // else
     // view->page_top_ln_no = 0;
     view->page_top_ln_no = view->ln_no;
+    view->page_bot_ln_no = view->ln_no;
     // view->page_top_pos = view->ln_tbl[view->ln_no];
     // view->page_bot_pos = view->page_top_pos;
     // view->file_pos = view->page_top_pos;
@@ -1922,9 +1923,9 @@ int go_to_line(View *view, off_t line_idx) {
         return EOF;
     }
     sync_ln(view, line_idx);
-    view->page_top_pos = view->file_pos;
-    view->page_bot_pos = view->file_pos;
-    // view->file_pos = view->page_top_pos;
+    view->ln_no = line_idx;
+    view->page_top_ln_no = view->ln_no;
+    view->page_bot_ln_no = view->ln_no;
     page_next(view);
     return 0;
 }
