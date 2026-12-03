@@ -1,6 +1,10 @@
 # CHANGELOG
 
-## C-Menu-0.2.9Merge: cdc9747 03a1d1d 
+## C-Menu-0.2.9
+
+*2026-12-02T21:49:15-06:00* - FIXES: view_engine.c The view command 1G should position the view port to the first line of the file. Apparently, when navigation was changed from using file positions to line numbers, the go_to_line() function was not updated. This commit fixes that issue. 
+
+*2026-12-02T16:30:52-06:00* - Update CHANGELOG.md Merge: cdc9747 03a1d1d 
 
 *2026-12-02T15:36:22-06:00* - Merge remote-tracking branch 'sourceforge/main' 
 
