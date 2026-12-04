@@ -18,6 +18,25 @@ lf is easily ten times faster than find, and, three times as fast as fd, and it 
 
 ![lf help Screenshot](../screenshots/lf.help.png)
 
+## Example of lf Usage
+
+A recent feature upgrade to lf provides colorization of files and directories
+using your Unix/Linux dircolors configuration or LS_COLORS environment variable. 
+You can use lf's sort option to sort the colorized output alphabetically, and an
+external command, lfsort, is provided in case you want to sort the output of lf
+after you have redirected it to a file or pipe.
+
+Here's a simple lf command on a small subdirectory.
+
+-CA Colorize Always (including when STDOUT is redirected)
+-S  Sort alphabetically
+
+```bash
+    lf -CA -S work
+```
+
+![lf Screenshot](../screenshots/lf_dircolors.png)
+
 ## What Does lf Stand For?
 
 Some have suggested that lf stands for "lightweight finder", "lightning fast file finder", or "list files", while others have suggested that the name is derived from the "lock-free" structures that compose its memory model. The name is not an acronym, but rather a play on words. It is pronounced "el-eff", and it is a nod to the fact that lf is a file finder that is fast, efficient, and easy to use.
