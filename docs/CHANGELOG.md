@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-03T22:14:05-06:00* - FEATURE UPGRADE: Added colorization option for lf files and directories. It uses your existing LS_COLORS environment variable or the dircolors configuration. 
+
+*2026-12-02T21:51:59-06:00* - Update CHANGELOG.md 
+
 *2026-12-02T21:49:15-06:00* - FIXES: view_engine.c The view command 1G should position the view port to the first line of the file. Apparently, when navigation was changed from using file positions to line numbers, the go_to_line() function was not updated. This commit fixes that issue. 
 
 *2026-12-02T16:30:52-06:00* - Update CHANGELOG.md Merge: cdc9747 03a1d1d 
