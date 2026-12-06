@@ -60,9 +60,15 @@ bool is_hidden(const char *);
 bool is_dirsys(const char *);
 static char args_doc[] = "[DIRECTORY] [REGULAR_EXPRESSION]";
 TerminationStatus termination_status;
-
 const char *log_s[] = {LOG_LEVEL_LIST(AS_STRINGS)};
 int stdin_fd, stdout_fd, stderr_fd, tty_fd, pipe_in, pipe_out;
+/**
+ * @brief Log level structure.
+ *
+ * This structure defines the properties of a log level, including its
+ * character representation, name, bitmask, and ANSI color code for terminal
+ * output.
+ */
 log_level ll_t[] = {
     [NONE] = {'1', "NONE", 0, "\033[37m"},
     [CONFIG] = {'1', "CONFIG", 0b1, "\033[37m"},
@@ -111,18 +117,58 @@ char *debug_p;
 char *log_p;
 static inline uint32_t node_alloc(GlobalContext *__G);
 static inline void node_free(GlobalContext *__G, uint32_t idx);
-
+/**
+ * @brief Waits for the work epoch to change.
+ *
+ * This function uses a futex to wait for the work epoch to change. It blocks
+ * the calling thread until the work epoch is updated by another thread, or
+ * until a timeout occurs. The expected_epoch parameter is used to specify the
+ * value of the work epoch that the calling thread expects. If the work epoch
+ * does not match this value, the thread will be woken up.
+ *
+ * @param __G Pointer to the GlobalContext structure containing configuration
+ *            and state information.
+ * @param expected_epoch The expected value of the work epoch that the calling
+ *                       thread is waiting for.
+ */
 static inline void futex_wait_epoch(GlobalContext *__G, uint32_t expected_epoch) {
     syscall(SYS_futex, &__G->work_epoch, FUTEX_WAIT_PRIVATE, expected_epoch, NULL, NULL, 0);
 }
-
+/**
+ * @brief Wakes up worker threads waiting on the work epoch.
+ *
+ * This function increments the work epoch and wakes up a specified number of
+ * worker threads that are waiting for work. It uses a futex to efficiently
+ * wake up the threads.
+ *
+ * @param __G Pointer to the GlobalContext structure containing configuration
+ *            and state information.
+ * @param count The number of worker threads to wake up.
+ */
 static inline void futex_wake_workers(GlobalContext *__G, int count) {
     atomic_fetch_add_explicit(&__G->work_epoch, 1, memory_order_release);
     uint32_t waiting_workers = atomic_load_explicit(&__G->waiting_workers, memory_order_acquire);
     if (waiting_workers > 0)
         syscall(SYS_futex, &__G->work_epoch, FUTEX_WAKE_PRIVATE, count, NULL, NULL, 0);
 }
-
+/**
+ * @brief A mask array for file types.
+ *
+ * This array is used to map file type indices to their corresponding bitmask
+ * values. Each index corresponds to a specific file type, and the value at
+ * that index represents the bitmask for that file type.
+ *
+ * Index mapping:
+ * 0: No type
+ * 1: FIFO (named pipe)
+ * 2: Character device
+ * 3: Directory
+ * 4: Block device
+ * 5: Regular file
+ * 6: Symbolic link
+ * 7: Socket
+ * 8-14: Reserved for future use or unknown types
+ */
 unsigned char const lf_type_mask[15] = {
     0, 0b00000001, 0b00000010, 0, 0b00000100, 0, 0b00001000, 0,
     0b00010000, 0, 0b00100000, 0, 0b01000000, 0, 0b10000000};
@@ -178,6 +224,19 @@ static struct argp_option options[] = {
 /*╭──────────────────────────────────────────────────────────────╮
   │ PARSE_OPT                                                    │
   ╰──────────────────────────────────────────────────────────────╯*/
+/**
+ * @brief Parses command-line options and arguments.
+ *
+ * This function is called by the argp library to handle each command-line
+ * option and argument. It updates the GlobalContext structure based on the
+ * provided options and arguments.
+ *
+ * @param key The option key (character) being processed.
+ * @param arg The argument associated with the option, if any.
+ * @param state The current state of the argument parser.
+ *
+ * @return Returns 0 on success, or ARGP_ERR_UNKNOWN if the option is unknown.
+ */
 static error_t parse_opt(int key, char *arg, struct argp_state *state) {
     GlobalContext *__G = state->input;
     int i = 0;
@@ -449,19 +508,26 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state) {
     }
     return 0;
 }
+/**
+ * @brief The argp structure for command-line argument parsing.
+ *
+ * This structure defines the options, parsing function, argument documentation,
+ * and program documentation for the command-line interface of the program.
+ */
 static struct argp argp = {options, parse_opt, args_doc, doc,
                            nullptr, nullptr, nullptr};
 
 /*╭──────────────────────────────────────────────────────────────╮
   │ MAIN                                                         │
   ╰──────────────────────────────────────────────────────────────╯*/
+
 int main(int argc, char **argv) {
     setlocale(LC_NUMERIC, "");
     int stack_base;
     mm.stack_base = (uintptr_t)&stack_base;
     // GlobalContext __g;
     // GlobalContext *__G = &__g;
-    GlobalContext *__G = (GlobalContext *)malloc(sizeof(GlobalContext));
+    GlobalContext *__G = (GlobalContext *)calloc(1, sizeof(GlobalContext));
     __G->count = 0;
     termination_status = TS_ERROR;
     __G->error_count = 0;
@@ -469,11 +535,13 @@ int main(int argc, char **argv) {
     __G->file_level_mask = 0;
     __G->f_logging = false;
     __G->log_fd = -1;
+    __G->base_path[0] = '\0';
     __G->rmet_fd = -1;
     __G->rmet_file_spec = "/tmp/lf_rmet.log";
     __G->log_error_count = false;
     __G->nthreads = 0;
     __G->ignore_case = false;
+    __G->include_types = 0xff;
     __G->sort = false;
     __G->sort_reverse = false;
     __G->timestamp_style = CODER;
@@ -491,6 +559,7 @@ int main(int argc, char **argv) {
     __G->ere = NULL;
     __G->use_color = false;
     __G->only_errors = false;
+    __G->ignore_case = false;
 #ifdef DEBUG_STRUCT
     rmet_log("__G",
              &__g,
@@ -566,6 +635,22 @@ int main(int argc, char **argv) {
     free(__G->threads);
     exit(termination_status);
 }
+/**
+ * @brief Sorts the output of the file finder using the system's sort command.
+ *
+ * This function sets up a pipeline to sort the output of the file finder. It
+ * forks a child process to execute the sort command, while the parent process
+ * continues to generate the output. The sorted output is then displayed to the
+ * user.
+ *
+ * @param __G Pointer to the GlobalContext structure containing configuration
+ *            and state information.
+ * @param argc The number of arguments in argv.
+ * @param argv An array of strings representing the arguments to be passed to
+ *             the sort command.
+ *
+ * @return Returns 0 on success, or an error code on failure.
+ */
 int sort_lf_output(GlobalContext *__G, int argc, char **argv) {
     // char tmp_str[MAXLEN];
     char *eargv[MAX_ARGS];
@@ -609,6 +694,15 @@ int sort_lf_output(GlobalContext *__G, int argc, char **argv) {
 /*╭──────────────────────────────────────────────────────────────╮
   │ DEBUG OUT                                                    │
   ╰──────────────────────────────────────────────────────────────╯*/
+/**
+ * @brief Outputs debug information based on the provided arguments and the
+ *        current configuration.
+ *
+ * @param __G Pointer to the GlobalContext structure containing configuration
+ *            and state information.
+ * @param argc The number of arguments in argv.
+ * @param argv An array of strings representing the arguments to be output.
+ */
 void debug_out(GlobalContext *__G, int argc, char **argv) {
     int len = 0;
     int i;
@@ -749,6 +843,15 @@ void debug_out(GlobalContext *__G, int argc, char **argv) {
 /*╭──────────────────────────────────────────────────────────────╮
   │ INIT_LF                                                      │
   ╰──────────────────────────────────────────────────────────────╯*/
+/**
+ * @brief Initializes the lf program, including regex compilation, logging, and
+ *        thread setup.
+ *
+ * @param __G Pointer to the global context structure.
+ * @param argc Argument count from the command line.
+ * @param argv Argument vector from the command line.
+ * @return true if initialization is successful, false otherwise.
+ */
 bool init_lf(GlobalContext *__G, int argc, char **argv) {
     if (__G->disp_level_mask || __G->file_level_mask)
         __G->f_logging = true;
@@ -760,8 +863,6 @@ bool init_lf(GlobalContext *__G, int argc, char **argv) {
         .record[0] = '\0',
     };
     LogCtx *log_ctx = &x_log_ctx;
-    if (!__G->include_types)
-        __G->include_types = 0xff;
     if (__G->include_types)
         __G->suppress_types = __G->include_types ^ 0xff;
     __G->include_hidden = !(__G->flags & LF_HIDE);
@@ -801,8 +902,10 @@ bool init_lf(GlobalContext *__G, int argc, char **argv) {
         __G->use_color = false;
     else
         __G->use_color = isatty(STDOUT_FILENO);
-    if (__G->use_color == true)
+    if (__G->use_color == true) {
         parse_ls_colors(&__G->dc);
+        __G->dir_code = __G->dc.di;
+    }
     int rc = 0;
     struct stat sb;
     rc = stat(__G->base_path, &sb);
@@ -1016,123 +1119,165 @@ void flush_output_buffer(GlobalContext *__G, ThreadLocal *__tl) {
     __tl->output_buffer->len = 0;
 }
 /**
+ * @brief Append a path to the thread-local output buffer with color formatting.
+ *
+ * This function appends a given path to the thread-local output buffer, applying
+ * color formatting based on the file type. It handles optional appending of a
+ * trailing slash and ensures that the path is followed by a newline character.
+ * If the buffer is full, it flushes the buffer to stdout before appending.
+ *
+ * @param __G Pointer to the global context (unused).
+ * @param __tl Pointer to the thread-local context containing the output buffer.
+ * @param path The path string to append.
+ * @param path_len The length of the path string.
+ * @return true if the path was successfully appended, false otherwise.
+ */
+bool append_output_buffer_with_color(GlobalContext *__G, ThreadLocal *__tl,
+                                     const char *path, size_t path_len) {
+    // fprintf(stderr, "__tl->output_buffer=%p, path=%p\n", (void
+    // *)__tl->output_buffer, (void *)path);
+    if (__tl->output_buffer == nullptr) {
+        fprintf(stderr, "Error: output_buffer is null\n");
+        return false;
+    }
+    if (path == nullptr) {
+        fprintf(stderr, "Error: path is null\n");
+        return false;
+    }
+    // if (__builtin_expect(__tl->output_buffer == nullptr || path == nullptr,
+    // 0))
+    //     return false;
+
+    bool append_slash = (__tl->effective_type == DT_DIR);
+
+    // Split already-stripped `path` into `dir_disp` and `name`
+    // e.g. "src/main.c" -> dir_disp="src" (len 3), name="main.c" (len 6)
+    // e.g. "main.c"     -> dir_disp="" (len 0),    name="main.c" (len 6)
+
+    size_t name_len = __tl->d_name_len;
+    const char *name = __tl->d_name;
+    size_t dir_disp_len = 0;
+    bool has_trailing_slash_in_dir = false;
+
+    if (path_len > name_len) {
+        dir_disp_len = path_len - name_len;
+        if (dir_disp_len > 1 && path[dir_disp_len - 1] == '/') {
+            dir_disp_len--; // exclude '/' so we print '/' inside or outside color cleanly
+            has_trailing_slash_in_dir = true;
+        } else if (dir_disp_len == 1 && path[0] == '/') {
+            // Root directory "/": dir_disp is "/" (len 1), no extra separator needed
+            has_trailing_slash_in_dir = false;
+        }
+    }
+
+    // Look up entry color via d_type + sb + fstatat(dir_fd)
+    const char *file_code = lookup_entry_color(&__G->dc, __tl, __tl->effective_type);
+    size_t file_code_len = file_code ? strlen(file_code) : 0;
+
+    // Exact byte count
+    size_t dir_code_len = __tl->dir_code_len;
+    size_t sep_slash = has_trailing_slash_in_dir ? 1 : 0;
+    size_t dir_seg_len = 0;
+    if (dir_disp_len > 0) {
+        dir_seg_len = (dir_code_len > 0)
+                          ? (2 + dir_code_len + 1 + dir_disp_len + sep_slash + 4)
+                          : (dir_disp_len + sep_slash);
+    }
+
+    size_t tail_slash = append_slash ? 1 : 0;
+    size_t file_seg_len = (file_code_len > 0)
+                              ? (2 + file_code_len + 1 + name_len + tail_slash + 4 + 1)
+                              : (name_len + tail_slash + 1);
+
+    size_t line_len = dir_seg_len + file_seg_len;
+
+    if (__builtin_expect(__tl->output_buffer->len + line_len > sizeof(__tl->output_buffer->data), 0))
+        flush_output_buffer(__G, __tl);
+
+    char *dst = __tl->output_buffer->data + __tl->output_buffer->len;
+
+    if (dir_disp_len > 0) {
+        if (dir_code_len > 0) {
+            memcpy(dst, "\033[", 2);
+            dst += 2;
+            memcpy(dst, __tl->dir_code, dir_code_len);
+            dst += dir_code_len;
+            *dst++ = 'm';
+            memcpy(dst, path, dir_disp_len);
+            dst += dir_disp_len;
+            if (sep_slash)
+                *dst++ = '/';
+            memcpy(dst, "\033[0m", 4);
+            dst += 4;
+        } else {
+            memcpy(dst, path, dir_disp_len);
+            dst += dir_disp_len;
+            if (sep_slash)
+                *dst++ = '/';
+        }
+    }
+
+    if (file_code_len > 0) {
+        memcpy(dst, "\033[", 2);
+        dst += 2;
+        memcpy(dst, file_code, file_code_len);
+        dst += file_code_len;
+        *dst++ = 'm';
+        memcpy(dst, name, name_len);
+        dst += name_len;
+        if (tail_slash)
+            *dst++ = '/';
+        memcpy(dst, "\033[0m\n", 5);
+        dst += 5;
+    } else {
+        memcpy(dst, name, name_len);
+        dst += name_len;
+        if (tail_slash)
+            *dst++ = '/';
+        *dst++ = '\n';
+    }
+
+    __tl->output_buffer->len += line_len;
+    return true;
+}
+/**
  * @brief Append a path to the thread-local output buffer.
  *
  * This function appends a given path to the thread-local output buffer. If the
  * buffer is full, it flushes the buffer to stdout before appending. It also
- * handles optional appending of a slash and a newline character.
+ * handles optional appending of a trailing slash and ensures that the path is
+ * followed by a newline character.
  *
- * @param __G Pointer to the global context.
- * @param __tl Pointer to the thread-local context.
+ * @param __G Pointer to the global context (unused).
+ * @param __tl Pointer to the thread-local context containing the output buffer.
  * @param path The path string to append.
  * @param path_len The length of the path string.
- * @param append_slash Whether to append a slash after the path.
+ * @param append_slash Whether to append a trailing slash after the path.
  * @return true if the path was successfully appended, false otherwise.
  */
-bool append_output_buffer_with_color(GlobalContext *__G, ThreadLocal *__tl, const char *path, size_t path_len) {
-    // char *output;
-    // char output_buffer[128];
-    char dir_path[MAX_PATH_LEN];
-    char dir_name[NAME_MAX];
-    size_t dir_path_len = __tl->parent_path_len;
-    size_t dir_name_len = 0;
-    // output = &__tl->output_buffer->data[__tl->output_buffer->len];
-    // Directory path first
-
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ PARENT DIRECTORY                                             │ ╰──────────────────────────────────────────────────────────────╯*/
-    if (dir_path_len > 1) {
-        memcpy(dir_path, __tl->parent_path,
-               dir_path_len);
-        dir_path[dir_path_len] = '\0';
-        if (dir_path_len > 2 && dir_path[0] == '.' && dir_path[1] == '/') {
-            memmove(dir_path, dir_path + 2, dir_path_len - 2);
-            dir_path_len -= 2;
-            dir_path[dir_path_len] = '\0';
-        }
-        size_t j = dir_path_len - 1;
-        while (j > 0 && dir_path[j] != '/')
-            j--;
-        size_t k = 0;
-        while (j < dir_path_len) {
-            dir_name[k++] = dir_path[j++];
-        }
-        const char *dir_code = lookup_color(&__G->dc, dir_path, dir_name);
-        // Highlight directory path
-        // output = &__tl->output_buffer->data[__tl->output_buffer->len];
-        // memset(output, 0, 128);
-        memcpy(__tl->output_buffer->data + __tl->output_buffer->len, "\033[", 2);
-        __tl->output_buffer->len += 2;
-        memcpy(__tl->output_buffer->data + __tl->output_buffer->len, dir_code, strlen(dir_code));
-        __tl->output_buffer->len += strlen(dir_code);
-        memcpy(__tl->output_buffer->data + __tl->output_buffer->len, "m", 1);
-        __tl->output_buffer->len += 1;
-        memcpy(__tl->output_buffer->data + __tl->output_buffer->len,
-               dir_path, dir_path_len);
-        __tl->output_buffer->len += dir_path_len;
-        memcpy(__tl->output_buffer->data + __tl->output_buffer->len, "/", 1);
-        __tl->output_buffer->len += 1;
-        memcpy(__tl->output_buffer->data + __tl->output_buffer->len, "\033[0m", 4);
-        __tl->output_buffer->len += 4;
-    }
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ FILE NAME PART                                               │
-      ╰──────────────────────────────────────────────────────────────╯*/
-    const char *code = lookup_color(&__G->dc, __tl->path, __tl->d_name);
-    if (code && *code && strcmp(code, "0") != 0 && strcmp(code, "00") != 0) {
-        // Highlight file name
-        memcpy(__tl->output_buffer->data + __tl->output_buffer->len, "\033[", 2);
-        __tl->output_buffer->len += 2;
-        memcpy(__tl->output_buffer->data + __tl->output_buffer->len, code, strlen(code));
-        __tl->output_buffer->len += strlen(code);
-        memcpy(__tl->output_buffer->data + __tl->output_buffer->len, "m", 1);
-        __tl->output_buffer->len += 1;
-        memcpy(__tl->output_buffer->data + __tl->output_buffer->len,
-               __tl->d_name, __tl->d_name_len);
-        __tl->output_buffer->len += __tl->d_name_len;
-        if (__tl->effective_type == DT_DIR) {
-            memcpy(__tl->output_buffer->data + __tl->output_buffer->len, "/", 1);
-            __tl->output_buffer->len += 1;
-        }
-        memcpy(__tl->output_buffer->data + __tl->output_buffer->len, "\033[0m", 4);
-        __tl->output_buffer->len += 4;
-        memcpy(__tl->output_buffer->data + __tl->output_buffer->len, "\n", 1);
-        __tl->output_buffer->len += 1;
-        // memcpy(output_buffer, __tl->output_buffer->data, 128);
-    } else {
-        memcpy(__tl->output_buffer->data + __tl->output_buffer->len, __tl->d_name, __tl->d_name_len);
-        __tl->output_buffer->len += __tl->d_name_len;
-        if (__tl->effective_type == DT_DIR) {
-            memcpy(__tl->output_buffer->data + __tl->output_buffer->len, "/", 1);
-            __tl->output_buffer->len += 1;
-        }
-        memcpy(__tl->output_buffer->data + __tl->output_buffer->len, "\n", 1);
-        __tl->output_buffer->len += 1;
-        // memcpy(output_buffer, __tl->output_buffer->data, 128);
-    }
-    return true;
-}
 bool append_output_buffer(GlobalContext *__G, ThreadLocal *__tl, const char *path, size_t path_len, bool append_slash) {
-    if (__tl->output_buffer == nullptr || path == nullptr)
-        return false;
+    // if (__builtin_expect(__tl->output_buffer == nullptr || path == nullptr,
+    // 0))
+    // if (__builtin_expect(path == nullptr, 0))
+    //     return false;
 
     size_t line_len = path_len + (append_slash ? 1 : 0) + 1;
-    if (__builtin_expect(line_len > sizeof(__tl->output_buffer->data), 0)) {
-        flush_output_buffer(__G, __tl);
-        write_all_stdout(path, path_len);
-        if (append_slash)
-            write_all_stdout("/", 1);
-        write_all_stdout("\n", 1);
-        return true;
-    }
+    // if (__builtin_expect(line_len > sizeof(__tl->output_buffer->data), 0)) {
+    //     flush_output_buffer(__G, __tl);
+    //     write_all_stdout(path, path_len);
+    //     if (append_slash)
+    //         write_all_stdout("/", 1);
+    //     write_all_stdout("\n", 1);
+    //     return true;
+    // }
 
-    if (__tl->output_buffer->len + line_len > sizeof(__tl->output_buffer->data))
+    if (__builtin_expect(__tl->output_buffer->len + line_len > sizeof(__tl->output_buffer->data), 0))
         flush_output_buffer(__G, __tl);
 
     char *dst = __tl->output_buffer->data + __tl->output_buffer->len;
     memcpy(dst, path, path_len);
     dst += path_len;
-    if (append_slash)
+    if (__builtin_expect(append_slash, 0))
         *dst++ = '/';
     *dst++ = '\n';
     __tl->output_buffer->len += line_len;
@@ -1410,18 +1555,26 @@ void *worker(void *arg) {
     void *stage_arena = mmap(NULL, __tl.stage_arena_size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
     __tl.stage_arena = stage_arena;
     __tl.stage = (QueueNode *)__tl.stage_arena;
-
     __tl.stage_idx = 0;
     __tl.thread_id = atomic_fetch_add_explicit(&__G->thread_id, 1, memory_order_relaxed);
+    __tl.sb_cached = false;
     char dir_buf[DIR_BUF_SIZE];
     __tl.dir_buf = dir_buf;
-    OutputBuffer output_buffer;
-    __tl.output_buffer = &output_buffer;
+    __tl.use_color = false;
+    if (__G->use_color == true) {
+        __tl.use_color = __G->use_color;
+        __tl.dir_code = __G->dir_code;
+        __tl.dir_code_len = strlen(__tl.dir_code);
+    }
+    // OutputBuffer output_buffer;
+    // __tl.output_buffer = &output_buffer;
+    OutputBuffer *output_buffer = (OutputBuffer *)malloc(sizeof(OutputBuffer));
+    __tl.output_buffer = output_buffer;
     __tl.output_buffer->len = 0;
     uint32_t q_pos = 0;
     char path[MAX_PATH_LEN];
     __tl.path = path;
-    __tl.use_color = __G->use_color;
+    __tl.ext_uppercase = false;
     LogCtx log_ctx = {};
     __tl.log_ctx = log_ctx;
     log_ctx.thread_id = __tl.thread_id;
@@ -1472,9 +1625,10 @@ void *worker(void *arg) {
                    __G->queue[parent_idx].name_len);
             parent_idx = __G->queue[parent_idx].parent_idx;
         }
-#ifdef DEBUGZ
-        fprintf(stderr, "line: %d, %s, T%lu constructed path %s\n", __LINE__, __func__, __tl.thread_id, __tl.path);
-#endif
+        // #ifdef DEBUGZ
+        // fprintf(stderr, "line: %d, %s, T%lu constructed path %s\n", __LINE__,
+        // __func__, __tl.thread_id, __tl.path);
+        // #endif
         __tl.parent_path_len = cum_path_len;
         /*╭──────────────────────────────────────────────────────────────╮
           │ __tl->path_data RELATIVE PATH TO OPEN IN FINDER              │
@@ -1487,6 +1641,7 @@ void *worker(void *arg) {
         }
     }
     flush_output_buffer(__G, &__tl);
+    free(output_buffer);
     munmap(stage_arena, __tl.stage_arena_size);
     return NULL;
 }
@@ -1536,7 +1691,8 @@ static inline void release_directory_chain(GlobalContext *__G, uint32_t q_pos) {
  */
 void *finder(GlobalContext *__G, ThreadLocal *__tl) {
     long nread;
-    struct stat sb = {};
+    struct stat sb;
+    __tl->sb = &sb;
     struct linux_dirent64 *entry;
     dev_t actual_dev = 0, effective_dev = 0;
     ino_t actual_ino = 0, effective_ino = 0;
@@ -1552,12 +1708,12 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
         how.resolve |= RESOLVE_NO_SYMLINKS;
     if (__G->xdev)
         how.resolve |= RESOLVE_NO_XDEV;
-    int dir_fd = openat2(AT_FDCWD, __tl->path, &how, sizeof(struct open_how));
-    if (dir_fd == -1 && errno == 1) {
+    __tl->dir_fd = openat2(AT_FDCWD, __tl->path, &how, sizeof(struct open_how));
+    if (__tl->dir_fd == -1 && errno == 1) {
         how.flags &= ~(O_NOATIME);
-        dir_fd = openat2(AT_FDCWD, __tl->path, &how, sizeof(struct open_how));
+        __tl->dir_fd = openat2(AT_FDCWD, __tl->path, &how, sizeof(struct open_how));
     }
-    if (dir_fd == -1) {
+    if (__tl->dir_fd == -1) {
         if (__G->f_logging) {
             lf_log(ERROR, "OPEN_FAIL,%s,%s", __tl->path, strerror(errno));
         } else
@@ -1566,7 +1722,7 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
         return NULL;
     }
     while (1) {
-        nread = getdents64(dir_fd, __tl->dir_buf, DIR_BUF_SIZE);
+        nread = getdents64(__tl->dir_fd, __tl->dir_buf, DIR_BUF_SIZE);
         if (__builtin_expect(nread == -1, 0)) {
             atomic_fetch_add(&__G->error_count, 1);
             if (__G->f_logging)
@@ -1578,9 +1734,6 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
         for (uint32_t bpos = 0; bpos < (size_t)nread;) {
             entry = (struct linux_dirent64 *)(__tl->dir_buf + bpos);
             bpos += entry->d_reclen;
-#ifdef DEBUGT
-            fprintf(stderr, "line: %d, %s, T%lu entry d_name %s, d_type %d\n", __LINE__, __func__, __tl->thread_id, entry->d_name, entry->d_type);
-#endif
             actual_type = entry->d_type;
             __tl->d_name_len = strlen(entry->d_name);
             __tl->effective_type = actual_type;
@@ -1608,35 +1761,37 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                 }
             }
             if (__builtin_expect(need_metadata, 0)) {
-                rc = fstatat(dir_fd, entry->d_name, &sb, AT_SYMLINK_NOFOLLOW);
+                rc = fstatat(__tl->dir_fd, entry->d_name,
+                             __tl->sb,
+                             AT_SYMLINK_NOFOLLOW);
                 if (rc == -1) {
                     atomic_fetch_add(&__G->error_count, 1);
                     if (__G->f_logging)
                         lf_log(ERROR, "LSTAT_FAIL,%s/%s,%s", __tl->path, entry->d_name,
                                strerror(errno));
                 } else {
-                    actual_ino = sb.st_ino;
-                    actual_dev = sb.st_dev;
-                    actual_type = (sb.st_mode & S_IFMT) >> 12;
+                    actual_ino = __tl->sb->st_ino;
+                    actual_dev = __tl->sb->st_dev;
+                    actual_type = (__tl->sb->st_mode & S_IFMT) >> 12;
                     effective_dev = actual_dev;
                     effective_ino = actual_ino;
                     __tl->effective_type = actual_type;
                 }
-                if (S_ISLNK(sb.st_mode)) {
+                if (S_ISLNK(__tl->sb->st_mode)) {
                     if (__G->follow_links) {
                         /*╭──────────────────────────────────────────────────────╮
                           │ GET LINK METADATA                                    │
                           ╰──────────────────────────────────────────────────────╯*/
-                        rc = fstatat(dir_fd, entry->d_name, &sb, 0);
+                        rc = fstatat(__tl->dir_fd, entry->d_name, __tl->sb, 0);
                         if (rc == -1) {
                             atomic_fetch_add(&__G->error_count, 1);
                             if (__G->f_logging)
                                 lf_log(ERROR, _("FSTATAT_FAIL,%s/%s,%s\n"), __tl->path, entry->d_name,
                                        strerror(errno));
                         } else {
-                            effective_ino = sb.st_ino;
-                            effective_dev = sb.st_dev;
-                            __tl->effective_type = (sb.st_mode & S_IFMT) >> 12;
+                            effective_ino = __tl->sb->st_ino;
+                            effective_dev = __tl->sb->st_dev;
+                            __tl->effective_type = (__tl->sb->st_mode & S_IFMT) >> 12;
                         }
                     } else {
                         __tl->effective_type = DT_REG;
@@ -1660,7 +1815,7 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                     if (__builtin_expect(__G->f_logging, 0)) {
                         if ((__G->file_level_mask & ll_t[CYCLE].bits) ||
                             (__G->disp_level_mask & ll_t[CYCLE].bits)) {
-                            size_t len = readlinkat(dir_fd, entry->d_name, target_path,
+                            size_t len = readlinkat(__tl->dir_fd, entry->d_name, target_path,
                                                     sizeof(target_path) - 1);
                             if (len != (size_t)-1) {
                                 target_path[len] = '\0';
@@ -1699,7 +1854,7 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                     flush_stage_buffer(__G, __tl);
                 __tl->d_name = entry->d_name;
 #ifdef DEBUGT
-                fprintf(stderr, "line: %d, %s, T%lu, path %s, d_name %s, tl->stage_idx %lu\n", __LINE__, __func__, __tl->thread_id, __tl->path, entry->d_name, __tl->stage_idx);
+                fprintf(stderr, "line: %d, %s, T%lu, path %s, d_name %s, __tl->stage_idx %lu\n", __LINE__, __func__, __tl->thread_id, __tl->path, entry->d_name, __tl->stage_idx);
 #endif
                 QueueNode *stage = &__tl->stage[__tl->stage_idx];
                 stage->parent_idx = __tl->queue_idx;
@@ -1736,14 +1891,15 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                     if (__G->hidden_only)
                         continue;
                 }
-                if (__tl->path[0] != '\0' && !__G->only_errors) {
+                // if (__tl->path[0] != '\0' && !__G->only_errors) {
+                if (__builtin_expect(!__G->only_errors, 1)) {
                     build_path(__tl, entry->d_name);
                     print_file(__G, __tl);
                 }
             }
         }
     }
-    close(dir_fd);
+    close(__tl->dir_fd);
     flush_output_buffer(__G, __tl);
     if (__tl->stage_idx > 0)
         flush_stage_buffer(__G, __tl);
@@ -1815,17 +1971,17 @@ void build_path(ThreadLocal *__tl, char *file_name) {
  */
 int print_file(GlobalContext *__G, ThreadLocal *__tl) {
     while (1) {
-        if (__G->suppress_types & lf_type_mask[__tl->effective_type])
+        if (__builtin_expect(__G->suppress_types & lf_type_mask[__tl->effective_type], 0))
             break;
         // Exclude non-matching files
-        if (__G->flags & LF_REGEX) {
+        if (__builtin_expect(__G->flags & LF_REGEX, 0)) {
             int reti = regexec(&__G->compiled_re, __tl->path, 0, NULL, 0);
             if (reti == REG_NOMATCH)
                 break;
             termination_status |= TS_MATCH;
         }
         // Exclude matching files
-        if (__G->flags & LF_EXC_REGEX) {
+        if (__builtin_expect(__G->flags & LF_EXC_REGEX, 0)) {
             int reti = regexec(&__G->compiled_ere, __tl->path, 0, NULL, 0);
             if (reti == 0) {
                 termination_status |= TS_MATCH;
@@ -1834,70 +1990,71 @@ int print_file(GlobalContext *__G, ThreadLocal *__tl) {
         }
         //  Exclude files not owned by specified user
         if (__G->flags & LF_USER) {
-            if (!__tl->stat_cached && stat(__tl->path, __tl->cached_sb) == 0)
-                __tl->stat_cached = true;
-            if (!__tl->stat_cached || __tl->cached_sb->st_uid != __G->user_id)
+            if (!__tl->sb_cached) {
+                if (stat(__tl->path, __tl->sb) == 0)
+                    __tl->sb_cached = true;
+            }
+            if (!__tl->sb_cached || __tl->sb->st_uid != __G->user_id)
                 break;
         }
-        if (__G->include_perms) {
-            if (!__tl->stat_cached && stat(__tl->path, __tl->cached_sb) == 0)
-                __tl->stat_cached = true;
-            if (!__tl->stat_cached)
+        if (__builtin_expect(__G->include_perms, 0)) {
+            if (!__tl->sb_cached && stat(__tl->path, __tl->sb) == 0)
+                __tl->sb_cached = true;
+            if (!__tl->sb_cached)
                 break;
-            if ((__G->include_perms & LF_IRUSR) && !(__tl->cached_sb->st_mode & S_IRUSR))
+            if ((__G->include_perms & LF_IRUSR) && !(__tl->sb->st_mode & S_IRUSR))
                 break;
             else if ((__G->include_perms & LF_IWUSR) &&
-                     !(__tl->cached_sb->st_mode & S_IWUSR))
+                     !(__tl->sb->st_mode & S_IWUSR))
                 break;
             else if ((__G->include_perms & LF_IXUSR) &&
-                     !(__tl->cached_sb->st_mode & S_IXUSR))
+                     !(__tl->sb->st_mode & S_IXUSR))
                 break;
             else if ((__G->include_perms & LF_ISUID) &&
-                     !(__tl->cached_sb->st_mode & S_ISUID))
+                     !(__tl->sb->st_mode & S_ISUID))
                 break;
             else if ((__G->include_perms & LF_ISGID) &&
-                     !(__tl->cached_sb->st_mode & S_ISGID))
+                     !(__tl->sb->st_mode & S_ISGID))
                 break;
         }
-        if (__G->before) { // Last file modification
-            if (!__tl->stat_cached && stat(__tl->path, __tl->cached_sb) == 0)
-                __tl->stat_cached = true;
-            if (__tl->stat_cached && __tl->cached_sb->st_mtime > __G->before)
+        if (__builtin_expect(__G->before, 0)) { // Last file modification
+            if (!__tl->sb_cached && stat(__tl->path, __tl->sb) == 0)
+                __tl->sb_cached = true;
+            if (__tl->sb_cached && __tl->sb->st_mtime > __G->before)
                 break;
         }
-        if (__G->after) { // Last file modification
-            if (!__tl->stat_cached && stat(__tl->path, __tl->cached_sb) == 0)
-                __tl->stat_cached = true;
-            if (__tl->stat_cached && __tl->cached_sb->st_mtime < __G->after)
+        if (__builtin_expect(__G->after, 0)) { // Last file modification
+            if (!__tl->sb_cached && stat(__tl->path, __tl->sb) == 0)
+                __tl->sb_cached = true;
+            if (__tl->sb_cached && __tl->sb->st_mtime < __G->after)
                 break;
         }
-        if (__G->file_size_min) {
-            if (!__tl->stat_cached && stat(__tl->path, __tl->cached_sb) == 0)
-                __tl->stat_cached = true;
-            if (__tl->stat_cached && __tl->cached_sb->st_size < __G->file_size_min)
+        if (__builtin_expect(__G->file_size_min, 0)) {
+            if (!__tl->sb_cached && stat(__tl->path, __tl->sb) == 0)
+                __tl->sb_cached = true;
+            if (__tl->sb_cached && __tl->sb->st_size < __G->file_size_min)
                 break;
         }
-        if (__G->only_errors)
+        if (__builtin_expect(__G->only_errors, 0))
             break;
         atomic_fetch_add(&__G->file_count, 1);
         char *path = __tl->path;
         size_t path_len = __tl->path_len;
-        if (!__G->count_silently) {
-            if (path_len > 2 && path[0] == '.' && path[1] == '/') {
-                path += 2;
-                path_len -= 2;
-            }
-            if (path_len > 0) {
-                if (__tl->use_color) {
-                    // fprintf(stderr, "--->%s<--->%s<---\n", path,
-                    // __tl->d_name);
-                    append_output_buffer_with_color(__G, __tl, path, path_len);
-                } else
-                    append_output_buffer(__G, __tl, path, path_len,
-                                         __tl->effective_type == DT_DIR);
-            }
+        if (__builtin_expect(__G->count_silently, 0))
             break;
+        if (path_len > 2 && path[0] == '.' && path[1] == '/') {
+            path += 2;
+            path_len -= 2;
         }
+        if (__builtin_expect(path_len > 0, 1)) {
+            if (__builtin_expect(__tl->use_color, 0)) {
+                // fprintf(stderr, "--->%s<--->%s<---\n", path, __tl->d_name);
+                append_output_buffer_with_color(__G, __tl, path, path_len);
+            } else
+                append_output_buffer(__G, __tl, path, path_len,
+                                     __tl->effective_type == DT_DIR);
+        }
+        break;
     }
     return true;
 }
@@ -1973,6 +2130,17 @@ static inline char *write_uint3d(char *p, long val) {
     *p++ = DIV100_TABLE[remainder * 2 + 1];
     return p;
 }
+/**
+ * @brief Write a two-digit unsigned integer to a buffer.
+ *
+ * This function takes a pointer to a buffer and a long integer value, and
+ * writes the value as a two-digit string to the buffer. It uses the
+ * precomputed DIV100_TABLE for efficient conversion.
+ *
+ * @param p Pointer to the buffer where the string will be written.
+ * @param val The long integer value to be written as a two-digit string.
+ * @return Pointer to the next position in the buffer after writing.
+ */
 static inline char *write_uint2d(char *p, long val) {
     *p++ = DIV100_TABLE[val * 2];
     *p++ = DIV100_TABLE[val * 2 + 1];
@@ -2009,6 +2177,17 @@ static inline char *write_interval_sec(char *p, long val) {
     }
     return p;
 }
+/**
+ * @brief Initialize the timer for a thread's log context.
+ *
+ * This function retrieves the current time and sets the start time and
+ * previous interval time in the log context based on the global context's
+ * start time. It is used to establish a reference point for generating
+ * timestamps in log entries for a specific thread.
+ *
+ * @param __G Pointer to the global context containing logging settings.
+ * @param log_ctx Pointer to the log context where the timer will be initialized.
+ */
 void initialize_thread_timer(GlobalContext *__G, LogCtx *log_ctx) {
     struct timespec tp;
     clock_gettime(CLOCK_REALTIME, &tp);
@@ -2017,6 +2196,17 @@ void initialize_thread_timer(GlobalContext *__G, LogCtx *log_ctx) {
     log_ctx->p_int_sec = tp.tv_sec;
     log_ctx->p_int_nsec = tp.tv_nsec;
 }
+/**
+ * @brief Initialize the timer for logging purposes.
+ *
+ * This function retrieves the current time and sets the start time and
+ * previous interval time in both the log context and the global context.
+ * It is used to establish a reference point for generating timestamps
+ * in log entries.
+ *
+ * @param __G Pointer to the global context containing logging settings.
+ * @param log_ctx Pointer to the log context where the timer will be initialized.
+ */
 void initialize_timer(GlobalContext *__G, LogCtx *log_ctx) {
     struct timespec tp;
     clock_gettime(CLOCK_REALTIME, &tp);
@@ -2029,6 +2219,17 @@ void initialize_timer(GlobalContext *__G, LogCtx *log_ctx) {
     __G->p_int_sec = tp.tv_sec;
     __G->p_int_nsec = tp.tv_nsec;
 }
+/**
+ * @brief Generate a timestamp for logging purposes.
+ *
+ * This function retrieves the current time, calculates the elapsed time
+ * since the start of logging, and formats it into a timestamp string.
+ * The timestamp includes both the current time and the interval since
+ * the last log entry. The formatted timestamp is stored in the log context's
+ * time buffer.
+ *
+ * @param log_ctx Pointer to the log context where the timestamp will be stored.
+ */
 void coders_timestamp(LogCtx *log_ctx) {
     struct timespec tp;
     clock_gettime(CLOCK_REALTIME, &tp);
@@ -2096,6 +2297,19 @@ void coders_timestamp(LogCtx *log_ctx) {
     *p++ = ']';
     *p = '\0';
 }
+/**
+ * @brief Open the log file for writing if it is not already open.
+ *
+ * This function checks if logging is enabled and if the log file descriptor
+ * is valid. If the log file is not open, it constructs a log file name based
+ * on the current timestamp and attempts to open it for writing. If the open
+ * operation fails, an error message is printed to standard error and the
+ * program exits.
+ *
+ * @param __G Pointer to the global context containing logging settings.
+ * @param log_ctx Pointer to the log context for timestamping.
+ * @param thread_id The ID of the current thread for logging purposes.
+ */
 void log_open(GlobalContext *__G, LogCtx *log_ctx, size_t thread_id) {
     bool local = true;
     if (!__G->disp_level_mask && !__G->file_level_mask)
@@ -2146,6 +2360,19 @@ void log_open(GlobalContext *__G, LogCtx *log_ctx, size_t thread_id) {
                    cmenu_user, thread_id, ttyname);
     return;
 }
+/**
+ * @brief Write a record to the RMET file.
+ *
+ * This function writes a record containing the object name, address, and size
+ * to the RMET file specified in the global context. If the RMET file is not
+ * already open, it attempts to open it. If the write operation fails, an error
+ * message is printed to standard error.
+ *
+ * @param __G Pointer to the global context containing RMET file settings.
+ * @param obj_name The name of the object being recorded.
+ * @param obj_addr The address of the object being recorded.
+ * @param obj_size The size of the object being recorded.
+ */
 void rmet_write(GlobalContext *__G,
                 char *obj_name,
                 void *obj_addr,
@@ -2166,6 +2393,23 @@ void rmet_write(GlobalContext *__G,
         perror("Failed to write atomic rmet record");
     return;
 }
+/**
+ * @brief Write a log message to the log file and/or display based on the specified level.
+ *
+ * This function checks the logging level against the global context's file and display
+ * level masks. If the level is enabled, it formats the log message with a timestamp,
+ * file name, function name, and line number, and writes it to the log file and/or
+ * standard error output.
+ *
+ * @param level The logging level (e.g., ERROR, INFO, DEBUG).
+ * @param __G Pointer to the global context containing logging settings.
+ * @param log_ctx Pointer to the log context for timestamping.
+ * @param file The source file name where the log message originated.
+ * @param func The function name where the log message originated.
+ * @param line The line number in the source file where the log message originated.
+ * @param fmt The format string for the log message (like printf).
+ * @param ... Additional arguments for formatting the log message.
+ */
 void log_write(const ll_e level, GlobalContext *__G, LogCtx *log_ctx, const char *file,
                const char *func, const int line, const char *fmt, ...) {
     if (!(__G->file_level_mask & ll_t[level].bits) &&
@@ -2219,6 +2463,21 @@ void log_write(const ll_e level, GlobalContext *__G, LogCtx *log_ctx, const char
         return;
     }
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ MISCELANEOUS                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
+ * @brief Parse a local timestamp string into a time_t value.
+ *
+ * This function takes a string representation of a local timestamp in the format
+ * "YYYY-MM-DDTHH:MM:SS" and attempts to parse it into a time_t value. The parsed
+ * time is stored in the provided output pointer. If the parsing is successful,
+ * the function returns true; otherwise, it returns false.
+ *
+ * @param s The input string containing the local timestamp to parse.
+ * @param out Pointer to a time_t variable where the parsed time will be stored.
+ * @return true if parsing was successful, false otherwise.
+ */
 bool parse_local_timestamp(const char *s, time_t *out) {
     struct tm tmv;
     memset(&tmv, 0, sizeof tmv);
@@ -2231,12 +2490,36 @@ bool parse_local_timestamp(const char *s, time_t *out) {
     *out = t;
     return true;
 }
+/**
+ * @brief Format a local timestamp into a string buffer.
+ *
+ * This function takes a time_t value representing a local timestamp and formats it
+ * into a string representation in the format "YYYY-MM-DDTHH:MM:SS". The formatted
+ * string is stored in the provided buffer, which should be large enough to hold
+ * the resulting string (at least 20 bytes).
+ *
+ * @param t The time_t value representing the local timestamp to format.
+ * @param buf The buffer where the formatted timestamp will be stored.
+ * @param n The size of the buffer `buf`.
+ * @return A pointer to the buffer containing the formatted timestamp.
+ */
 char *format_local_timestamp(time_t t, char *buf, size_t n) {
     struct tm tmv;
     localtime_r(&t, &tmv);
     strftime(buf, n, "%Y-%m-%dT%H:%M:%S", &tmv);
     return buf;
 }
+/**
+ * @brief Expand the tilde (~) in a file path to the user's home directory.
+ *
+ * This function checks if the input string `str` starts with a tilde followed by a slash ("~/").
+ * If it does, it replaces the tilde with the value of the "HOME" environment variable, effectively
+ * expanding the path to the user's home directory. The expanded path is copied back into `str`.
+ *
+ * @param str The input string containing the file path to be expanded.
+ * @param path_maxlen The maximum length of the output path buffer.
+ * @return true if the expansion was successful, false otherwise (e.g., if `str` is null or empty).
+ */
 bool expand_tilde(char *str, uint path_maxlen) {
     if (str == nullptr || *str == '\0')
         return false;
@@ -2251,6 +2534,19 @@ bool expand_tilde(char *str, uint path_maxlen) {
     free(tmp);
     return true;
 }
+/**
+ * @brief Replace all occurrences of a target substring with a replacement substring in the original string.
+ *
+ * This function searches for all occurrences of the target substring `tgt_s` in the original string `org_s`
+ * and replaces them with the replacement substring `rep_s`. It returns a newly allocated string with the
+ * replacements made. If any of the input strings are empty or if the target substring is found within the
+ * replacement substring, it returns `nullptr`.
+ *
+ * @param org_s The original string to search within.
+ * @param tgt_s The target substring to be replaced.
+ * @param rep_s The replacement substring to replace the target with.
+ * @return A newly allocated string with replacements made, or `nullptr` on error.
+ */
 char *rep_substring(const char *org_s, const char *tgt_s, const char *rep_s) {
     if (*org_s == '\0' || *tgt_s == '\0' || *rep_s == '\0')
         return nullptr;
@@ -2290,6 +2586,9 @@ char *rep_substring(const char *org_s, const char *tgt_s, const char *rep_s) {
     strnz__cpy(tmp, ip, MAXLEN - 1);
     return out_s;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ SAFE STRING HANDLING                                         │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @brief A safe wrapper around vsnprintf that handles edge cases and truncation.
  *
@@ -2344,6 +2643,15 @@ size_t ssnprintf(char *buf, size_t buf_size, const char *format, ...) {
     va_end(args);
     return result;
 }
+/**
+ * @brief Check if a given path is a symbolic link that points to a directory.
+ *
+ * This function uses lstat to check if the specified path is a symbolic link,
+ * and then uses stat to check if the target of the symbolic link is a directory.
+ *
+ * @param path The path to check.
+ * @return true if the path is a symbolic link to a directory, false otherwise.
+ */
 bool is_symlink_to_dir(const char *path) {
     struct stat link_stat;
     struct stat target_stat;
@@ -2354,6 +2662,17 @@ bool is_symlink_to_dir(const char *path) {
                     return true; // symbolic link to a directory
     return false;
 }
+/**
+ * @brief Convert a string to an unsigned long integer with optional suffixes.
+ *
+ * This function converts the input string to an unsigned long integer using
+ * strtoull. It supports optional suffixes 'G', 'M', and 'K' for gigabytes,
+ * megabytes, and kilobytes, respectively. If the conversion fails or if the
+ * input string is empty, it returns 0.
+ *
+ * @param str The input string to convert.
+ * @return The converted unsigned long integer value, or 0 if conversion fails.
+ */
 unsigned long a_to_ul(const char *str) {
     char *endptr;
     unsigned long value = (unsigned long)strtoull(str, &endptr, 10);
@@ -2370,6 +2689,18 @@ unsigned long a_to_ul(const char *str) {
         return value;
     }
 }
+/**
+ * @brief Convert a string to an integer with error handling.
+ *
+ * This function attempts to convert the input string to an integer using
+ * strtol. It sets the a_toi_error flag to true if the conversion fails or
+ * if the resulting integer is negative. The function returns the converted
+ * integer value or -1 in case of an error.
+ *
+ * @param s The input string to convert.
+ * @param a_toi_error Pointer to a boolean flag that indicates if an error occurred.
+ * @return The converted integer value, or -1 if an error occurred.
+ */
 int a_toi(char *s, bool *a_toi_error) {
     if (s == nullptr || *s == '\0') {
         *a_toi_error = true;
@@ -2386,6 +2717,19 @@ int a_toi(char *s, bool *a_toi_error) {
     }
     return rc;
 }
+/**
+ * @brief Copy a string to a destination buffer with a maximum length.
+ *
+ * This function copies the source string to the destination buffer, ensuring
+ * that the total length does not exceed the specified maximum length. It also
+ * handles cases where the destination or source is NULL, or when the maximum
+ * length is zero.
+ *
+ * @param d The destination buffer where the source string will be copied.
+ * @param s The source string to copy to the destination buffer.
+ * @param max_len The maximum length of the destination buffer, including the null terminator.
+ * @return The number of characters copied to the destination buffer, excluding the null terminator.
+ */
 size_t strnz__cpy(char *d, const char *s, size_t max_len) {
     if (d == nullptr || s == nullptr)
         return 0;
@@ -2404,6 +2748,19 @@ size_t strnz__cpy(char *d, const char *s, size_t max_len) {
     *d = '\0';
     return len;
 }
+/**
+ * @brief Concatenate a string to a destination buffer with a maximum length.
+ *
+ * This function appends the source string to the destination buffer, ensuring
+ * that the total length does not exceed the specified maximum length. It also
+ * handles cases where the destination or source is NULL, or when the maximum
+ * length is zero.
+ *
+ * @param d The destination buffer to which the source string will be appended.
+ * @param s The source string to append to the destination buffer.
+ * @param max_len The maximum length of the destination buffer, including the null terminator.
+ * @return The total number of characters in the destination buffer after concatenation, excluding the null terminator.
+ */
 size_t strnz__cat(char *d, const char *s, size_t max_len) {
     if (d == nullptr || s == nullptr)
         return 0;
@@ -2423,6 +2780,19 @@ size_t strnz__cat(char *d, const char *s, size_t max_len) {
     *d = '\0';
     return len;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ CLASSIFICATION                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
+ * @brief Check if a given path is a directory.
+ *
+ * This function uses the stat system call to retrieve information about the
+ * specified path and checks if it is a directory. It returns true if the path
+ * is a directory, and false otherwise.
+ *
+ * @param path The path to check.
+ * @return true if the path is a directory, false otherwise.
+ */
 bool is_directory(const char *path) {
     struct stat statbuf;
     if (stat(path, &statbuf) == 0)
@@ -2430,6 +2800,16 @@ bool is_directory(const char *path) {
             return true;
     return false;
 }
+/**
+ * @brief Validate a regular expression pattern.
+ *
+ * This function checks if the provided regex pattern is valid by attempting to
+ * compile it using the POSIX regex library. It returns true if the compilation
+ * is successful, indicating that the pattern is valid, and false otherwise.
+ *
+ * @param pattern The regex pattern to validate.
+ * @return true if the pattern is valid, false otherwise.
+ */
 bool is_valid_regex(const char *pattern) {
     regex_t regex;
     uint ret = regcomp(&regex, pattern, REG_EXTENDED);
@@ -2438,7 +2818,22 @@ bool is_valid_regex(const char *pattern) {
         return true;
     return false;
 }
-
+/*╭──────────────────────────────────────────────────────────────╮
+  │ DIRCOLORS                                                    │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/*╭──────────────────────────────────────────────────────────────╮
+  │ PARSE_DIR_COLORS                                             │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
+ * @brief Parse the LS_COLORS environment variable and populate the DirColors structure.
+ *
+ * This function initializes the DirColors structure with default color codes and then
+ * parses the LS_COLORS environment variable to override these defaults based on user-defined
+ * color rules. It supports both simple extension rules and glob patterns, as well as specific
+ * file type color codes.
+ *
+ * @param dc Pointer to the DirColors structure to be populated.
+ */
 static void parse_ls_colors(DirColors *dc) {
     memset(dc, 0, sizeof(*dc));
     dc->rs = "0";
@@ -2457,87 +2852,368 @@ static void parse_ls_colors(DirColors *dc) {
         if (!eq)
             continue;
         *eq = '\0';
-        const char *key = tok;
-        const char *val = eq + 1;
+        const char *ext = tok;
+        const char *code = eq + 1;
+        size_t ext_len = strlen(ext);
 
-        if (key[0] == '*') {
+        if (code[0] == '\0' || strcmp(code, "0") == 0 || strcmp(code, "00") == 0)
+            code = nullptr;
+
+        if (is_simple_ext_rule(ext, &ext, &ext_len))
+            ext_map_insert(&dc->ext_map, ext, ext_len, code);
+        else if (ext[0] == '*' || ext[0] == '.') {
             dc->globs = realloc(dc->globs, (dc->glob_count + 1) * sizeof(ColorRule));
-            dc->globs[dc->glob_count++] = (ColorRule){.pattern = (char *)key, .code = (char *)val};
-        } else if (strcmp(key, "rs") == 0)
-            dc->rs = val;
-        else if (strcmp(key, "fi") == 0)
-            dc->fi = val;
-        else if (strcmp(key, "di") == 0)
-            dc->di = val;
-        else if (strcmp(key, "ln") == 0)
-            dc->ln = val;
-        else if (strcmp(key, "or") == 0)
-            dc->or_code = val;
-        else if (strcmp(key, "pi") == 0)
-            dc->pi = val;
-        else if (strcmp(key, "so") == 0)
-            dc->so = val;
-        else if (strcmp(key, "bd") == 0)
-            dc->bd = val;
-        else if (strcmp(key, "cd") == 0)
-            dc->cd = val;
-        else if (strcmp(key, "ex") == 0)
-            dc->ex = val;
-        else if (strcmp(key, "su") == 0)
-            dc->su = val;
-        else if (strcmp(key, "sg") == 0)
-            dc->sg = val;
-        else if (strcmp(key, "tw") == 0)
-            dc->tw = val;
-        else if (strcmp(key, "ow") == 0)
-            dc->ow = val;
-        else if (strcmp(key, "st") == 0)
-            dc->st = val;
+            dc->globs[dc->glob_count++] = (ColorRule){.pattern = (char *)ext, .code = (char *)code};
+        } else if (strcmp(ext, "rs") == 0)
+            dc->rs = code;
+        else if (strcmp(ext, "fi") == 0)
+            dc->fi = code;
+        else if (strcmp(ext, "di") == 0)
+            dc->di = code;
+        else if (strcmp(ext, "ln") == 0) {
+            dc->ln = code;
+            strcmp(code, "target") == 0 ? (dc->or_code = code) : (dc->or_code = nullptr);
+        } else if (strcmp(ext, "or") == 0)
+            dc->or_code = code;
+        else if (strcmp(ext, "pi") == 0)
+            dc->pi = code;
+        else if (strcmp(ext, "so") == 0)
+            dc->so = code;
+        else if (strcmp(ext, "bd") == 0)
+            dc->bd = code;
+        else if (strcmp(ext, "cd") == 0)
+            dc->cd = code;
+        else if (strcmp(ext, "ex") == 0)
+            dc->ex = code;
+        else if (strcmp(ext, "su") == 0)
+            dc->su = code;
+        else if (strcmp(ext, "sg") == 0)
+            dc->sg = code;
+        else if (strcmp(ext, "tw") == 0)
+            dc->tw = code;
+        else if (strcmp(ext, "ow") == 0)
+            dc->ow = code;
+        else if (strcmp(ext, "st") == 0)
+            dc->st = code;
+        ext_map_insert(&dc->ext_map, ext, ext_len, code);
     }
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ LOOKUP_ENTRY_COLOR                                           │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
+ * @brief Lookup the color code for a file based on its type and stat information.
+ *
+ * This function determines the appropriate color code for a file based on its
+ * directory entry type (d_type) and, if necessary, its stat information. It
+ * first checks if the stat information is already cached to avoid redundant
+ * system calls. If not, it uses the d_type for quick lookups of common file
+ * types. If the d_type is unknown or requires further inspection, it performs
+ * a relative fstatat call to retrieve the stat information and determine the
+ * color code.
+ *
+ * @param dc Pointer to the DirColors structure containing color rules.
+ * @param __tl Pointer to the ThreadLocal structure containing cached stat info.
+ * @param d_type The directory entry type (DT_* constants).
+ * @return A pointer to the color code string corresponding to the file type and permissions.
+ */
+static const char *lookup_entry_color(const DirColors *dc, ThreadLocal *__tl, unsigned char d_type) {
+    // 1. Reuse stat if finder() already fetched it for symlink/cycle checks
+    if (__tl->sb_cached)
+        return color_from_stat(__tl, dc, true);
 
-static const char *lookup_color(const DirColors *dc, const char *path, const char *name) {
-    struct stat st;
-    if (lstat(path, &st) != 0)
+    // 2. Zero-syscall fast paths from d_type
+    switch (d_type) {
+    case DT_REG:
+        if (!dc->su && !dc->sg && !dc->ex)
+            return lookup_ext_color(__tl, dc, __tl->d_name, __tl->d_name_len);
+        break;
+    case DT_DIR:
+        if (!dc->tw && !dc->ow && !dc->st)
+            return dc->di;
+        break;
+    case DT_LNK:
+        if (!dc->or_code)
+            return dc->ln;
+        break;
+    case DT_FIFO:
+        return dc->pi;
+    case DT_SOCK:
+        return dc->so;
+    case DT_BLK:
+        return dc->bd;
+    case DT_CHR:
+        return dc->cd;
+    default:
+        break;
+    }
+    // 3. Relative fstatat using already-open dir_fd (avoids walking full path
+    // from '/')
+    if (fstatat(__tl->dir_fd, __tl->d_name, __tl->sb, AT_SYMLINK_NOFOLLOW) != 0)
         return dc->fi;
 
-    if (S_ISLNK(st.st_mode)) {
-        struct stat target_st;
-        if (stat(path, &target_st) != 0 && dc->or_code)
-            return dc->or_code;
+    return color_from_stat(__tl, dc, true);
+}
+/*╭──────────────────────────────────────────────────────────────╮
+  │ COLOR_FROM_STAT                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
+ * @brief Determine the color code for a file based on its stat information.
+ *
+ * This function checks the file type and permissions in the provided stat
+ * structure and returns the corresponding color code from the DirColors
+ * structure. It handles various file types, including regular files, directories,
+ * symbolic links, and special files, as well as permission bits for suid, sgid,
+ * and executable files. It also checks for broken symbolic links if requested.
+ *
+ * @param dc Pointer to the DirColors structure containing color rules.
+ * @param st Pointer to the stat structure containing file information.
+ * @param dir_fd The directory file descriptor for relative path lookups.
+ * @param name The name of the file (used for extension and glob matching).
+ * @param name_len The length of the file name.
+ * @param check_broken_link Whether to check for broken symbolic links.
+ * @return A pointer to the color code string corresponding to the file type and permissions.
+ */
+static const char *color_from_stat(ThreadLocal *__tl, const DirColors *dc, bool check_broken_link) {
+    if (S_ISLNK(__tl->sb->st_mode)) {
+        if (check_broken_link && dc->or_code && __tl->dir_fd >= 0 && __tl->d_name != nullptr) {
+            struct stat target_st;
+            if (fstatat(__tl->dir_fd, __tl->d_name, &target_st, 0) != 0)
+                return dc->or_code;
+        }
         return dc->ln;
     }
-    if (S_ISDIR(st.st_mode)) {
-        if ((st.st_mode & S_ISVTX) && (st.st_mode & S_IWOTH) && dc->tw)
+    if (S_ISDIR(__tl->sb->st_mode)) {
+        if ((__tl->sb->st_mode & S_ISVTX) && (__tl->sb->st_mode & S_IWOTH) && dc->tw)
             return dc->tw;
-        if ((st.st_mode & S_IWOTH) && dc->ow)
+        if ((__tl->sb->st_mode & S_IWOTH) && dc->ow)
             return dc->ow;
-        if ((st.st_mode & S_ISVTX) && dc->st)
+        if ((__tl->sb->st_mode & S_ISVTX) && dc->st)
             return dc->st;
         return dc->di;
     }
-    if (S_ISFIFO(st.st_mode))
+    if (S_ISFIFO(__tl->sb->st_mode))
         return dc->pi;
-    if (S_ISSOCK(st.st_mode))
+    if (S_ISSOCK(__tl->sb->st_mode))
         return dc->so;
-    if (S_ISBLK(st.st_mode))
+    if (S_ISBLK(__tl->sb->st_mode))
         return dc->bd;
-    if (S_ISCHR(st.st_mode))
+    if (S_ISCHR(__tl->sb->st_mode))
         return dc->cd;
-
-    if (S_ISREG(st.st_mode)) {
-        if ((st.st_mode & S_ISUID) && dc->su)
+    if (S_ISREG(__tl->sb->st_mode)) {
+        if ((__tl->sb->st_mode & S_ISUID) && dc->su)
             return dc->su;
-        if ((st.st_mode & S_ISGID) && dc->sg)
+        if ((__tl->sb->st_mode & S_ISGID) && dc->sg)
             return dc->sg;
-        if ((st.st_mode & (S_IXUSR | S_IXGRP | S_IXOTH)) && dc->ex)
+        if ((__tl->sb->st_mode & (S_IXUSR | S_IXGRP | S_IXOTH)) && dc->ex)
             return dc->ex;
-
-        for (size_t i = 0; i < dc->glob_count; i++) {
-            if (fnmatch(dc->globs[i].pattern, name, 0) == 0) {
-                return dc->globs[i].code;
+        if (__tl->d_name != nullptr) {
+            const char *code = lookup_ext_color(__tl, dc, __tl->d_name, __tl->d_name_len);
+            if (code != nullptr)
+                return code;
+            // Check compound/special globs first
+            // (usually 0-3 items like *.tar.gz or *~)
+            for (size_t i = 0; i < dc->glob_count; i++) {
+                const ColorRule *r = &dc->globs[i];
+                if (r->kind == GLOB_SUFFIX) {
+                    if (__tl->d_name_len >= r->len && memcmp(__tl->d_name + __tl->d_name_len - r->len, r->pattern, r->len) == 0)
+                        return r->code;
+                } else if (r->kind == GLOB_EXACT) {
+                    if (__tl->d_name_len == r->len && memcmp(__tl->d_name, r->pattern, r->len) == 0)
+                        return r->code;
+                } else if (fnmatch(r->pattern, __tl->d_name, 0) == 0) {
+                    return r->code;
+                }
             }
         }
     }
     return dc->fi;
+}
+static inline const char *lookup_ext_color(ThreadLocal *__tl, const DirColors *dc, char *name, size_t name_len) {
+    const char *code = nullptr;
+    char *dot = nullptr;
+    size_t len = name_len;
+    char *n = name;
+    char *t = __tl->tmp_name;
+    while (1) {
+        if (len > 2)
+            dot = (char *)memchr(n + 1, '.', len - 1);
+        else
+            dot = nullptr;
+        if (!dot)
+            break;
+        size_t ext_len = (n + len) - dot;
+        code = ext_map_find(&dc->ext_map, dot, ext_len);
+        if (code != nullptr)
+            return code;
+        n = dot;
+        len = ext_len;
+    }
+    for (size_t i = 0; i < dc->glob_count; i++) {
+        const ColorRule *r = &dc->globs[i];
+        if (r->kind == GLOB_SUFFIX) {
+            if (__tl->d_name_len >= r->len && memcmp(__tl->d_name + __tl->d_name_len - r->len, r->pattern, r->len) == 0)
+                return r->code;
+        } else if (r->kind == GLOB_EXACT) {
+            if (__tl->d_name_len == r->len && memcmp(__tl->d_name, r->pattern, r->len) == 0)
+                return r->code;
+        } else if (fnmatch(r->pattern, __tl->d_name, 0) == 0) {
+            return r->code;
+        }
+    }
+    if (!__tl->ext_uppercase) {
+        for (size_t i = 0; i < __tl->d_name_len; i++) {
+            if (__tl->d_name[i] >= 'A' && __tl->d_name[i] <= 'Z') {
+                __tl->tmp_name[i] = __tl->d_name[i] + 32;
+                __tl->ext_uppercase = true;
+            } else
+                __tl->tmp_name[i] = __tl->d_name[i];
+        }
+        __tl->tmp_name[__tl->d_name_len] = '\0';
+        if (!__tl->ext_uppercase)
+            return dc->fi;
+        n = __tl->tmp_name;
+        len = __tl->d_name_len;
+        code = lookup_ext_color(__tl, dc, n, len);
+        if (code != nullptr)
+            return code;
+    }
+    return dc->fi;
+}
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FNV1A_HASH                                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
+ * @brief Compute the FNV-1a hash of a string.
+ *
+ * This function calculates the FNV-1a hash for the given string `s` of length `len`.
+ * The FNV-1a hash is a widely used non-cryptographic hash function known for its
+ * simplicity and good distribution properties. It is often used in hash tables
+ * and other data structures where fast hashing is required.
+ *
+ * @param s The input string to hash.
+ * @param len The length of the input string.
+ * @return The computed FNV-1a hash value as a 32-bit unsigned integer.
+ */
+static inline uint32_t fnv1a_hash(const char *s, size_t len) {
+    uint32_t h = 2166136261u;
+    for (size_t i = 0; i < len; i++) {
+        h ^= (unsigned char)s[i];
+        h *= 16777619u;
+    }
+    return h;
+}
+/*╭──────────────────────────────────────────────────────────────╮
+  │ EXT_MAP_INSERT                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
+ * @brief Insert a file extension and its corresponding color code into the extension map.
+ *
+ * This function adds a new entry to the extension map, associating a file extension
+ * with a specific color code. It uses the FNV-1a hash function to determine the
+ * appropriate index in the hash table and handles collisions using linear probing.
+ * If the color code is null or represents no color, the entry is not added.
+ *
+ * @param map Pointer to the ExtColorMap structure where the entry will be inserted.
+ * @param ext The file extension to be associated with a color code (e.g., ".txt").
+ * @param ext_len The length of the file extension string.
+ * @param code The color code string to associate with the file extension (e.g., "01;34").
+ */
+static void ext_map_insert(ExtColorMap *map, const char *ext, size_t ext_len, const char *code) {
+    uint32_t hash = 0;
+    union Ext {
+        uint64_t inline_ext;
+        char inline_str[8];
+    } e;
+    if (!code || !*code || strcmp(code, "0") == 0 || strcmp(code, "00") == 0)
+        return;
+    hash = fnv1a_hash(ext, ext_len) & (EXT_MAP_CAP - 1);
+    memcpy(e.inline_str, ext, min(ext_len, 8));
+    for (size_t i = 0; i < EXT_MAP_CAP; i++) {
+        ExtSlot *slot = &map->slots[(hash + i) & (EXT_MAP_CAP - 1)];
+        if (slot->ext == nullptr) {
+            slot->ext = ext;
+            slot->ext_len = ext_len;
+            slot->code = code;
+            slot->hash = hash;
+            memcpy(&slot->inline_str, ext, min(ext_len, 8));
+            return;
+        }
+        if (slot->ext_len == ext_len &&
+            memcmp(slot->ext, ext, ext_len) == 0)
+            return;
+    }
+}
+/*╭──────────────────────────────────────────────────────────────╮
+  │ EXT_MAP_FIND                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
+ * @brief Find the color code associated with a file extension in the extension map.
+ *
+ * This function searches for a given file extension in the extension map and returns
+ * the corresponding color code if found. It uses the FNV-1a hash function to compute
+ * the index in the hash table and handles collisions using linear probing. If the
+ * extension is not found, it returns nullptr.
+ *
+ * @param map Pointer to the ExtColorMap structure to search in.
+ * @param ext The file extension to look up (e.g., ".txt").
+ * @param ext_len The length of the file extension string.
+ * @return A pointer to the color code string associated with the file extension, or nullptr if not found.
+ */
+static inline const char *ext_map_find(const ExtColorMap *map, char *ext, size_t ext_len) {
+    if (!ext)
+        return nullptr;
+    uint32_t idx = 0;
+    union Ext {
+        uint64_t inline_ext;
+        char inline_str[8];
+    } e;
+    idx = fnv1a_hash(ext, ext_len) & (EXT_MAP_CAP - 1);
+    memcpy(e.inline_str, ext, min(ext_len, 8));
+    const ExtSlot *slot;
+    for (size_t i = 0; i < EXT_MAP_CAP; i++) {
+        slot = map->slots + ((idx + i) & (EXT_MAP_CAP - 1));
+        if (slot->ext == nullptr)
+            return nullptr;
+        if (ext_len == slot->ext_len) {
+            if (memcmp(slot->ext, ext, ext_len) == 0)
+                return slot->code;
+        }
+    }
+    return nullptr;
+}
+/*╭──────────────────────────────────────────────────────────────╮
+  │ IS_SIMMPLE_EXT_RULE                                          │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
+ * @brief Check if a key represents a simple extension rule and extract the extension.
+ *
+ * This function checks if the provided key string represents a simple file extension rule (e.g., "*.ext" or ".ext"). If it does, it extracts the extension and its length, returning true. If the key does not represent a simple extension rule, it returns false.
+ *
+ * @param key The input key string to check (e.g., "*.txt" or ".jpg").
+ * @param out_ext Pointer to a const char* where the extracted extension will be stored.
+ * @param out_len Pointer to a size_t where the length of the extracted extension will be stored.
+ * @return true if the key represents a simple extension rule, false otherwise.
+ */
+static inline bool is_simple_ext_rule(const char *key, const char **out_ext, size_t *out_len) {
+    const char *p = nullptr;
+    if (key[0] == '*' && key[1] == '.')
+        p = key + 1; // points to ".ext"
+    else if (key[0] == '.')
+        p = key; // points to ".ext"
+    else
+        return false;
+
+    size_t len = strlen(p);
+    if (len < 2)
+        return false;
+    // Reject wildcards or compound extensions (e.g., ".tar.gz" stays in globs
+    // so it wins over ".gz")
+    for (size_t i = 1; i < len; i++) {
+        if (p[i] == '*' || p[i] == '?' || p[i] == '[' || p[i] == '.')
+            return false;
+    }
+    *out_ext = p;
+    *out_len = len;
+    return true;
 }

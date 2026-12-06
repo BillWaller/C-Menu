@@ -49,14 +49,22 @@ extern "C" {
 #define ATTR_FORMAT(archetype, fmt_idx, first_arg) /* Unsupported compiler, strip attribute */
 #endif
 #endif
-
+/*╭──────────────────────────────────────────────────────────────╮
+  │ LINUS TORVALDS ON TYPEDEFS                                   │
+  │ Linus doesn't consider typedefs for inclusion into the linux │
+  │ kernel because they can obscure the underlying type, leading │
+  │ to performance destroying pass-by-value mistakes. We use     │
+  │ them here to improve code readibility and maintainability,   │
+  │ though I certainly understand and agree with LINUS'S         │
+  │ position, especially as it relates to larg-scale projects.   │
+  ╰──────────────────────────────────────────────────────────────╯*/
 extern int sfc_ptr;
 extern int win_ptr;
 extern bool f_ncurses_open;
 extern bool f_notcurses_open;
-// ---------------------------------------------------------------
-// Configuration
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ CONFIGURATION                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 #define CCHARW_MAX 5
 #define UI_COLORS 512
 #define UI_PAIRS 512
@@ -68,9 +76,9 @@ extern char em0[MAXLEN]; /**< error message string for error messages */
 extern char em1[MAXLEN]; /**< error message string for error messages */
 extern char em2[MAXLEN]; /**< error message string for error messages */
 extern char em3[MAXLEN]; /**< error message string for error messages */
-// ---------------------------------------------------------------
-// Surface enums
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ SURFACE ENUMS                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 #define SUB_SURFACE_LIST(X) \
     X(BOX)                  \
     X(WIN)                  \
@@ -105,9 +113,9 @@ typedef enum {
 } UiMouseAction;
 
 typedef uint32_t UiKey;
-// ---------------------------------------------------------------
-// File Types
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FILE TYPES                                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
 #define FILE_TYPE_LIST(X) \
     X(FT_TEXT)            \
     X(FT_IMAGE)           \
@@ -121,10 +129,9 @@ typedef enum {
     FILE_TYPE_LIST(AS_ENUM)
         FT_MAX
 } FileType;
-// ---------------------------------------------------------------
-// Input
-// ---------------------------------------------------------------
-
+/*╭──────────────────────────────────────────────────────────────╮
+  │ INPUT                                                        │
+  ╰──────────────────────────────────────────────────────────────╯*/
 typedef struct {
     UiKey key;
     uint32_t ch; /* Unicode codepoint when key == UIKEY_CHAR */
@@ -149,10 +156,9 @@ typedef struct {
         char c[4];
     };
 } GCluster;
-
-// ---------------------------------------------------------------
-// Multiplexed input
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ MULTIPLEXED INPUT                                            │
+  ╰──────────────────────────────────────────────────────────────╯*/
 // Number of registry entries for external file descriptors
 #define MAX_EXT_FDS 8
 // #define UIKEY_STREAM_DATA (-2) (octal 740)
@@ -171,8 +177,6 @@ typedef struct {
 } ui_context_t;
 
 extern ui_context_t ui_ctx;
-
-// ---------------------------------------------------------------
 
 // Miscelaneous UI Structures
 typedef struct UiRuntime UiRuntime;
@@ -212,9 +216,9 @@ typedef struct {
     int lines;
     int cols;
 } UiRect;
-// ---------------------------------------------------------------
-// Logging
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ LOGGING                                                      │
+  ╰──────────────────────────────────────────────────────────────╯*/
 #define ANSI_RESET "\033[0m"
 #define MAX_LOG_SIZE (10 * 1024 * 1024)
 #define MAX_LOG_REC_LEN 4096
@@ -243,9 +247,9 @@ typedef struct {
 extern UiLogContext ui_log_ctx;
 
 #ifdef UAL_UI
-// ---------------------------------------------------------------
-// UAL_UI Specific
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UAL_UI SPECIFIC                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
 extern bool f_curses_open;
 typedef cchar_t UiCell;
 typedef struct {
@@ -337,9 +341,9 @@ struct UiStyle {
     short cp;
 };
 #else
-// ---------------------------------------------------------------
-// Notcurses Specific
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ NOTCURSES SPECIFIC                                           │
+  ╰──────────────────────────────────────────────────────────────╯*/
 typedef struct {
     uint8_t r, g, b;
 } STDRGB;
@@ -448,13 +452,6 @@ struct UiCell {
     };
 };
 
-// ---------------------------------------------------------------------------
-// About typedefs
-// ---------------------------------------------------------------------------
-// Linus doesn't consider typedefs for inclusion into the linux kernel because
-// they can obscure the underlying type leading to performance destroying
-// pass-by-value mistakes. We use them to improve code readibility and
-// maintainability while aware of that caveat.
 typedef uint16_t attr_t;
 typedef nccell UiCell;
 typedef struct ncplane NcPlane;
@@ -507,9 +504,9 @@ typedef struct {
 extern int click_y; /**< the y coordinate of a mouse click */
 extern int click_x; /**< the x coordinate of a mouse click */
 
-// ---------------------------------------------------------------
-// Colors
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ COLORS                                                       │
+  ╰──────────────────────────────────────────────────────────────╯*/
 extern ushort cp_default;   /**< default color pair index */
 extern ushort cp_box;       /**< box color pair index */
 extern ushort cp_ind;       /**< indicator color pair index */
@@ -593,9 +590,9 @@ typedef enum {
     CLR_NCOLORS
 } ColorsEnum;
 
-// ---------------------------------------------------------------
-// Borders
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ BORDERS                                                      │
+  ╰──────────────────────────────────────────────────────────────╯*/
 
 /** BOX WIDE UNICODE CODEPOINTS */
 
@@ -849,9 +846,9 @@ typedef struct {
    feedback to the user.
    @see ui_backend.h
 */
-// -------------------------------------------------------------------------------
-// Lifetime Management
-// -------------------------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ LIFETIME MANAGEMENT                                          │
+  ╰──────────────────────────────────────────────────────────────╯*/
 void ui_get_caps(UiCaps *caps);
 UiBackend ui_get_backend();
 void ui_initialize_sio(SIO *sio);
@@ -878,9 +875,9 @@ int ui_surface_hide(UiSurface *s, ss_t w);
 int ui_surface_move(UiSurface *s, ss_t w, uint y, uint x);
 int ui_surface_resize(UiSurface *s, ss_t w, uint lines, uint cols);
 int ui_wresize(UiSurface *s, ss_t w, uint lines, uint cols);
-// -------------------------------------------------------------------------------
-// Display Management
-// -------------------------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ DISPLAY MANAGEMENT                                           │
+  ╰──────────────────────────────────────────────────────────────╯*/
 int ui_wclrtoeol(UiSurface *s, ss_t w);
 int ui_wclrtobot(UiSurface *s, ss_t w);
 int ui_wclear(UiSurface *s, ss_t w);
@@ -916,18 +913,18 @@ int ui_getch();
 int ui_immedok(UiSurface *s, ss_t w, bool enable);
 int ui_prefresh(UiSurface *s, ss_t w, int pminrow, int pmincol, int sminrow, int smincol, int smaxrow, int smaxcol);
 int ui_plane_cpy(NcPlane *dst, NcPlane *src, int dst_y, int dst_x, int src_y, int src_x, int ylen, int xlen);
-// ---------------------------------------------------------------
-// Screen Navigation
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ SCREEN NAVIGATION                                            │
+  ╰──────────────────────────────────────────────────────────────╯*/
 void ui_get_screen_size(uint *lines, uint *cols);
 void ui_getyx(UiSurface *s, ss_t w, uint *lines, uint *cols);
 void ui_getmaxyx(UiSurface *s, ss_t w, uint *lines, uint *cols);
 int ui_getmaxx(UiSurface *s, ss_t w);
 int ui_getmaxy(UiSurface *s, ss_t w);
 const char *ui_sub_surface_str(ss_t w);
-// -------------------------------------------------------------------------------
-// Drawing
-// -------------------------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ DRAWING                                                      │
+  ╰──────────────────────────────────────────────────────────────╯*/
 int ui_draw_ch(UiSurface *s, ss_t w, const char c);
 int ui_draw_ch_yx(UiSurface *s, ss_t w, uint y, uint x, const char c);
 int ui_draw_text(UiSurface *s, ss_t w, uint y, uint x, const char *text);
@@ -980,15 +977,15 @@ int ui_wadd_wchstr(UiSurface *s, ss_t w, const UiCell *cell);
 int ui_mvwadd_wchstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell);
 int ui_wadd_wchnstr(UiSurface *s, ss_t w, const UiCell *cell, uint m);
 int ui_mvwadd_wchnstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell, uint m);
-// ---------------------------------------------------------------
-// Wide Character Cell conversions
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ WIDE CHARACTER CELL CONVERSIONS                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
 UiCell ui_cell_from_ucp(const wchar_t *ucp, const uint32_t *fg, const uint32_t *bg);
 void ui_mbc_to_wc(wchar_t wc[2], const char mbc);
 wchar_t *ui_mbstr_to_wcstr(const char *mb_str);
-// ---------------------------------------------------------------
-// Color handling
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ COLOR HANDLING                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
 void ui_apply_gamma(RGB *rgb);
 int ui_chg_color(uint16_t color_idx, uint32_t *color);
 uint32_t ui_get_color(uint16_t color_idx);
@@ -997,34 +994,34 @@ bool ui_init_clr_palette(SIO *sio);
 int ui_pair_from_hex(const char *fg, const char *bg);
 uint ui_rgb_to_xterm256_idx(RGB *rgb);
 RGB ui_xterm256_idx_to_rgb(uint idx);
-// ---------------------------------------------------------------
-// Error handling
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ ERROR HANDLING                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
 int ui_display_error(char *msg0, char *msg1, char *msg2, char *msg3);
 bool ui_action_disposition(char *title, char *action_str);
 void ui_abend(int ec, char *s);
 int ui_answer_yn(char *msg0, char *msg1, char *msg2, char *msg3);
-// ---------------------------------------------------------------
-// Miscelaneous
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ MISCELANEOUS                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 void fast_exit(UiSurface *s);
 int ui_perror(char *emsg_str);
 FileType file_type(const char *filename);
 int utf8_decode(const unsigned char *s, uint32_t *codepoint);
 void ui_parse_ansi(char *ansi_str, attr_t *attr, uint *cpx);
 void ui_def_prog_mode();
-// -------------------------------------------------------------------------------
-// Multiplexed input
-// -------------------------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ MULTIPLEXED INPUT                                            │
+  ╰──────────────────────────────────────────────────────────────╯*/
 void ui_register_read_fd(int fd, int token_id);
 void ui_unregister_read_fd(int fd);
 int ui_timeout_prompt(char *msg0, char *msg1, uint timeout_ms, uint timeout_secs);
 int ui_update_timeout_prompt(UiSurface *s, ss_t w, uint timeout_ms);
 int ui_poll_reg_read_fd(int timeout_ms);
 void ui_flush_input();
-// ---------------------------------------------------------------
-// NOTCURSES Specific
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ NOTCURSES SPECIFIC                                           │
+  ╰──────────────────────────────────────────────────────────────╯*/
 #ifdef NOTCURSES_UI
 struct UiColor {
     union {
@@ -1084,9 +1081,9 @@ int ui_set_nccell(
     ui_set_nccell(sfc, w, cell, wstr, attr, cp);
 
 #else
-// ---------------------------------------------------------------
-// NCURSES Specific
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ NCURSES SPECIFIC                                             │
+  ╰──────────────────────────────────────────────────────────────╯*/
 int ui_add_color(uint r, uint g, uint b);
 uint ui_add_pair(uint fg, uint bg);
 int ui_chg_pair(uint pair, uint fg, uint bg);
@@ -1121,10 +1118,9 @@ extern UiSurface *ui_surface[UI_SFC_MAX];
 extern uint ui_color_cnt;
 extern uint ui_pair_cnt;
 
-// ---------------------------------------------------------------
-// Chyron Data Structures
-// ---------------------------------------------------------------
-
+/*╭──────────────────────────────────────────────────────────────╮
+  │ CHYRON DATA STRUCTURES                                       │
+  ╰──────────────────────────────────────────────────────────────╯*/
 typedef struct {
     bool active;                  /**< whether the key binding is active */
     char text[CHYRON_KEY_MAXLEN]; /**< command text associated with the key code */
@@ -1143,9 +1139,9 @@ typedef struct {
     uint y;                        /** y coordinante of the chyron in the window */
 } UiChyron;
 
-// ---------------------------------------------------------------
-// Chyron API
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ CHYRON API                                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
 void ui_activate_chyron_key(UiChyron *chyron, uint k);
 void ui_activate_all_chyron_keys(UiChyron *chyron);
 int ui_assign_chyron_win(UiChyron *chyron, UiSurface *sfc, ss_t w, char *y);
@@ -1162,9 +1158,9 @@ void ui_unset_chyron_key(UiChyron *chyron, uint k);
 int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeout_ms);
 void ui_compile_chyron(UiChyron *);
 
-// ---------------------------------------------------------------
-// Logging
-// ---------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ LOGGING                                                      │
+  ╰──────────────────────────────────────────────────────────────╯*/
 extern char *ui_iso8601_timestamp(char *buf, size_t n, bool local);
 extern int ui_open_log();
 ATTR_FORMAT(printf, 5, 6)
