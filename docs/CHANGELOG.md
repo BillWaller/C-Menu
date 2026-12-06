@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-06T13:43:51-06:00* - FIXES and DOCUMENTATION UPDATES: Changes to the dircolors features bring lf into alignment with GNU coreutils dircolors. 
+
+*2026-12-03T22:17:34-06:00* - Update CHANGELOG.md 
+
 *2026-12-03T22:14:05-06:00* - FEATURE UPGRADE: Added colorization option for lf files and directories. It uses your existing LS_COLORS environment variable or the dircolors configuration. 
 
 *2026-12-02T21:51:59-06:00* - Update CHANGELOG.md 
