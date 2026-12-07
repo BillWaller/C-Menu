@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-07T00:52:49-06:00* - FIXES: clipping text into the clipboard in view wasn't working. I discovered that BUTTON1_CLICKED had been passed to event-key instead of event->mouse_action. This caused the mouse position to not be translated into the window coordinates, and the mouse_inside flag was never set. As a result, the mouse position was never translated into the window coordinates, and the mouse_inside flag was never set. This caused the clipping text into the clipboard to not work. I fixed this by changing the code to pass the BUTTON1_CLICKED to event->mouse_action instead of event->key. I also set the mousemask to 0 for now, and will add only what I specifically need as I figure that out. This shouldn't pose a problem because all the dialogues are in pop-up windows, which can have their normal mousemask. I will also take an as-needed only approach and specify mousemasks when I open a new window. Thank you very much for your patience and understanding. The same issue was causing ckeys not to display clicks inside the active window. Both fixed now. 
+
+*2026-12-06T13:45:32-06:00* - Update CHANGELOG.md 
+
 *2026-12-06T13:43:51-06:00* - FIXES and DOCUMENTATION UPDATES: Changes to the dircolors features bring lf into alignment with GNU coreutils dircolors. 
 
 *2026-12-03T22:17:34-06:00* - Update CHANGELOG.md 
