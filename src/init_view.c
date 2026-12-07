@@ -80,6 +80,7 @@ int init_view_full_screen(Init *init) {
         view->smincol = 0;
     }
     // ------------------------------------------------
+    mousemask(0, NULL);
     return 0;
 }
 /** @brief Resize the full screen view and its components.
@@ -217,6 +218,7 @@ int init_view_boxwin(Init *init) {
     ui_mvwaddstr(view->sfc, PAD, 1, 1, "-- PAD --");
 #endif
     ui_render();
+    mousemask(0, NULL);
     return (0);
 }
 //------------------------------------------------------------------------------

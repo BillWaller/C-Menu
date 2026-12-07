@@ -1,1 +1,1 @@
-gdb -x gdbcmds -q --args ./ckeys
+gdb -x cmds.gdb -q --args ./ckeys

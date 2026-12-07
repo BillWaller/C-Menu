@@ -211,6 +211,7 @@ struct UiRuntime *ui_init(const UiConfig *cfg, SIO *sio) {
     }
     ui_initialize_sio(sio);
     ui_log(INFO, _("ui_init: stdsfc->mwin[BOX]: %p, stdsfc->mpan[BOX]: %p"), (void *)stdsfc->mwin[BOX], (void *)stdsfc->mpan[BOX]);
+    mousemask(ALL_MOUSE_EVENTS, NULL);
     return ui;
 }
 // -------------------------------------------------------------------------

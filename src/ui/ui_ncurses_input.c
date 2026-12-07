@@ -161,7 +161,10 @@ int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeou
             timeout_ms = -1;
     }
     memset(ev, 0, sizeof(*ev));
-    mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
+
+    // mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
+    // mousemask(ALL_MOUSE_EVENTS, NULL);
+
     wtimeout(s->mwin[w], timeout_ms);
     do {
         curs_set(2);
@@ -192,17 +195,17 @@ int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeou
             ev->bstate = me.bstate;
             ev->y = me.y;
             ev->x = me.x;
-            if (me.bstate == UIKEY_BUTTON4_PRESSED)
+            if (me.bstate == BUTTON4_PRESSED)
                 ev->mouse_action = UIKEY_SCROLL_UP;
-            else if (me.bstate == UIKEY_BUTTON5_PRESSED)
+            else if (me.bstate == BUTTON5_PRESSED)
                 ev->mouse_action = UIKEY_SCROLL_DOWN;
-            else if (me.bstate == UIKEY_BUTTON1_CLICKED)
+            else if (me.bstate == BUTTON1_CLICKED)
                 ev->mouse_action = UIKEY_BUTTON1_CLICKED;
             for (ss_t i = WIN; i < SUB_SFC_MAX; i++) {
                 if (s->mwin[i] != NULL &&
                     wenclose(s->mwin[i], me.y, me.x) &&
                     wmouse_trafo(s->mwin[i], &me.y, &me.x, false)) {
-                    ch = ev->mouse_action;
+                    // ch = ev->mouse_action;
                     ev->bstate = me.bstate;
                     ev->in_win = i;
                     ev->y = me.y;
@@ -212,7 +215,7 @@ int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeou
             }
             if (ev->in_win == w)
                 ev->mouse_inside = true;
-            if (chyron && ev->mouse_action == UIKEY_BUTTON1_CLICKED) {
+            if (chyron && ev->mouse_action == BUTTON1_CLICKED) {
                 if (ev->in_win == chyron->w && ev->y == chyron->y) {
                     ev->key = ui_get_chyron_key(chyron, ev->x);
                     return ev->key;
