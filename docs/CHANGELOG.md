@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-09T12:42:41-06:00* - UPGRADE: Added an option "-F fast output" which tells lf the receiver can take high speed input. For example, /usr/bin/wc will take input from lf at full speed. Otherwise output to pipes and sockets will be regulated. If you are using a slow terminal, use the -FN option. 
+
+*2026-12-08T21:16:25-06:00* - Update CHANGELOG.md 
+
 *2026-12-08T21:16:10-06:00* - FIXES: lf was not sorting the files correctly due to a flag not being set in the proper place. This commit fixes that issue and ensures that the files are sorted correctly. 
 
 *2026-12-08T18:36:10-06:00* - Update CHANGELOG.md 
