@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-08T18:35:43-06:00* - FIXES: There was an issue when using piped output of lf to connect to View's standard input. We had been using /usr/bin/wc to test piped output from lf and it had no problems. However View is a much more complicated program, and lf is so fast that it overran View's input buffer resulting in corruption. View was also working fine with output to file because the kernel guarantees write() to a file is atomic, but it does not guarantee that for pipes. The solution was to guard lf's output buffer with an atomic futex. To add another layer of control, we also modified View to use polling to read from its input buffer, which allows it to handle bursts of data more gracefully. We have been testing huge directories with hundreds of thousands of files and have not seen any corruption since these changes were made. We also changed the way lf allocates threads. We still allow the user to specify the number of threads, but for automatic detection, we reserve 25% or 35% of the available CPU cores for sort, depending on whether the user has specified color or not. This is because sorting is a CPU-intensive operation, and we want to ensure that there are enough resources available for other tasks. We also made some performance improvements to the sorting algorithm itself, which has resulted in faster sorting times for large directories. Overall, these changes have made lf more robust and reliable when working with large directories and piped output. 
+
+*2026-12-07T18:56:44-06:00* - Update CHANGELOG.md 
+
 *2026-12-07T18:48:14-06:00* - FIXES: Modified lf to allocate no more than 80% of available threads to be considerate of other processes. The user can always override lf's thread allocation by specifying the number of threads with the -T option. We hope this update will abate the complaints referring to lf as Ms. Piggy. 
 
 *2026-12-07T00:59:41-06:00* - Update CHANGELOG.md 
