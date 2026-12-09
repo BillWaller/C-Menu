@@ -1202,7 +1202,7 @@ void ui_unregister_read_fd(int fd) {
         }
     }
 }
-/** ui_poll_reg_read_fd
+/** ui_poll_read_fd
     @brief Poll for input on registered external files
     @ingroup error_handling
     @param timeout_ms Timeout in milliseconds
@@ -1214,7 +1214,7 @@ void ui_unregister_read_fd(int fd) {
    specified timeout, it returns 0. If an error occurs during polling, it
    returns -1.
  */
-int ui_poll_reg_read_fd(int timeout_ms) {
+int ui_poll_read_fd(int timeout_ms) {
     if (timeout_ms <= 0)
         return 0;
     /*╭──────────────────────────────────────────────────────────────╮

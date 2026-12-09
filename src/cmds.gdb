@@ -1,2 +1,2 @@
-b 39
+b view_init_input
 run

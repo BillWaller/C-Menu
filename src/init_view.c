@@ -46,6 +46,7 @@ ViewStack view_stack;
    @endverbatim
  */
 int init_view_full_screen(Init *init) {
+    fprintf(stderr, "init_view_full_screen\n");
     View *view = init->view;
     view->f_full_screen = true;
     view_calc_full_screen_dimensions(init);
@@ -338,6 +339,7 @@ int view_init_input(Init *init, char *file_name) {
     int s_argc = 0;
     char *s_argv[MAXARGS];
     char tmp_str[MAXLEN];
+    int wstatus;
     View *view = init->view;
     view->f_in_pipe = false;
     if (strcmp(file_name, "-") == 0) {
@@ -350,7 +352,7 @@ int view_init_input(Init *init, char *file_name) {
             ui_perror(_("pipe(pipe_fd) failed in init_view"));
             return -1;
         }
-        // endwin();
+        endwin();
         if ((pid = fork()) == -1) {
             ui_perror(_("fork() failed in init_view"));
             return -1;
@@ -419,10 +421,17 @@ int view_init_input(Init *init, char *file_name) {
             if (!S_ISREG(sb.st_mode))
                 view->f_in_pipe = true;
         }
-        /*----------------------------------------------------------------------*/
     }
     if (view->f_in_pipe) {
         errno = 0;
+        nfds_t nfds = 1;
+        struct pollfd *pfds;
+        pfds = calloc(nfds, sizeof(struct pollfd));
+        pfds[0].fd = view->in_fd;
+        pfds[0].events = POLLIN;
+        /*╭──────────────────────────────────────────────────────────────╮
+          │ CREATE TEMPORARY FILE                                        │
+          ╰──────────────────────────────────────────────────────────────╯*/
         view->tmp_fd = memfd_create(_("view_input"), MFD_CLOEXEC);
         if (view->in_fd < 0 || errno != 0) {
             ssnprintf(em0, MAXLEN - 1, "memfd_create failed\n");
@@ -432,41 +441,50 @@ int view_init_input(Init *init, char *file_name) {
             ui_display_error(em0, em1, em2, nullptr);
             exit(EXIT_FAILURE);
         }
-        // ------------------------------------------------------
-        // transfer view->in_fd to view->tmp_fd
-        // ------------------------------------------------------
         char buf[VBUFSIZ];
-        ssize_t bytes_read = 0;
-        // ------------------------------------------------------
-        // countdown to timeout if view->in_fd not ready
-        // ------------------------------------------------------
         ui_flush_input();
-        ui_register_read_fd(view->in_fd, UIKEY_STREAM_DATA);
-        int status = ui_poll_reg_read_fd(500);
-        if (status == 0) {
-            int timeout_ms = init->timeout_secs * 1000;
-            status = ui_timeout_prompt(_("Waiting for input..."), _("from view_input"), timeout_ms, init->timeout_secs);
-            ui_unregister_read_fd(view->in_fd);
-            if (status != UIKEY_STREAM_DATA) {
-                if (status == UIKEY_F09)
-                    cmenu_abend(init, -1, _("view: user pressed F9"));
-                if (status == UIKEY_TIMEOUT)
-                    cmenu_abend(init, -1, _("view: timed out waiting for input"));
-                cmenu_abend(init, -1, _("view: no input data"));
+        ssize_t bytes_read = 0;
+        ssize_t cum_bytes_read = 0;
+        /*╭──────────────────────────────────────────────────────────────╮
+          │ READ INPUT, WRITE TMP                                        │
+          ╰──────────────────────────────────────────────────────────────╯*/
+        while (1) {
+            int ready = poll(pfds, nfds, -1);
+            if (ready == -1) {
+                ssnprintf(em0, MAXLEN - 1, "poll failed\n");
+                ssnprintf(em1, MAXLEN - 1, "%s", strerror(errno));
+                ssnprintf(em2, MAXLEN - 1, _("%s, line: %d, errno: %d"), __FILE__,
+                          __LINE__ - 4, errno);
+                ui_display_error(em0, em1, em2, nullptr);
+                exit(EXIT_FAILURE);
+            }
+            if (pfds[0].revents != 0) {
+                if (pfds[0].revents & POLLIN) {
+                    bytes_read = read(view->in_fd, buf, sizeof(buf));
+                    if (bytes_read < 0) {
+                        ssnprintf(em0, MAXLEN - 1, "read(view->in_fd) failed\n");
+                        ssnprintf(em1, MAXLEN - 1, "%s", strerror(errno));
+                        ssnprintf(em2, MAXLEN - 1, _("%s, line: %d, errno: %d"), __FILE__,
+                                  __LINE__ - 4, errno);
+                        ui_display_error(em0, em1, em2, nullptr);
+                        exit(EXIT_FAILURE);
+                    } else if (bytes_read > 0) {
+                        if (write(view->tmp_fd, buf, bytes_read) != bytes_read) {
+                            ssnprintf(em0, MAXLEN - 1, "read(view->in_fd) failed\n");
+                            ssnprintf(em1, MAXLEN - 1, "%s", strerror(errno));
+                            ssnprintf(em2, MAXLEN - 1, _("%s, line: %d, errno: %d"), __FILE__, __LINE__ - 4, errno);
+                            ui_display_error(em0, em1, em2, nullptr);
+                            exit(EXIT_FAILURE);
+                        }
+                        cum_bytes_read += bytes_read;
+                        continue;
+                    } else
+                        break;
+                } else {
+                    break;
+                }
             }
         }
-        // ------------------------------------------------------
-        // end wait
-        // ------------------------------------------------------
-        bytes_read = read(view->in_fd, buf, sizeof(buf));
-        if (bytes_read > 0) {
-            if (write(view->tmp_fd, buf, bytes_read) != bytes_read)
-                cmenu_abend(init, EXIT_FAILURE, _("view: unable to write view->tmp_fd"));
-        } else if (bytes_read == 0)
-            cmenu_abend(init, EXIT_FAILURE, _("view: unable to read view->tmp_fd"));
-        // ------------------------------------------------------
-        // end transfer
-        // ------------------------------------------------------
         if (fstat(view->tmp_fd, &sb) == -1) {
             ssnprintf(em0, MAXLEN - 1, "fstat(view->in_fd) failed\n");
             ssnprintf(em1, MAXLEN - 1, "%s", strerror(errno));
@@ -482,9 +500,20 @@ int view_init_input(Init *init, char *file_name) {
             ui_abend(-1, tmp_str);
             exit(EXIT_FAILURE);
         }
-        waitpid(-1, nullptr, 0);
+        if (cum_bytes_read != view->file_size) {
+            ssnprintf(em0, MAXLEN - 1, "error reading input\n");
+            ssnprintf(em1, MAXLEN - 1, _("%s, line: %d, errno: %d"), __FILE__,
+                      __LINE__, errno);
+            ui_display_error(em0, em1, NULL, NULL);
+            exit(EXIT_FAILURE);
+        }
+        waitpid(pid, &wstatus, 0);
+        free(pfds);
         view->in_fd = view->tmp_fd;
     }
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ ALLOCATE BUFFER                                              │
+      ╰──────────────────────────────────────────────────────────────╯*/
     view->buf =
         mmap(nullptr, view->file_size, PROT_READ, MAP_PRIVATE, view->in_fd, 0);
     if (view->buf == MAP_FAILED) {

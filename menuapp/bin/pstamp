@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#
+export STAMP="7t5v3xbwcm"
+echo $STAMP

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Bill Waller
+# chklibs
+# tvx753bwcm
+# check for missing and duplicate libraries
+
+perror() {
+    echo $red$1$reset
+}
+red='[0;31m'
+green='[0;32m'
+reset='[0m'
+
+if [ "$#" -ne 1 ]; then
+    echo "Usage: $0 \<file\>"
+    exit 1
+fi
+lib=$1
+
+for dir in $(ldconfig -v -N -X 2>/dev/null | grep ^/. | sed 's/:.*$//'); do
+    if [ "$path" = "" ]; then
+        path=$dir
+    else
+        path=$path:$dir
+    fi
+done
+whence -p $path -a $lib >/dev/null 2>&1
+rc="$?"
+if [ "$rc" = 0 ]; then
+    perror "$lib not found"
+fi
+if [ "$rc" -gt "1" ]; then
+    perror "$lib duplicates found"
+    whence -p $path -a $lib | sed 's/^/    /'
+fi
+if [ "$rc" = 1 ]; then
+    echo $lib ok
+    whence -p $path -a $lib
+fi

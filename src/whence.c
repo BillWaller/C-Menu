@@ -8,7 +8,7 @@
  */
 
 #define _GNU_SOURCE
-#include "cm.h"
+// #include "cm.h"
 #include <argp.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -21,32 +21,33 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-char *path_p;
-char path_s[MAXLEN];
+#define MAXARGS 100
+#define MAXLEN 256
 // char *file_name[MAXLEN + 1];
 
-int whence(char *, int);
+int whence(char *, int, char *path_p);
 int next_path(char *, char **);
 int file_spec_parts(char *, char *, char *);
 void ABEND(char *, int, char *);
 size_t strnz__cat(char *, const char *, size_t);
 size_t strnz__cpy(char *, const char *, size_t);
+
 typedef enum { WH_ALL = 1,
                WH_VERBOSE = 2,
                WH_EXECUTABLE = 4,
                WH_SETUID = 8 } WhenceFlags;
-int wh_flags = 0;
-const char *argp_program_version = CM_VERSION;
+
+const char *argp_program_version = "v1.0";
 const char *argp_program_bug_address = "billxwaller@gmail.com";
-static char doc[] = _("locate files in path\nreturns number of matches found");
+static char doc[] = "locate files in path\nreturns number of matches found";
 static char args_doc[] = "";
 
 static struct argp_option options[] = {
-    {_("all"), 'a', 0, 0, _("list all matches"), 0},
-    {_("setuid"), 's', 0, 0, _("setuid only"), 0},
-    {_("executable"), 'x', 0, 0, _("executable only"), 0},
-    {_("path"), 'p', "text", 0, _("colon separated path string"), 0},
-    {_("verbose"), 'v', 0, 0, _("verbose messages"), 0},
+    {"all", 'a', 0, 0, "list all matches", 0},
+    {"setuid", 's', 0, 0, "setuid only", 0},
+    {"executable", 'x', 0, 0, "executable only", 0},
+    {"path", 'p', "text", 0, "colon separated path string", 0},
+    {"verbose", 'v', 0, 0, "verbose messages", 0},
     {}};
 
 struct wh_opts {
@@ -93,6 +94,7 @@ static struct argp argp = {options, parse_opt, args_doc, doc,
                            nullptr, nullptr, nullptr};
 
 int main(int argc, char **argv) {
+    char *path_p = nullptr;
     struct wh_opts wh_opts = {};
     wh_opts.flags = 0;
     wh_opts.argv[0] = nullptr;
@@ -105,11 +107,11 @@ int main(int argc, char **argv) {
     if (path_p == nullptr)
         path_p = getenv("PATH");
     if (path_p == nullptr)
-        ABEND(argv[0], 0, _("Search PATH not set"));
+        ABEND(argv[0], 0, "Search PATH not set");
     if (wh_opts.flags & WH_VERBOSE)
         printf("%s\n", path_p);
     while (i < wh_opts.argc)
-        found = whence(wh_opts.argv[i++], wh_opts.flags);
+        found = whence(wh_opts.argv[i++], wh_opts.flags, path_p);
     exit(found);
 }
 /** @brief Find the full path of a file in the directories specified by the PATH
@@ -122,7 +124,8 @@ int main(int argc, char **argv) {
    the PATH environment variable to find matches. It prints the full path of
    each match found, and if verbose mode is enabled, it also indicates whether
    each attempted path was found or not. */
-int whence(char *file_spec_p, int flags) {
+int whence(char *file_spec_p, int flags, char *path_p) {
+    char path_s[PATH_MAX];
     char file_spec[PATH_MAX];
     char file_dir[PATH_MAX];
     char file_name[PATH_MAX];
@@ -164,7 +167,7 @@ int whence(char *file_spec_p, int flags) {
         }
         found++;
         if (flags & WH_VERBOSE)
-            printf(_("found  %s\n"), try_spec);
+            printf("found  %s\n", try_spec);
         else {
             printf("%s\n", try_spec);
             if (!(flags & WH_ALL))
@@ -270,7 +273,7 @@ int file_spec_parts(char *file_spec, char *file_path, char *file_name) {
    It prints the program name, return code, and error message to the standard
    error stream, and then exits with the specified return code. */
 void ABEND(char *pgmid, int rc, char *err_msg) {
-    fprintf(stderr, _("%s; error %d; %s\n"), pgmid, rc, err_msg);
+    fprintf(stderr, "%s; error %d; %s\n", pgmid, rc, err_msg);
     exit(EXIT_FAILURE);
 }
 

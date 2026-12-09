@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Bill Waller 2026
+# MIT License
+# tvx753bwcm
+# merge_ls_colors: This script adds ~/.my_ls_colors to ~/.ls_colors,
+# where ~/.my_ls_colors contains entries, one per line, to be added to
+# ~/.ls_colors
+#
+# example file: ~/.my_ls_colors
+#
+# *.awk=00;33
+# *.c=00;33
+# *.md=00;36
+# *.gdb=00;35
+#
+# If ~/.ls_colors does not exist, dircolors creates it, and
+# ~/.my_ls_colors is merged with ~/.ls_colors into ~/.ls_colors
+#
+# WARNING: This script will overwrite ~/.ls_colors with the merged contents of
+#         ~/.ls_colors and ~/.my_ls_colors. Absolutely no attempt is made to
+#         preserve the original contents of ~/.ls_colors or validate the
+#         contents of the resulting ~/.ls_colors. Use at your own risk.
+#
+if [ ! -f ~/.ls_colors ]; then
+    dircolors >~/.ls_colors
+    echo created ~/.ls_colors
+fi
+if [ ! -f ~/.my_ls_colors ]; then
+    echo ~/.my_ls_colors not found
+    echo use editor to create ~/.my_ls_colors
+    exit 1
+fi
+get_ls_colors() {
+    cat ~/.ls_colors | sed -n 1p | tr -d '\047' | tr ':' '\n' |
+        sed 's/LS_COLORS=//; s/ *$//; s/; export .*//; /^;$/d'
+    cat ~/.my_ls_colors | sed 's/ *$//'
+}
+merge_my_ls_colors() {
+    get_ls_colors | sort | uniq | tr '\n' ':' | sed 's/:$//'
+}
+output_ls_colors() {
+    echo "LS_COLORS='$(merge_my_ls_colors)'; export LS_COLORS"
+}
+output_ls_colors >tmp_ls_colors
+cp tmp_ls_colors $HOME/.ls_colors
+chmod a+x $HOME/.ls_colors
+rm tmp_ls_colors

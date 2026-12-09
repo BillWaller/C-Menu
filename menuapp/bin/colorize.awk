@@ -1,11 +1,13 @@
 #!/usr/bin/awk -f
 # colorize.awk
-# Bill Waller 2025
+# Bill Waller 2025, 2026
+# tvx753bwcm
 # an AWK script to colorize hex color codes in text output
+# Any text consisting of a "#' followed by 6 hexadecimal digits
+# will be colorized by embedding ANSI color codes in the output.
 function hex_to_dec(hex_str) {
     return strtonum("0x" hex_str)
 }
-
 function ansi_color(hex_color) {
     if (substr(hex_color, 1, 1) == "#") {
         hex_color = substr(hex_color, 2)
@@ -27,7 +29,6 @@ function ansi_color(hex_color) {
 
     return sprintf("%s\x1b[48;2;%d;%d;%dm", fg, rr, gg, bb)
 }
-
 BEGIN {
     ansioff = "\x1b[0m"
     while (getline > 0) {
