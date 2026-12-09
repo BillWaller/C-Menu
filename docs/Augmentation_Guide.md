@@ -20,69 +20,27 @@ gh repo clone BillWaller/C-Menu
 
 <!-- mtoc-start -->
 
-* [Introduction](#introduction)
-* [Installing Rust](#installing-rust)
-  * [Installing Rust On Linux and macOS](#installing-rust-on-linux-and-macos)
-* [About C-Menu and R-Menu](#about-c-menu-and-r-menu)
-* [Installing Bat](#installing-bat)
-  * [Bat On Linux](#bat-on-linux)
-  * [Bat On macOS](#bat-on-macos)
-  * [Bat On Windows](#bat-on-windows)
-* [Installing Ripgrep](#installing-ripgrep)
-  * [Ripgrep On Linux](#ripgrep-on-linux)
-  * [Ripgrep On macOS](#ripgrep-on-macos)
-  * [Ripgrep On Windows](#ripgrep-on-windows)
-* [lsd](#lsd)
-  * [lsd On Linux](#lsd-on-linux)
-  * [lsd On macOS](#lsd-on-macos)
-  * [lsd On Windows](#lsd-on-windows)
-* [Highlighting](#highlighting)
-* [Tree-Sitter](#tree-sitter)
-  * [Tree-Sitter On Linux](#tree-sitter-on-linux)
-  * [Tree-Sitter On macOS](#tree-sitter-on-macos)
-  * [Tree-Sitter On Windows](#tree-sitter-on-windows)
-* [Tree-Sitter-CLI](#tree-sitter-cli)
-  * [Tree-Sitter-CLI On Linux](#tree-sitter-cli-on-linux)
-  * [Tree-Sitter-CLI On macOS](#tree-sitter-cli-on-macos)
-  * [Tree-Sitter-CLI On Windows](#tree-sitter-cli-on-windows)
-* [Tree-Sitter Parsers](#tree-sitter-parsers)
-  * [Tree-Sitter Parsers On Linux](#tree-sitter-parsers-on-linux)
-  * [Tree-Sitter Parsers On macOS](#tree-sitter-parsers-on-macos)
-  * [Tree-Sitter Parsers On Windows](#tree-sitter-parsers-on-windows)
-  * [Testing Tree-Sitter](#testing-tree-sitter)
-* [Rustlings](#rustlings)
-* [Neovim](#neovim)
-* [Neovim Configuration](#neovim-configuration)
-  * [Custom Highlights](#custom-highlights)
-  * [Norcalli Colorizer](#norcalli-colorizer)
-    * [AI Overview of Developer Norcalli](#ai-overview-of-developer-norcalli)
-  * [To Install Norcalli's nvim-colorizer.lua](#to-install-norcallis-nvim-colorizerlua)
-* [Folke's Snacks.nvim](#folkes-snacksnvim)
-  * [AI Overview of Developer Folke](#ai-overview-of-developer-folke)
-    * [To Install Folke's LazyVim](#to-install-folkes-lazyvim)
-    * [To Install Folke's Snacks.nvim-colorizer](#to-install-folkes-snacksnvim-colorizer)
-    * [To Use the Neovim Unicode Art in Snacks.nvim](#to-use-the-neovim-unicode-art-in-snacksnvim)
-* [Neovim Linkage to the C-Menu API](#neovim-linkage-to-the-c-menu-api)
-* [Ghostty](#ghostty)
-  * [Ghostty On Linux](#ghostty-on-linux)
-  * [Ghostty On macOS](#ghostty-on-macos)
-  * [Ghostty On Windows](#ghostty-on-windows)
-* [Useful Configurations](#useful-configurations)
-  * [Alternate Bash Executable](#alternate-bash-executable)
-  * [Shell Configuration](#shell-configuration)
-  * [Safe File Deletion](#safe-file-deletion)
-  * [Customize Your Terminal Emulator](#customize-your-terminal-emulator)
-    * [Fonts](#fonts)
-    * [Example Terminal Configurations](#example-terminal-configurations)
-      * [Ghostty Configuration](#ghostty-configuration)
-      * [Kitty Configuration](#kitty-configuration)
-      * [Alacritty Configuration](#alacritty-configuration)
-* [Additional Resources](#additional-resources)
-  * [Let's Get Rusty](#lets-get-rusty)
-  * [Folke](#folke)
-  * [Other Resources](#other-resources)
-* [Conclusion](#conclusion)
-* [🐸 Enjoy using C-Menu! If you encounter any issues or have questions, feel free to open an issue on the C-Menu GitHub repository.](#-enjoy-using-c-menu-if-you-encounter-any-issues-or-have-questions-feel-free-to-open-an-issue-on-the-c-menu-github-repository)
+  * [Introduction](#introduction)
+  * [Installing Rust](#installing-rust)
+    * [Installing Rust On Linux and macOS](#installing-rust-on-linux-and-macos)
+  * [Installing Bat](#installing-bat)
+    * [Bat On Linux](#bat-on-linux)
+    * [Bat On macOS](#bat-on-macos)
+    * [Bat On Windows](#bat-on-windows)
+  * [Installing Ripgrep](#installing-ripgrep)
+    * [Ripgrep On Linux](#ripgrep-on-linux)
+    * [Ripgrep On macOS](#ripgrep-on-macos)
+    * [Ripgrep On Windows](#ripgrep-on-windows)
+  * [lsd](#lsd)
+    * [lsd On Linux](#lsd-on-linux)
+    * [lsd On macOS](#lsd-on-macos)
+    * [lsd On Windows](#lsd-on-windows)
+  * [Highlighting](#highlighting)
+  * [LS_COLORS](#ls_colors)
+* [╭───────────────────────────────────────────────────────────────╮](#)
+* [│ Safe rm - move deleted files to ~/trash                       │](#-safe-rm---move-deleted-files-to-trash-----------------------)
+* [╰───────────────────────────────────────────────────────────────╯](#-1)
+* [Alias rm to use the trash function instead](#alias-rm-to-use-the-trash-function-instead)
 
 <!-- mtoc-end -->
 
@@ -161,24 +119,6 @@ You can update Rust and Cargo at any time by running:
 ```bash
 rustup update
 ```
-
----
-
-## About C-Menu and R-Menu
-
-Eventually, if there is enough interest in C-Menu, it will be ported to Rust.
-The plan is to thoroughly test and debug the C version, and incrementally
-incorporate Rust-like coding paradigms into the C codebase. Once the C version
-is stable and feature complete, we begin the porting process, we will begin
-refactoring C-Menu to use more modular code structures and rust-like paradigms
-that will facilitate the eventual port to Rust.
-
-Come along with us on this exciting journey. If you already know Rust, we
-could use your help. If you don't know Rust, you can learn with us.
-You can contribute to R-Menu's evolution, and get involved in the Rust
-community. Add Rust to your CV or Resume.
-
-And, then you can say, you were a part of the team that created R-Menu. 😀
 
 ---
 
@@ -326,6 +266,61 @@ you will have to be patient with a few glitches in the edge cases.
 Lastly, there is Tree-Sitter, which is a powerful and efficient parsing
 library that can be used for syntax highlighting and code analysis. It
 deserves it's own section. Keep reading.
+
+---
+
+## LS_COLORS
+
+LS_COLORS is an environment variable that defines the color scheme used by ls,
+fd, lf, and other command-line tools to display files and directories in
+different colors based on their types and attributes. There are more than 120
+file types and attributes that have been defined in the standard distribution of
+LS_COLORS, but a few are conspicuously missing. For example, there are no color
+definitions for C, C++, Rust, Zig, Go, Python, Java source, or Markdown files,
+and that's just to mention a few. No problem. You can easily add your own
+file/attribute pairs to the LS_COLORS environment variable to customize the color scheme to your liking. You can also use tools like dircolors to generate a new LS_COLORS configuration file based on your preferences. This allows you to have a consistent and personalized color scheme across different command-line tools that use LS_COLORS for syntax highlighting.
+
+An especially easy way of doing this is to create a file named ~/.my_ls_colors
+and add your custom LS_COLORS definitions to it. One of C-Menu's many utility
+scripts, "merge_ls_colors" does the work for you. And generally, you don't have to worry about upper case keys because most programs will highlight any combination of case in the file extension. Here's an example ~/.my_ls_colors:
+
+```
+*.awk=00;33
+*.c=00;33
+*.h=00;33
+*.cpp=00;33
+*.hpp=00;33
+*.idx=00;36
+*.rs=00;33
+*.go=00;33
+*.zig=00;33
+*.sh=00;33
+*.md=00;36
+*.gdb=00;35
+Makefile=01;34
+```
+
+The color keys are for AWK, C, C++, Rust, Markdown, and GDB source files. To
+create a custom script that will load your custom LS_COLORS, type:
+
+```bash
+merge_ls_colors
+```
+
+Then make sure you have the following line in your ~/.bashrc or ~/.zshrc file:
+
+```bash
+. ~/.ls_colors
+```
+
+merge_ls_colors will create a new ~/.ls_colors file that contains all the
+default entries as well as your custom entries. Viola!
+
+![LS_COLORS](../screenshots/dircolors.png)
+
+
+```bash
+
 
 ---
 
