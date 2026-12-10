@@ -218,7 +218,7 @@ static struct argp_option options[] = {
        "A-ALL, C-COUNT_ERRORS, O-ONLY_ERRORS, T-THREADS, S-SPIN_COUNT"),
      0},
     {_("include_hidden"), 'H', "o", OPTION_ARG_OPTIONAL,
-     _("Include hidden files (o=hidden only)"), 0},
+     _("Include hidden files, d=suppress hidden directories, o=hidden only"), 0},
     {_("follow_links"), 'L', 0, 0, _("Follow symbolic links"), 0},
     {_("sort_reverse"), 'R', 0, 0, _("Sort in Reverse order"), 0},
     {_("sort"), 'S', 0, 0, _("Sort in Ascending order"), 0},
@@ -249,10 +249,21 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state) {
     bool a_toi_error = false;
     switch (key) {
     case 'a':
-        parse_local_timestamp(arg, &__G->before);
-        if (__G->after && __G->before && __G->before < __G->after) {
-            fprintf(stderr, _("-b time must be greater than -a time.\n"));
-            __G->before = 0;
+        __G->after = parse_local_date_time(arg);
+        if (__G->before != 0) {
+            if (__G->after && __G->before && __G->before < __G->after) {
+                fprintf(stderr, _("-a time must be less than -b time.\n"));
+                __G->after = 0;
+            }
+        }
+        break;
+    case 'b':
+        __G->before = parse_local_date_time(arg);
+        if (__G->after != 0) {
+            if (__G->after && __G->before && __G->before < __G->after) {
+                fprintf(stderr, _("-b time must be greater than -a time.\n"));
+                __G->before = 0;
+            }
         }
         break;
     case 'c':
@@ -263,8 +274,8 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state) {
         }
         break;
     case 'C':
+        __G->when_colors = 'A';
         if (arg && arg[0] != '\0') {
-            __G->when_colors = 'A';
             switch (arg[0]) {
             case 'A': // ALWAYS
                 __G->when_colors = 'A';
@@ -289,8 +300,8 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state) {
         __G->flags |= LF_EXC_REGEX;
         break;
     case 'F':
+        __G->when_fast_output = 'A';
         if (arg && arg[0] != '\0') {
-            __G->when_fast_output = 'A';
             switch (arg[0]) {
             case 'A': // ALWAYS
                 __G->when_fast_output = 'A';
@@ -308,13 +319,18 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state) {
         break;
     case 'H':
         __G->include_hidden = true; // Include hidden files
-        if (arg && arg[0] == 'o') {
-            __G->hidden_only = true;
-            __G->include_hidden = true;
-        }
+        __G->hidden_only = false;
         __G->flags &= ~(LF_HIDE); // Turn hide flag off
-                                  // LF_HIDE = 0 - include hidden files,
-                                  // LF_HIDE = 1 - suppress hidden files
+        if (arg && arg[0] != '\0') {
+            switch (arg[0]) {
+            case 'o': // INCLUDE ONLY HIDDEN
+                __G->include_hidden = true;
+                __G->hidden_only = true;
+                break;
+            default:
+                break;
+            }
+        }
         break;
     case 'i':
         __G->ignore_case = true;
@@ -555,6 +571,9 @@ int main(int argc, char **argv) {
     setlocale(LC_NUMERIC, "");
     int stack_base;
     mm.stack_base = (uintptr_t)&stack_base;
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ INITIALIZE GlobalContext __G                                 │
+      ╰──────────────────────────────────────────────────────────────╯*/
     // GlobalContext __g;
     // GlobalContext *__G = &__g;
     GlobalContext *__G = (GlobalContext *)calloc(1, sizeof(GlobalContext));
@@ -571,7 +590,7 @@ int main(int argc, char **argv) {
     __G->log_error_count = false;
     __G->nthreads = 0;
     __G->ignore_case = false;
-    __G->include_types = 0xff;
+    __G->include_types = 0;
     __G->sort = false;
     __G->sort_reverse = false;
     __G->timestamp_style = CODER;
@@ -862,12 +881,13 @@ void debug_out(GlobalContext *__G, int argc, char **argv) {
     fprintf(stderr, _("  D-dequeue      %s\n"),
             __G->disp_level_mask & ll_t[DEQUEUE].bits ? _("true")
                                                       : _("|    false"));
-    fprintf(stderr, _("  A-all           %s\n"),
-            __G->disp_level_mask & ll_t[ALL].bits ? _("true") : _("|    false"));
+    fprintf(stderr, _("  A-all          %s\n"),
+            __G->disp_level_mask & ll_t[ALL].bits ? _("true")
+                                                  : _("|    false"));
     fprintf(stderr, _("  C-count errors %s\n"),
             __G->disp_level_mask & ll_t[COUNT_ERRORS].bits ? _("true")
                                                            : _("|    false"));
-    fprintf(stderr, _("  O-only errors   %s\n"),
+    fprintf(stderr, _("  O-only errors  %s\n"),
             __G->disp_level_mask & ll_t[ONLY_ERRORS].bits ? _("true")
                                                           : _("|    false"));
     fprintf(stderr, "\n");
@@ -915,18 +935,18 @@ void debug_out(GlobalContext *__G, int argc, char **argv) {
     }
     fprintf(stderr, "\n");
     if (__G->flags & LF_REGEX)
-        fprintf(stderr, _("Include regex: %s\n\n"), __G->re);
+        fprintf(stderr, _("Include regex: %s\n"), __G->re);
     if (__G->flags & LF_EXC_REGEX)
-        fprintf(stderr, _("Exclude regex: %s\n\n"), __G->ere);
+        fprintf(stderr, _("Exclude regex: %s\n"), __G->ere);
     if (__G->after) {
         char buf[32];
         format_local_timestamp(__G->after, buf, sizeof(buf));
-        fprintf(stderr, _("Modified after: %s\n\n"), buf);
+        fprintf(stderr, _("Modified after: %s\n"), buf);
     }
     if (__G->before) {
         char buf[32];
         format_local_timestamp(__G->before, buf, sizeof(buf));
-        fprintf(stderr, _("Modified before: %s\n\n"), buf);
+        fprintf(stderr, _("Modified before: %s\n"), buf);
     }
     if (__G->file_size_min) {
         const char *units[] = {"b", "Kb", "Mb", "Gb", "Tb", "Pb", "Eb"};
@@ -938,20 +958,20 @@ void debug_out(GlobalContext *__G, int argc, char **argv) {
         }
         char buffer[32];
         ssnprintf(buffer, 32, "%ld %s", size, units[i]);
-        fprintf(stderr, _("Minimum file size: %s\n\n"), buffer);
+        fprintf(stderr, _("Minimum file size: %s\n"), buffer);
     }
     if (__G->max_depth)
-        fprintf(stderr, _("Max depth: %d\n\n"), __G->max_depth);
+        fprintf(stderr, _("Max depth: %d\n"), __G->max_depth);
     if (__G->ignore_case)
-        fprintf(stderr, _("Ignore case in regex matching.\n\n"));
+        fprintf(stderr, _("Ignore case in regex matching.\n"));
     if (__G->include_hidden)
-        fprintf(stderr, _("Include hidden files.\n\n"));
+        fprintf(stderr, _("Include hidden files.\n"));
     if (__G->follow_links)
-        fprintf(stderr, _("Follow symbolic links.\n\n"));
+        fprintf(stderr, _("Follow symbolic links.\n"));
     if (__G->sort)
-        fprintf(stderr, _("Sort output in ascending order.\n\n"));
+        fprintf(stderr, _("Sort output in ascending order.\n"));
     if (__G->sort_reverse)
-        fprintf(stderr, _("Sort output in reverse order.\n\n"));
+        fprintf(stderr, _("Sort output in reverse order.\n"));
     fprintf(stderr, "Data Sizes:\n\n");
     fprintf(stderr, "QueueNode size: %zu bytes\n", sizeof(QueueNode));
     return;
@@ -1014,7 +1034,10 @@ bool run_lf(GlobalContext *__G, int argc, char **argv) {
             return false;
         }
     }
-    debug_out(__G, argc, argv);
+    if (__G->disp_level_mask == ll_t[CONFIG].bits) {
+        debug_out(__G, argc, argv);
+        exit(EXIT_SUCCESS);
+    }
     termination_status = TS_SUCCESS;
     int rc = 0;
     struct stat sb;
@@ -1552,6 +1575,18 @@ static inline void node_free(GlobalContext *__G, uint32_t idx) {
 #endif
     }
 }
+/**
+ * @brief Free multiple previously allocated QueueNodes back to the global arena in bulk.
+ *
+ * This function returns multiple previously allocated QueueNodes back to the global
+ * arena in a single operation, making them available for future allocations. It uses
+ * atomic operations to ensure thread safety and handles contention by spinning until
+ * the nodes are successfully returned to the free list.
+ *
+ * @param __G Pointer to the global context.
+ * @param indices An array of indices of the QueueNodes to be freed.
+ * @param count The number of QueueNodes to be freed.
+ */
 static inline void node_free_bulk(GlobalContext *__G, const uint32_t *indices, uint32_t count) {
     if (__builtin_expect(count == 0, 0))
         return;
@@ -1579,7 +1614,6 @@ static inline void node_free_bulk(GlobalContext *__G, const uint32_t *indices, u
 #endif
     }
 }
-
 /*╭──────────────────────────────────────────────────────────────╮
   │ MPMC_ENQUEUE                                                 │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1630,20 +1664,32 @@ bool mpmc_enqueue(GlobalContext *__G, QueueNode *node, const char *path, size_t 
     atomic_thread_fence(memory_order_release);
     return true;
 }
-
+/**
+ * @brief Enqueue multiple QueueNodes into the MPMC ring buffer in bulk.
+ *
+ * This function attempts to enqueue multiple QueueNodes into the MPMC ring buffer
+ * in a single operation. It uses atomic operations to ensure thread safety and
+ * handles contention by spinning for a limited number of attempts before yielding
+ * the CPU. The function first allocates the required nodes, populates them, and
+ * then reserves the necessary ring slots for publishing.
+ *
+ * @param __G Pointer to the global context.
+ * @param __tl Pointer to the thread-local context containing the nodes to be enqueued.
+ * @return true if all nodes were successfully enqueued, false if there was not enough
+ *         space in the queue or if contention could not be resolved within the spin limit.
+ */
 bool mpmc_bulk_enqueue(GlobalContext *__G, ThreadLocal *__tl) {
     uint32_t count = __tl->stage_idx;
     if (__builtin_expect(count == 0, 0)) {
         return true;
     }
-
     uint32_t allocated_indices[STAGE_NODES];
     // 1. Atomically allocate all 'count' nodes in a single CAS (no rollback loop needed)
     if (__builtin_expect(!node_alloc_bulk(__G, count, allocated_indices), 0)) {
         return false;
     }
-
-    // 2. Populate nodes (purely thread-local writes, zero atomics/branches inside)
+    // 2. Populate nodes (purely thread-local writes, zero atomics/branches
+    // inside)
     for (uint32_t i = 0; i < count; i++) {
         uint32_t idx = allocated_indices[i];
         QueueNode *dst = &__G->queue[idx];
@@ -1681,12 +1727,10 @@ bool mpmc_bulk_enqueue(GlobalContext *__G, ThreadLocal *__tl) {
 bool mpmc_dequeue(GlobalContext *__G, uint32_t *q_pos) {
     uint32_t pos = atomic_load_explicit(&__G->dequeue_pos, memory_order_relaxed);
     int spin_count = 0;
-
     while (true) {
         if (__builtin_expect(atomic_load_explicit(&__G->shut_down, memory_order_relaxed), 0)) {
             return false;
         }
-
         RingSlot *slot = &__G->ring[pos & QUEUE_MASK];
         uint32_t seq = atomic_load_explicit(&slot->sequence, memory_order_acquire);
         intptr_t diff = (intptr_t)seq - (intptr_t)(pos + 1);
@@ -1705,7 +1749,6 @@ bool mpmc_dequeue(GlobalContext *__G, uint32_t *q_pos) {
             spin_count = 0;
             continue;
         }
-
         if (diff < 0) {
             uint32_t active_tasks = atomic_load_explicit(&__G->active_tasks, memory_order_acquire);
             if (__builtin_expect(active_tasks == 0, 0)) {
@@ -1953,6 +1996,8 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                         continue;
                     if (entry->d_name[1] == '.' && entry->d_name[2] == '\0')
                         continue;
+                    if (!__G->include_hidden)
+                        continue;
                 }
             }
             /*╭──────────────────────────────────────────────────────────────╮
@@ -1961,7 +2006,7 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
             bool need_metadata = (__G->follow_links && actual_type == DT_LNK);
             // Only evaluate the complex logging mask arrays if logging is
             // explicitly active
-            if (__G->f_logging, 1) {
+            if (__G->f_logging) {
                 if ((__G->file_level_mask & ll_t[CYCLE].bits) ||
                     (__G->disp_level_mask & ll_t[CYCLE].bits)) {
                     need_metadata = true;
@@ -2198,49 +2243,52 @@ int print_file(GlobalContext *__G, ThreadLocal *__tl) {
         //  Exclude files not owned by specified user
         if (__builtin_expect(__G->flags & LF_USER, 0)) {
             if (!__tl->sb_cached) {
-                if (stat(__tl->path, __tl->sb) == 0)
+                if (stat(__tl->path, __tl->sb) == 0) {
                     __tl->sb_cached = true;
+                    if (__tl->sb->st_uid != __G->user_id)
+                        break;
+                }
             }
-            if (!__tl->sb_cached || __tl->sb->st_uid != __G->user_id)
-                break;
         }
         if (__builtin_expect(__G->include_perms, 0)) {
-            if (!__tl->sb_cached && stat(__tl->path, __tl->sb) == 0)
+            if (!__tl->sb_cached && stat(__tl->path, __tl->sb) == 0) {
                 __tl->sb_cached = true;
-            if (!__tl->sb_cached)
-                break;
-            if ((__G->include_perms & LF_IRUSR) && !(__tl->sb->st_mode & S_IRUSR))
-                break;
-            else if ((__G->include_perms & LF_IWUSR) &&
-                     !(__tl->sb->st_mode & S_IWUSR))
-                break;
-            else if ((__G->include_perms & LF_IXUSR) &&
-                     !(__tl->sb->st_mode & S_IXUSR))
-                break;
-            else if ((__G->include_perms & LF_ISUID) &&
-                     !(__tl->sb->st_mode & S_ISUID))
-                break;
-            else if ((__G->include_perms & LF_ISGID) &&
-                     !(__tl->sb->st_mode & S_ISGID))
-                break;
+                if ((__G->include_perms & LF_IRUSR) && !(__tl->sb->st_mode & S_IRUSR))
+                    break;
+                else if ((__G->include_perms & LF_IWUSR) &&
+                         !(__tl->sb->st_mode & S_IWUSR))
+                    break;
+                else if ((__G->include_perms & LF_IXUSR) &&
+                         !(__tl->sb->st_mode & S_IXUSR))
+                    break;
+                else if ((__G->include_perms & LF_ISUID) &&
+                         !(__tl->sb->st_mode & S_ISUID))
+                    break;
+                else if ((__G->include_perms & LF_ISGID) &&
+                         !(__tl->sb->st_mode & S_ISGID))
+                    break;
+            }
         }
         if (__builtin_expect(__G->before, 0)) { // Last file modification
-            if (!__tl->sb_cached && stat(__tl->path, __tl->sb) == 0)
+            if (!__tl->sb_cached && stat(__tl->path, __tl->sb) == 0) {
                 __tl->sb_cached = true;
-            if (__tl->sb_cached && __tl->sb->st_mtime > __G->before)
-                break;
+                if (__tl->sb->st_mtime >= __G->before)
+                    break;
+            }
         }
         if (__builtin_expect(__G->after, 0)) { // Last file modification
-            if (!__tl->sb_cached && stat(__tl->path, __tl->sb) == 0)
+            if (!__tl->sb_cached && stat(__tl->path, __tl->sb) == 0) {
                 __tl->sb_cached = true;
-            if (__tl->sb_cached && __tl->sb->st_mtime < __G->after)
-                break;
+                if (__tl->sb->st_mtime <= __G->after)
+                    break;
+            }
         }
         if (__builtin_expect(__G->file_size_min, 0)) {
-            if (!__tl->sb_cached && stat(__tl->path, __tl->sb) == 0)
+            if (!__tl->sb_cached && stat(__tl->path, __tl->sb) == 0) {
                 __tl->sb_cached = true;
-            if (__tl->sb_cached && __tl->sb->st_size < __G->file_size_min)
-                break;
+                if (__tl->sb->st_size <= __G->file_size_min)
+                    break;
+            }
         }
         if (__builtin_expect(__G->only_errors, 0))
             break;
@@ -2671,32 +2719,36 @@ void log_write(const ll_e level, GlobalContext *__G, LogCtx *log_ctx, const char
     }
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │ MISCELANEOUS                                                 │
+  │ PARSE_LOCAL_DATETIME                                         │
   ╰──────────────────────────────────────────────────────────────╯*/
-/**
- * @brief Parse a local timestamp string into a time_t value.
- *
- * This function takes a string representation of a local timestamp in the format
- * "YYYY-MM-DDTHH:MM:SS" and attempts to parse it into a time_t value. The parsed
- * time is stored in the provided output pointer. If the parsing is successful,
- * the function returns true; otherwise, it returns false.
- *
- * @param s The input string containing the local timestamp to parse.
- * @param out Pointer to a time_t variable where the parsed time will be stored.
- * @return true if parsing was successful, false otherwise.
- */
-bool parse_local_timestamp(const char *s, time_t *out) {
+
+time_t parse_local_date_time(const char *s) {
     struct tm tmv;
     memset(&tmv, 0, sizeof tmv);
     tmv.tm_isdst = -1;
-    if (strptime(s, "%Y-%m-%dT%H:%M:%S", &tmv) == NULL)
-        return false;
-    time_t t = mktime(&tmv);
-    if (t == (time_t)-1)
-        return false;
-    *out = t;
-    return true;
+    char buf[100] = {'\0'};
+    time_t t = 0;
+    if (strptime(s, "%Y-%m-%dT%H:%M:%S", &tmv) == NULL) {
+        if (strptime(s, "%H:%M:%S", &tmv) == NULL) {
+            if (strptime(s, "%Y-%m-%d", &tmv) == NULL) {
+                return false;
+            } else {
+                tmv.tm_hour = 0;
+                tmv.tm_min = 0;
+                tmv.tm_sec = 0;
+            }
+        } else {
+            time_t now = time(NULL);
+            struct tm now_tm;
+            localtime_r(&now, &now_tm);
+            tmv.tm_year = now_tm.tm_year;
+            tmv.tm_mon = now_tm.tm_mon;
+            tmv.tm_mday = now_tm.tm_mday;
+        }
+    }
+    return mktime(&tmv);
 }
+
 /**
  * @brief Format a local timestamp into a string buffer.
  *
@@ -3025,9 +3077,6 @@ bool is_valid_regex(const char *pattern) {
         return true;
     return false;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ DIRCOLORS                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /*╭──────────────────────────────────────────────────────────────╮
   │ PARSE_DIR_COLORS                                             │
   ╰──────────────────────────────────────────────────────────────╯*/

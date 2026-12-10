@@ -654,7 +654,7 @@ char *path_data_init(GlobalContext *__G, LogCtx *log_ctx);
 void path_data_destroy(GlobalContext *__G);
 size_t flush_ch(GlobalContext *__G, ThreadLocal *__tl);
 void iso8601_timestamp(GlobalContext *__G, LogCtx *log_ctx);
-bool parse_local_timestamp(const char *s, time_t *out);
+time_t parse_local_date_time(const char *s);
 char *format_local_timestamp(time_t t, char *buf, size_t n);
 bool expand_tilde(char *str, uint path_maxlen);
 char *rep_substring(const char *org_s, const char *tgt_s, const char *rep_s);
