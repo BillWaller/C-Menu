@@ -87,6 +87,13 @@ log_level ll_t[] = {
 };
 const char *tss_s[] = {TIMESTAMP_STYLE(AS_STRINGS)};
 const char *sgr_s[] = {ANSI_COLOR_LIST(AS_STRINGS)};
+/**
+ * @brief ANSI color codes for terminal output.
+ *
+ * This array defines the ANSI color codes for various colors used in terminal
+ * output. Each index corresponds to a specific color, and the value at that
+ * index is the ANSI escape code for that color.
+ */
 const char *sgr_c[] = {
     [BLACK] = "\033[30m",
     [RED] = "\033[31m",
@@ -670,9 +677,8 @@ int main(int argc, char **argv) {
         __G->dir_code_len = strlen(__G->dc.di);
     }
     /*╭──────────────────────────────────────────────────────────────╮
-      │ DETERMINE OUTPUT TYPE                                        │
+      │ DETERMINE OUTPUT TYPE AND SET FAST_OUTPUT                    │
       ╰──────────────────────────────────────────────────────────────╯*/
-
     __G->fast_output = true;
     if (__G->when_fast_output == 'A')
         __G->fast_output = true;
@@ -700,8 +706,11 @@ int main(int argc, char **argv) {
             __G->fast_output = false;
     }
     termination_status = TS_SUCCESS;
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ RUN_LF OR SORT_LF_OUTPUT                                     │
+      ╰──────────────────────────────────────────────────────────────╯*/
     if (!__G->sort) {
-        init_lf(__G, argc, argv);
+        run_lf(__G, argc, argv);
     } else
         termination_status = sort_lf_output(__G, argc, argv);
     if (__G->count) {
@@ -722,12 +731,11 @@ int main(int argc, char **argv) {
     exit(termination_status);
 }
 /**
- * @brief Sorts the output of the file finder using the system's sort command.
+ * @brief Sorts the output of the program using an external sort command.
  *
- * This function sets up a pipeline to sort the output of the file finder. It
- * forks a child process to execute the sort command, while the parent process
- * continues to generate the output. The sorted output is then displayed to the
- * user.
+ * This function sets up a pipeline to sort the output of the program using
+ * an external sort command. It forks a child process to execute the sort
+ * command and redirects the output of the main program to the sort command.
  *
  * @param __G Pointer to the GlobalContext structure containing configuration
  *            and state information.
@@ -735,10 +743,12 @@ int main(int argc, char **argv) {
  * @param argv An array of strings representing the arguments to be passed to
  *             the sort command.
  *
- * @return Returns 0 on success, or an error code on failure.
+ * @return Returns 0 on success, or a non-zero value on failure.
  */
 int sort_lf_output(GlobalContext *__G, int argc, char **argv) {
-
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ PREPARE EXTERNAL COMMAND FOR EXECUTION                       │
+      ╰──────────────────────────────────────────────────────────────╯*/
     char *eargv[MAX_ARGS];
     int eargc = 0;
     char arg_str[6][64] = {{0}};
@@ -766,7 +776,9 @@ int sort_lf_output(GlobalContext *__G, int argc, char **argv) {
         eargv[i] = arg_str[i];
     eargv[eargc] = nullptr;
     setenv("LC_ALL", "C", 1); // Set locale to C for consistent sorting
-
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ FORK AND EXECVP EXTERNAL COMMAND AS RECEIVER                 │
+      ╰──────────────────────────────────────────────────────────────╯*/
     int wstatus;
     int fds[2];
     pipe(fds); // Create the pipes
@@ -786,7 +798,10 @@ int sort_lf_output(GlobalContext *__G, int argc, char **argv) {
     dup2(fds[1], STDOUT_FILENO);         // Clone write pipe to STDOUT_FILENO
     stdout = fdopen(STDOUT_FILENO, "w"); // Reopen STDOUT as a stream
     setvbuf(stdout, NULL, _IOLBF, 0);    //  line buffering
-    init_lf(__G, argc, argv);
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ RUN_LF AS PROVIDER FOR SORT                                  │
+      ╰──────────────────────────────────────────────────────────────╯*/
+    run_lf(__G, argc, argv);
     fclose(stdout);
     close(fds[1]);
     wait(&wstatus);
@@ -942,7 +957,7 @@ void debug_out(GlobalContext *__G, int argc, char **argv) {
     return;
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │ INIT_LF                                                      │
+  │ RUN_LF                                                       │
   ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @brief Initializes the lf program, including regex compilation, logging, and
@@ -953,13 +968,10 @@ void debug_out(GlobalContext *__G, int argc, char **argv) {
  * @param argv Argument vector from the command line.
  * @return true if initialization is successful, false otherwise.
  */
-bool init_lf(GlobalContext *__G, int argc, char **argv) {
+bool run_lf(GlobalContext *__G, int argc, char **argv) {
     if (__G->disp_level_mask || __G->file_level_mask)
         __G->f_logging = true;
 
-    /*╭──────────────────────────────────────────────────────────────╮
-      │                                                              │
-      ╰──────────────────────────────────────────────────────────────╯*/
     LogCtx x_log_ctx = {
         .start_nsec = 0,
         .start_sec = 0,
@@ -972,6 +984,9 @@ bool init_lf(GlobalContext *__G, int argc, char **argv) {
         __G->suppress_types = __G->include_types ^ 0xff;
     __G->include_hidden = !(__G->flags & LF_HIDE);
     int reti = 0;
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ REGULAR EXPRESSION SETUP                                     │
+      ╰──────────────────────────────────────────────────────────────╯*/
     __G->reg_flags = REG_EXTENDED;
     if (__G->ignore_case)
         __G->reg_flags |= REG_ICASE;
@@ -1163,7 +1178,15 @@ void global_arena_destroy(GlobalContext *__G) {
         return;
     munmap(__G->arena, __G->arena_bytes);
 }
-
+/**
+ * @brief Lock a futex.
+ *
+ * This function attempts to lock a futex by atomically changing its value from
+ * 0 to 1. If the futex is already locked (value is 1), it marks it as contended
+ * (value 2) and waits for it to become available using the FUTEX_WAIT syscall.
+ *
+ * @param futex Pointer to the atomic uint32_t representing the futex.
+ */
 static inline void futex_lock(_Atomic uint32_t *futex) {
     uint32_t c = 0;
     // Fast path: uncontended lock (0 -> 1), zero syscalls
@@ -1180,7 +1203,17 @@ static inline void futex_lock(_Atomic uint32_t *futex) {
         c = atomic_exchange_explicit(futex, 2, memory_order_acquire);
     }
 }
-
+/**
+ * @brief Unlock a futex.
+ *
+ * This function unlocks a futex by decrementing its value. If the previous
+ * value was 1, it indicates that no other threads were waiting, and the
+ * function returns without making a syscall. If the previous value was not 1,
+ * it sets the futex to 0 and wakes up one waiting thread using the FUTEX_WAKE
+ * syscall.
+ *
+ * @param futex Pointer to the atomic uint32_t representing the futex.
+ */
 static inline void futex_unlock(_Atomic uint32_t *futex) {
     // Fast path: if state was 1, nobody was waiting; skip FUTEX_WAKE syscall
     if (atomic_fetch_sub_explicit(futex, 1, memory_order_release) != 1) {
@@ -1188,7 +1221,19 @@ static inline void futex_unlock(_Atomic uint32_t *futex) {
         syscall(SYS_futex, futex, FUTEX_WAKE | FUTEX_PRIVATE_FLAG, 1, NULL, NULL, 0);
     }
 }
-
+/**
+ * @brief Write the entire buffer to stdout with locking.
+ *
+ * This function writes the entire buffer to stdout using a direct write()
+ * call. It uses a futex for locking to ensure that only one thread can write
+ * to stdout at a time, preventing interleaved output from multiple threads.
+ * It ensures that all bytes are written, handling partial writes and
+ * interruptions.
+ *
+ * @param __G Pointer to the global context containing the output futex.
+ * @param buf Pointer to the buffer containing data to be written.
+ * @param len The length of the buffer in bytes.
+ */
 static inline void write_all_stdout(GlobalContext *__G, const char *buf, size_t len) {
     if (len == 0)
         return;
@@ -1207,6 +1252,18 @@ static inline void write_all_stdout(GlobalContext *__G, const char *buf, size_t 
 
     futex_unlock(&__G->output_futex);
 }
+/**
+ * @brief Write the entire buffer to stdout without locking.
+ *
+ * This function writes the entire buffer to stdout using a direct write()
+ * call. It does not use any locking mechanism, making it suitable for
+ * scenarios where thread safety is not a concern. It ensures that all bytes
+ * are written, handling partial writes and interruptions.
+ *
+ * @param __G Pointer to the global context (unused).
+ * @param buf Pointer to the buffer containing data to be written.
+ * @param len The length of the buffer in bytes.
+ */
 static inline void fast_write_all_stdout(GlobalContext *__G, const char *buf, size_t len) {
     if (len == 0)
         return;

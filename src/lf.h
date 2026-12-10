@@ -633,7 +633,7 @@ void coders_timestamp(LogCtx *log_ctx);
 void initialize_timer(GlobalContext *__G, LogCtx *log_ctx);
 void initialize_thread_timer(GlobalContext *__G, LogCtx *log_ctx);
 void debug_out(GlobalContext *__G, int, char **);
-bool init_lf(GlobalContext *__G, int, char **);
+bool run_lf(GlobalContext *__G, int, char **);
 int sort_lf_output(GlobalContext *__G, int, char **);
 void *worker(void *arg);
 void *finder(GlobalContext *__G, ThreadLocal *__tl);
