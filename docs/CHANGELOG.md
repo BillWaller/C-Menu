@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-09T21:36:03-06:00* - DOCUMENTATION UPDATES 
+
+*2026-12-09T18:41:58-06:00* - Update CHANGELOG.md 
+
 *2026-12-09T18:41:33-06:00* - FIXES: #1103 in lf, there was a problem in the after and before date options. That has been fixed and tested. The full date time format conforms to the ISO 8601 standard, which is YYYY-MM-DDTHH:MM:SS. To make the date options more user friendly. Only the date may be specified in (YY-MM-DD) format, and the time will default to 00:00:00. Only the time may be specified in (HH:MM:SS) format, and the current date (in local time) will be used. NOTE: Over the past few months, C-Menu has been massively re-factored to accommodate pluggable user interfaces like NCurses, Notcurses, and SDL. The core logic of lf has been re-engineered to use an atomic lock-free ring buffer with spin locks and arena memory allocation, which has greatly improved performance and stability. That resulted in the recent outcropping of bugs, which has and will continue to be aggressively addressed. Not only is the codebase more maintainable and easier to work with, it can scale. 
 
 *2026-12-09T13:18:20-06:00* - Update CHANGELOG.md 
