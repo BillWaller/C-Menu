@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-10T16:00:30-06:00* - DOCUMENTATION UPDATES 
+
+*2026-12-10T12:49:52-06:00* - Update CHANGELOG.md 
+
 *2026-12-10T12:49:22-06:00* - FIX: lf was not suppressing hidden files by default. Now it does. 
 
 *2026-12-10T11:18:36-06:00* - Update CHANGELOG.md 
