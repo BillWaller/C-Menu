@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-10T19:17:25-06:00* - FIXES: The Notcurses UI had an issue that was causing a core dump when View was called as a subprocess to Pick. notcurses_stop was being called before a fork/exec. When the subprocess returned from the exec, the Notcurses context was no longer valid, causing a core dump. It wasn't a difficult problem to fix, but it took a while to track it down. The fix is to not call notcurses_stop before a fork/exec, and to ensure that the Notcurses context is valid when the subprocess returns. There was a separate issue with the windowed version of View failing to scroll properly. The code line that enabled scrolling for the PAD had been commented out, and sure enough, it was also causing the same problem in the NCurses version of View. One fix, two interfaces fixed. 
+
+*2026-12-10T16:00:40-06:00* - Update CHANGELOG.md 
+
 *2026-12-10T16:00:30-06:00* - DOCUMENTATION UPDATES 
 
 *2026-12-10T12:49:52-06:00* - Update CHANGELOG.md 
