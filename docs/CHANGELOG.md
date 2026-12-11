@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-10T20:48:32-06:00* - DOCUMENTATION UPDATES 
+
+*2026-12-10T19:49:16-06:00* - Update CHANGELOG.md 
+
 *2026-12-10T19:44:58-06:00* - FIX: A debugging version of lfsort was left in the C-Menu/src and was installed in the C-Menu/bin directory. This version of lfsort included both a sortable, and a non-sortable version of lf's output which could be confusing to users. The debugging version of lfsort in the C-Menu/src directory has been replaced by the Release version. 
 
 *2026-12-10T19:38:12-06:00* - Update CHANGELOG.md 
