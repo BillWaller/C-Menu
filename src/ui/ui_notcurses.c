@@ -28,7 +28,7 @@ UiPair *ui_pair;
 UiColor *ui_color;
 UiSurface *stdsfc;
 uint LINES, COLS;
-UiRuntime *ui;
+// UiRuntime *ui;
 UiConfig *ui_config;
 UiSurface *ui_surface[UI_SFC_MAX];
 UiCell bkgd_cell;
@@ -423,7 +423,7 @@ int ui_surface_addwin(UiSurface *s, ss_t w, ss_t p, uint lines, uint cols, uint 
  * If the provided pointer is NULL, the function does nothing.
  */
 void ui_endwin() {
-    ui_shutdown();
+    // ui_shutdown();
 }
 /** @brief Shutdown the UI runtime and free all associated resources.
  *

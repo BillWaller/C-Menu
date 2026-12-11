@@ -1658,6 +1658,7 @@ void scroll_next(View *view, uint n) {
             view->cury = view->scroll_lines - scroll_this_line;
             ui_cursor_move(sfc, PAD, view->cury, 0);
             display_line(view);
+            ui_render();
             if (scroll != 0)
                 ln_no++;
         }
@@ -1681,6 +1682,8 @@ void scroll_next(View *view, uint n) {
                 if (view->f_ln)
                     ui_wscrl(sfc, LNNO, n);
                 ui_wscrl(sfc, PAD, n);
+                ui_render();
+                pad_refresh(view);
                 if (n < view->scroll_lines)
                     view->cury = view->scroll_lines - n;
             }
@@ -1700,6 +1703,7 @@ void scroll_next(View *view, uint n) {
             fmt_line(view);
             ui_cursor_move(sfc, PAD, view->cury, 0);
             display_line(view);
+            ui_render();
             if (view->cury == view->scroll_lines)
                 break;
         }

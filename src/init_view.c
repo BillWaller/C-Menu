@@ -46,7 +46,6 @@ ViewStack view_stack;
    @endverbatim
  */
 int init_view_full_screen(Init *init) {
-    fprintf(stderr, "init_view_full_screen\n");
     View *view = init->view;
     view->f_full_screen = true;
     view_calc_full_screen_dimensions(init);
@@ -81,7 +80,7 @@ int init_view_full_screen(Init *init) {
         view->smincol = 0;
     }
     // ------------------------------------------------
-    mousemask(0, NULL);
+    ui_mousemask(0);
     return 0;
 }
 /** @brief Resize the full screen view and its components.
@@ -211,7 +210,7 @@ int init_view_boxwin(Init *init) {
         view->smaxrow = view->lines - 1;
         view->smaxcol = view->cols - 1;
     }
-    // ui_scrollok(view->sfc, PAD, true)
+    ui_scrollok(view->sfc, PAD, true);
     //
 #ifdef DEBUG_Z_STACK
     ui_bkgd(view->sfc, PAD, &cell_yellow_bg);
@@ -219,7 +218,7 @@ int init_view_boxwin(Init *init) {
     ui_mvwaddstr(view->sfc, PAD, 1, 1, "-- PAD --");
 #endif
     ui_render();
-    mousemask(0, NULL);
+    ui_mousemask(0);
     return (0);
 }
 //------------------------------------------------------------------------------
@@ -352,7 +351,7 @@ int view_init_input(Init *init, char *file_name) {
             ui_perror(_("pipe(pipe_fd) failed in init_view"));
             return -1;
         }
-        endwin();
+        ui_endwin();
         if ((pid = fork()) == -1) {
             ui_perror(_("fork() failed in init_view"));
             return -1;

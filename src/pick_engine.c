@@ -903,9 +903,9 @@ int picker(Init *init, char *field) {
     char tmp_str[MAXLEN];
 
 #ifdef UAL_UI
-    ui_mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION);
+    ui_mousemask(BUTTON1_CLICKED);
 #else
-    ui_mice_enable(0);
+    ui_mice_enable(NCMICE_BUTTON_EVENT);
 #endif
     f_insert = false;
 

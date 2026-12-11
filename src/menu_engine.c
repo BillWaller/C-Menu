@@ -134,9 +134,9 @@ unsigned int menu_cmd_processor(Init *init) {
     ui_keypad(sfc, WIN, true);
     ui_scrollok(sfc, WIN, false);
 #ifdef UAL_UI
-    ui_mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION);
+    ui_mousemask(BUTTON1_CLICKED);
 #else
-    ui_mice_enable(NCMICE_ALL_EVENTS);
+    ui_mice_enable(NCMICE_BUTTON_EVENT);
 #endif
     UiEvent event;
     // Highlight the currently selected menu choice
