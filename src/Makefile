@@ -78,7 +78,7 @@ MANPAGES:=cmenu.1.gz form.1.gz pick.1.gz view.1.gz lf.1.gz rsh.1.gz whence.1.gz
 
 OTHER:=CMenu.conf
 
-LIB_SRCS=dwin.c futil.c scriou.c exec.c sig.c
+LIB_SRCS=futil.c scriou.c exec.c sig.c
 ifeq ($(UI), -DUAL_UI)
 	LIB_SRCS+=ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c \
 		ui/ui_common.c ui/ui_layout.c
@@ -328,6 +328,7 @@ install:
 	install -CDp form.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp pick.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp whence.1.gz	-t $(INSTALL_MAN_DIR)
+	./chkinst
 	./manifest.sh
 ifeq ($(DISPLAY_MANIFEST), 1)
 	cat manifest.txt

@@ -478,6 +478,9 @@ parse_opt(int key, char *arg, struct argp_state *state) {
 static struct argp argp = {options, parse_opt, args_doc, doc,
                            nullptr, nullptr, nullptr};
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ MAPP_INITIALIZATION                                          │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Main initialization function for MAPP - Menu Application
     @ingroup init
     @param init - pointer to Init struct to be initialized
@@ -615,12 +618,18 @@ void mapp_initialization(Init *init, int argc, char **argv) {
    values from the options and handles any special flags for dumping or
    writing configuration.
  */
+/*╭──────────────────────────────────────────────────────────────╮
+  │ PARSE_OPT_ARGS                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
 int parse_opt_args(Init *init, int argc, char **argv) {
     init->argc = destroy_argv(init->argc, init->argv);
     argp_parse(&argp, argc, argv, 0, 0, init);
     return 0;
 }
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ ZERO_OPT_ARGS                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize optional arguments in the Init struct to default
    values
     @ingroup init
@@ -655,6 +664,9 @@ void zero_opt_args(Init *init) {
     init->in_spec[0] = '\0';
     init->out_spec[0] = '\0';
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ PROCESS_CONFIG_FILES                                         │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief parse the configuration file specified in init->minitrc and set
    Init struct values accordingly
     @ingroup init
@@ -686,7 +698,22 @@ int process_config_files(Init *init) {
     rc = process_config_file(config_file_name, init);
     return rc;
 }
-
+/*╭──────────────────────────────────────────────────────────────╮
+  │ PROCESS_CONFIG_FILE                                          │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief parse the configuration file specified in config_file_name and set
+   Init struct values accordingly
+    @ingroup init
+    @param config_file_name - path to the configuration file to be parsed
+    @param init - pointer to Init struct to be populated with option values
+    @returns 0 on success, -1 on failure
+    @details Lines beginning with '#" are comments, discard.
+    Copy line to tmp_str removing quotes, spaces, semicolons, and
+   newlines.
+    Record structure is "parse key=value pairs".
+    Skip lines without '='.
+    Set init struct values based on key.
+    Skip unknown keys. */
 int process_config_file(char *config_file_name, Init *init) {
     char include_file_name[MAXLEN];
     char tmp_str[MAXLEN];
@@ -1138,6 +1165,9 @@ int process_config_file(char *config_file_name, Init *init) {
     (void)fclose(config_fp);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ WRITE_CONFIG                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Write the current configuration to a file specified in
    init->minitrc
     @ingroup init
@@ -1404,6 +1434,9 @@ int write_config(Init *init) {
     ui_perror(tmp_str);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ PRINT_ARGP_DOC                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
 void print_argp_doc(FILE *minitrc_fp, char *config_s, char *key) {
     char comment[MAXLEN];
     comment[0] = '\0';
@@ -1412,6 +1445,9 @@ void print_argp_doc(FILE *minitrc_fp, char *config_s, char *key) {
     else
         (void)fprintf(minitrc_fp, "%-34s #\n", config_s);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ DERIVE_FILE_SPEC                                             │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Derive full file specification from directory and file name
     @ingroup init
     @param file_spec - output full file specification
@@ -1451,6 +1487,9 @@ bool derive_file_spec(char *file_spec, char *dir, char *file_name) {
     strnz__cat(file_spec, file_name, MAXLEN - 1);
     return true;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ DISPLAY_VERSION                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display the version information of the application
     @ingroup init
     @details The version information is defined in the mapp_version variable
@@ -1460,6 +1499,9 @@ void display_version() {
     fprintf(stdout, "\nC-Menu %s\n", CM_VERSION);
     fprintf(stdout, "C version: %ld\n", __STDC_VERSION__);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ OPT_PRT_CHAR                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Print an option and its value in a formatted manner
     @ingroup init
     @param o - option flag (e.g., "-a:")
@@ -1470,6 +1512,9 @@ void display_version() {
 void opt_prt_char(const char *o, const char *name, const char *value) {
     fprintf(stdout, "%3s %-15s: %s\n", o, name, value);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ OPT_PRT_STR                                                  │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Print an option and its value in a formatted manner for integer
    values
     @ingroup init
@@ -1481,6 +1526,9 @@ void opt_prt_char(const char *o, const char *name, const char *value) {
 void opt_prt_str(const char *o, const char *name, const char *value) {
     fprintf(stdout, "%3s %-15s: %s\n", o, name, value);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ OPT_PRT_INT                                                  │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Print an option and its value in a formatted manner for integer
    values
     @ingroup init
@@ -1492,6 +1540,9 @@ void opt_prt_str(const char *o, const char *name, const char *value) {
 void opt_prt_int(const char *o, const char *name, int value) {
     fprintf(stdout, "%3s %-15s: %d\n", o, name, value);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ OPT_PRT_DOUBLE                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Print an option and its value in a formatted manner for double
    values
     @ingroup init
@@ -1503,6 +1554,9 @@ void opt_prt_int(const char *o, const char *name, int value) {
 void opt_prt_double(const char *o, const char *name, double value) {
     fprintf(stdout, "%3s %-15s: %0.2f\n", o, name, value);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ OPT_PRT_BOOL                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Print an option and its value in a formatted manner for boolean
    values
     @ingroup init

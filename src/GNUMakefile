@@ -66,7 +66,7 @@ MANPAGES:=cmenu.1.gz lf.1.gz rsh.1.gz
 
 OTHER:=CMenu.conf
 
-LIB_SRCS=dwin.c futil.c scriou.c exec.c sig.c
+LIB_SRCS=futil.c scriou.c exec.c sig.c
 ifeq ($(UI), "-DUAL_UI")
 	LIB_SRCS+=ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c \
 		ui/ui_common.c ui/ui_layout.c
@@ -217,7 +217,7 @@ clean:
 	rm -rf $(BINEXES) $(CFLOW_OUTPUT) .user_id .group_id core scan-build* \
 	CMenu.conf manifest.txt manifest.ls perf.* x xx* *.[aeos] *.diff *.so \
 	*.cflow *.gc.. *.out *.1 *.1.gz CMakeFiles cmake_install.cmake \
-   	CMakeCache.txt CMakefile CMAKE_BUILD_TYPE=Debug gdb.log ui/*.o \
+	   	CMakeCache.txt CMakefile CMAKE_BUILD_TYPE=Debug gdb.log ui/*.o \
 	conformance_ncurses conformance_notcurses
 
 conformance_test: ui/ui_conformance_test.c
@@ -246,7 +246,7 @@ helgrind: lf
 valgrind: menu
 	valgrind -v \
 		--tool=memcheck \
-    	--log-file=valgrind.out \
+	    	--log-file=valgrind.out \
 		--leak-check=full \
 		--show-leak-kinds=definite \
 		--show-reachable=no \

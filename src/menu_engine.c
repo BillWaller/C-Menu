@@ -24,6 +24,9 @@
 unsigned int menu_engine(Init *);
 unsigned int menu_cmd_processor(Init *);
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ MENU_ENGINE                                                  │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief The main loop of the menu system.
    @ingroup menu_engine
    @param init A pointer to an Init structure containing initialization data for
@@ -107,6 +110,9 @@ unsigned int menu_engine(Init *init) {
     destroy_menu(init);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ MENU_CMD_PROCESSOR                                           │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Processes user input for the menu system.
    @ingroup menu_engine
    @param init A pointer to an Init structure containing initialization data

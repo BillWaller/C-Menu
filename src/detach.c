@@ -30,6 +30,9 @@
 
 int fork_detach_execvp(char **eargv);
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORK_DETACH_EXECVP                                           │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Fork, set new session ID, close files, and execute detached command
     @ingroup exec
     @param eargv - array of arguments for the command to execute

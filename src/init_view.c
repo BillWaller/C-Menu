@@ -31,6 +31,9 @@ void view_boxwin_resize(Init *);
 
 ViewStack view_stack;
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ INIT_VIEW_FULL_SCREEN                                        │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize C-Menu View in full screen mode.
     @ingroup init_view
    @param init Pointer to the Init structure containing view settings.
@@ -83,6 +86,10 @@ int init_view_full_screen(Init *init) {
     ui_mousemask(0);
     return 0;
 }
+
+/*╭──────────────────────────────────────────────────────────────╮
+  │ VIEW_FULL_SCREEN_RESIZE                                      │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Resize the full screen view and its components.
     @ingroup window_support
     @param init Pointer to the Init structure containing view settings.
@@ -100,6 +107,9 @@ void view_full_screen_resize(Init *init) {
     ui_render();
     init_view_full_screen(init);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ VIEW_CALC_FULL_SCREEN_DIMENSIONS                             │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Calculate the dimensions for full screen mode.
     @ingroup init_view
     @details This function calculates the dimensions for the full screen mode of
@@ -135,6 +145,10 @@ void view_calc_full_screen_dimensions(Init *init) {
     view->ln_no = view->page_top_ln_no + view->scroll_lines;
     view->page_bot_ln_no = view->ln_no;
 }
+
+/*╭──────────────────────────────────────────────────────────────╮
+  │ INIT_VIEW_BOXWIN                                             │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize the C-Menu View in box window mode.
     @ingroup init_view
     @param init Pointer to the Init structure containing view settings.
@@ -221,6 +235,9 @@ int init_view_boxwin(Init *init) {
     ui_mousemask(0);
     return (0);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ VIEW_BOXWIN_RESIE                                            │
+  ╰──────────────────────────────────────────────────────────────╯*/
 //------------------------------------------------------------------------------
 /** @brief Resize the current window and its box
     @ingroup window_support
@@ -235,6 +252,9 @@ void view_boxwin_resize(Init *init) {
     ui_border_title(init->view->sfc, BOX, init->view->title);
     // initialize_line_table(init->view);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ VIEW_CALC_BOXWIN_DIMENSIONS                                  │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Calculate the dimensions and position of the box window for C-Menu
    View.
     @ingroup init_view
@@ -320,6 +340,9 @@ void view_calc_boxwin_dimensions(Init *init) {
 
 #endif
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ VIEW_INIT_INPUT                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize the input for the C-Menu View.
     @ingroup init_view
     @param init Pointer to the Init structure containing view settings.

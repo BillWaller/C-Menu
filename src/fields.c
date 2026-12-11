@@ -35,6 +35,9 @@ char ff_tbl[][26] = {_("string"), _("decimal_int"), _("hex_int"), _("float"), _(
    the field, tabbing to the next field, or breaking out of the input loop.
  */
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FIELD_EDITOR                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Accept input for a field
     @ingroup field_editor
      @param form Pointer to Form structure
@@ -335,6 +338,9 @@ int field_editor(Form *form) {
     }
 }
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │                                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display field n
     @ingroup field_editor
     @param form Pointer to Form structure
@@ -352,10 +358,26 @@ int form_display_field_n(Form *form, uint n) {
     form->fidx = fidx;
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │                                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Display a field at a specific position
+    @ingroup field_editor
+    @param cmplx_buf Pointer to UiCell buffer containing the field content
+    @param y Y-coordinate for display
+    @param x X-coordinate for display
+    @details This function displays the content of a field represented by the
+   cmplx_buf at the specified (y, x) coordinates on the UI surface. It uses the
+   ui_mvwadd_wchstr() function to render the complex character string in the
+   window.
+ */
 void display_field(UiCell *cmplx_buf, uint y, uint x) {
     UiSurface *sfc = ui_surface[sfc_ptr];
     ui_mvwadd_wchstr(sfc, WIN, y, x, cmplx_buf);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORM_DISPLAY_FIELD                                           │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display current field
     @ingroup field_editor
     @param form Pointer to Form structure
@@ -385,6 +407,20 @@ int form_display_field(Form *form) {
     ui_render();
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORM_DISPLAY_ACCEPT_FIELD                                    │
+  ╰──────────────────────────────────────────────────────────────╯*/
+
+/** @brief Display current field's accept string
+    @ingroup field_editor
+    @param form Pointer to Form structure
+    @return 0 on success, non-zero on error
+    @details This function displays the current field's accept string based on
+   the form's current field index (fidx). It retrieves the line and column
+   information for the current field and displays the accept_s string. The
+   function ensures that the accept string is displayed correctly within the
+   form's window and refreshes the display to show the updated content.
+ */
 int form_display_accept_field(Form *form) {
     UiSurface *sfc = ui_surface[sfc_ptr];
     uint y = form->field[form->fidx]->line;
@@ -402,6 +438,9 @@ int form_display_accept_field(Form *form) {
     ui_render();
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORM_FMT_FIELD                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Format field according to its format type
     @ingroup field_editor
     @param form Pointer to Form structure
@@ -536,6 +575,9 @@ int form_fmt_field(Form *form, char *s) {
     left_justify(accept_s);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORM_VALIDATE_FIELD                                          │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Validate current field based on flags
     @ingroup field_editor
     @param form Pointer to Form structure
@@ -562,6 +604,9 @@ int form_validate_field(Form *form) {
     }
     return (0);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ LEFT_JUSTIFY                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Left justify string by removing leading spaces
     @ingroup field_editor
     @param s String to left justify
@@ -571,6 +616,9 @@ int form_validate_field(Form *form) {
    leading spaces. The resulting string is null-terminated.
  */
 void left_justify(char *s) { trim(s); }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ RIGHT_JUSTIFY                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Right justify string by removing trailing spaces and adding leading
     @ingroup field_editor
    spaces
@@ -598,6 +646,9 @@ void right_justify(char *s, uint fl) {
         *(--d) = ' ';
     }
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ IS_VALID_DATE                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Check if a given date is valid, including leap years
     @ingroup field_editor
     @param yyyy Year
@@ -619,6 +670,9 @@ bool is_valid_date(uint yyyy, uint mm, uint dd) {
         return false;
     return true;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ IS_VALID_TIME                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Check if a given time is valid
     @ingroup field_editor
     @param hh Hour
@@ -635,6 +689,9 @@ bool is_valid_time(uint hh, uint mm, uint ss) {
         return false;
     return true;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ NUMERIC                                                      │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Extract numeric characters from source string to destination string
     @ingroup field_editor
     @param d Destination string

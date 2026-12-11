@@ -85,12 +85,18 @@ int main(int argc, char **argv) {
     exit(EXIT_SUCCESS);
 }
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ CMENU_SHUTDOWN                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
 void cmenu_shutdown(Init *init) {
     destroy_view(init);
     ui_shutdown();
     destroy_init(init);
 }
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ CMENU_ABEND                                                  │
+  ╰──────────────────────────────────────────────────────────────╯*/
 void cmenu_abend(Init *init, int ec, char *s) {
     cmenu_shutdown(init);
     restore_shell_tioctl();

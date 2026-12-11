@@ -76,11 +76,11 @@ file (GLOB SOURCES "*.c" "ui/ui_*.c")
 
 # Pre-declare target shared library
 if(UI STREQUAL "NOTCURSES_UI")
-    add_library(cm SHARED dwin.c exec.c futil.c scriou.c sig.c
+    add_library(cm SHARED exec.c futil.c scriou.c sig.c
         ui/ui_notcurses.c ui/ui_notcurses_draw.c ui/ui_notcurses_input.c
         ui/ui_common.c)
 else()
-    add_library(cm SHARED dwin.c exec.c futil.c scriou.c sig.c
+    add_library(cm SHARED exec.c futil.c scriou.c sig.c
         ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c
         ui/ui_common.c)
 endif()
@@ -304,7 +304,7 @@ if(GETTEXT_FOUND)
         ${PROJECT_SOURCE_DIR}/stripansi.c
         ${PROJECT_SOURCE_DIR}/whence.c
         ${COMMON_SRCS}
-        dwin.c exec.c futil.c scriou.c sig.c
+        exec.c futil.c scriou.c sig.c
         ui/ui_notcurses.c ui/ui_notcurses_draw.c ui/ui_notcurses_input.c
         ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c
         ui/ui_layout.c ui/ui_common.c

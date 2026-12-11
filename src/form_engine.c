@@ -49,6 +49,9 @@ int form_engine(Init *);
 uint form_yx_to_fidx(Form *, uint, uint);
 void mk_filler(char *, uint);
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ INIT_FORM                                                    │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize form data structure and parse description file
     @ingroup form_engine
     @param init A pointer to the Init structure containing form data and state.
@@ -97,6 +100,9 @@ int init_form(Init *init, int argc, char **argv, uint begy, uint begx) {
     destroy_form(init);
     return rc;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORM_ENGINE                                                  │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Form main processing loop
     @ingroup form_engine
     @param init A pointer to the Init structure containing form data and state.
@@ -214,6 +220,9 @@ int form_engine(Init *init) {
     }
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORM_POST                                                    │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Handle post-processing after field entry, allowing user to edit data,
     execute a provider command, or write data to an output file.
     @ingroup form_engine
@@ -280,6 +289,9 @@ int form_post(Init *init) {
     return rc;
 }
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORM_PROCESS                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Handle integration with a getter program which will provide field
    data.
     @ingroup form_engine
@@ -453,6 +465,9 @@ int form_process(Init *init) {
     form->chyron->key[5]->active = false; // F5 Edit
     return rc;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FIELD_NAVIGATOR                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Handle user input for field entry, allowing navigation between fields
     and looping until an exit action is selected.
     @ingroup form_engine
@@ -518,6 +533,9 @@ uint form_yx_to_fidx(Form *form, uint y, uint x) {
     return -1; // No field found at the given coordinates
 }
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ DISPLAY_FORM                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display the form on the screen, including text elements and fields,
     and set up the form window based on the form configuration.
     @ingroup form_engine
@@ -575,6 +593,9 @@ unsigned int display_form(Init *init) {
     form_display_fields(form);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORM_DISPLAY_FIELDS                                          │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display form fields on the screen, populating field values and
     formatting them according to the form configuration.
     @ingroup form_engine
@@ -634,6 +655,9 @@ void form_display_fields(Form *form) {
     }
     return;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORM_PARSE_DESC                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Parse the form description file to populate the Form data
    structure with field definitions, text elements, and other configuration
    specified in the description file.
@@ -855,6 +879,9 @@ int form_parse_desc(Form *form) {
     }
     return (0);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORM_READ_DATA                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Read initial data for form fields from a specified input source,
    such as a file or standard input, and populate the form fields with the
    data.
@@ -900,6 +927,9 @@ int form_read_data(Form *form) {
     }
     return (0);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORM_EXEC_CMD                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Execute a command specified in the form description file, passing
    form field values as arguments, and optionally redirecting output to a file.
     @ingroup form_engine
@@ -921,6 +951,9 @@ int form_exec_cmd(Form *form) {
     shell(earg_str);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORM_EXEC_RECEIVER                                           │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Execute a command specified by the -R option on the form command line
     @ingroup form_engine
     @param init A pointer to the Init structure
@@ -1083,6 +1116,9 @@ int form_exec_receiver(Init *init) {
     ui_restore_wins();
     return rc;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORM_WRITE                                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Write form field values to a specified output destination, such
    as a file or standard output, based on the form configuration and user
    input.
@@ -1134,6 +1170,9 @@ int form_write(Form *form) {
         fclose(form->out_fp);
     return (0);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ FORM_DESC_ERROR                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Handle errors encountered while parsing the form description
    file, providing detailed error messages that include the file name, line
    number, and the specific error encountered.

@@ -21,6 +21,9 @@
 unsigned int parse_menu_description(Init *);
 unsigned int get_command_type(char *);
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ PARSE_MENU_DESCRIPTION                                       │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Parse menu description file and create Menu
     @ingroup parse_menu
     @param init Pointer to Init structure containing menu information
@@ -221,6 +224,9 @@ unsigned int parse_menu_description(Init *init) {
         ui_perror(_("line too long"));
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ GET_COMMAND_TYPE                                             │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get command type from command string
     @ingroup parse_menu
     @param t Command string
