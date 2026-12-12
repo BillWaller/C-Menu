@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-11T23:41:19-06:00* - FIXES AND DOCUMENTATION UPDATES: finished initial coding of ui_conformance_test.c and added documentation for the UAL_UI. Also added bordered labels to several programs and fixed a few minor bugs in the UI code. 
+
+*2026-12-11T01:58:01-06:00* - Update CHANGELOG.md 
+
 *2026-12-11T01:57:46-06:00* - DOCUMENTATION UPDATES 
 
 *2026-12-10T20:51:20-06:00* - Update CHANGELOG.md 
