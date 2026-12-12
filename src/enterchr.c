@@ -7,7 +7,7 @@
     @date 2026-02-09
  */
 
-#include "cm.h"
+// #include "include/cm.h"
 #include <fcntl.h>
 #include <stdbool.h>
 #include <string.h>
@@ -53,17 +53,22 @@
 int main(int argc, char **argv) {
     char c = 'Y';
     char *msg;
-    struct termios raw_tioctl;
     char emsg[128];
-
+    struct termios shell_tioctl, raw_tioctl;
+    struct termios *t_p = &raw_tioctl;
     if (argc < 2)
         strcpy(emsg, _("Press any key"));
     else
         strcpy(emsg, argv[1]);
-    capture_shell_tioctl();
-    raw_tioctl = shell_tioctl;
-    mk_raw_tioctl(&raw_tioctl);
     tcflush(0, TCOFLUSH);
+    tcgetattr(0, &shell_tioctl);
+    raw_tioctl = shell_tioctl;
+    tcgetattr(0, t_p);
+    t_p->c_lflag |= ISIG;
+    t_p->c_lflag &= ~(ECHO | ICANON);
+    t_p->c_cc[VMIN] = 1;
+    t_p->c_cc[VTIME] = 0;
+    tcsetattr(0, TCSAFLUSH, t_p);
     while (1) {
         msg = emsg;
         while (*msg) {
@@ -74,7 +79,7 @@ int main(int argc, char **argv) {
             break;
         }
     }
-    restore_shell_tioctl();
+    tcsetattr(0, TCSAFLUSH, &shell_tioctl);
     if (c == (char)0x1b)
         return (1);
     return (0);

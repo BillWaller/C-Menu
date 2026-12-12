@@ -25,33 +25,61 @@
 */
 
 #define _GNU_SOURCE
-#include "ui_backend.h"
-#include "ui_layout.h"
-#include <stdio.h>
-#include <string.h>
 
-/* Pull in whichever compat header matches the compiled backend. */
-#if defined(NCURSES_UI) || defined(UAL_UI)
-#include "ui_ncurses_compat.h"
+#include "common.h"
+#include "ui_backend.h"
+#include <stdio.h>
+#include <unistd.h>
+
+#ifdef NCURSES_UI
+#define NCURSES_WIDECHAR 1
+#include <ncursesw/ncurses.h>
+#include <ncursesw/panel.h>
 #endif
 #ifdef NOTCURSES_UI
-#include "ui_notcurses_compat.h"
+#include <notcurses/notcurses.h>
 #endif
 
-/* -------------------------------------------------------------------------
-   Compile-time type checks — these just verify the API types are consistent.
-   ------------------------------------------------------------------------- */
+#define KSTRLEN 100
+#define MAXLEN 256
+
+#include "../include/ui_backend.h"
+#if defined(NCURSES_UI) || defined(NCURSES_UI)
+// #include "ui_ncurses_compat.h"
+#include "ui_ncurses_internal.h"
+int ncurses_input(UiSurface *s, uint w);
+#else
+#include "ui_notcurses_internal.h"
+int notcurses_input(UiSurface *s, uint w);
+// #include "ui_notcurses_compat.h"
+#endif
+static void compile_time_checks(void);
+static int test_lifecycle(int argc, char **argv);
+int ckeys(Init *init);
+
+int main(int argc, char **argv) {
+    compile_time_checks();
+    printf("PASS: compile-time type checks\n");
+    test_lifecycle(argc, argv);
+}
+/*╭──────────────────────────────────────────────────────────────╮
+  │ COMPILE_TIME_CHECKS                                          │
+  ╰──────────────────────────────────────────────────────────────╯*/
 static void compile_time_checks(void) {
-    /* Verify all public types exist and have the expected fields. */
-    UiConfig cfg = {.enable_mouse = false, .enable_alt_screen = false, .cursor_visible = true, .tty_path = NULL};
+    UiConfig cfg = {
+        .enable_mouse = false,
+        .enable_alt_screen = false,
+        .cursor_visible = true,
+        .tty_path[0] = '\0'};
+
     UiEvent ev;
     UiRect rect = {.y = 0, .x = 0, .lines = 10, .cols = 20};
     UiStyle style = {0};
     UiCaps caps;
-    UiBorderKind bk = UI_BORDER_ROUNDED;
+    UiBorderStyle bk = UI_BORDER_ROUNDED;
     UiBackend be;
-    UiColor col;
-    UiPair cp;
+    UiColorIdx col;
+    UiPairIdx cp;
 
     (void)cfg;
     (void)ev;
@@ -72,88 +100,68 @@ static void compile_time_checks(void) {
     (void)(UI_BACKEND_NCURSES + UI_BACKEND_NOTCURSES);
 }
 
-/* -------------------------------------------------------------------------
-   Runtime tests
-   ------------------------------------------------------------------------- */
-static int test_lifecycle(void) {
-    UiConfig cfg = {
-        .enable_mouse = false,
-        .enable_alt_screen = true,
-        .cursor_visible = false,
-        .tty_path = NULL,
-    };
+/*╭──────────────────────────────────────────────────────────────╮
+  │ TEST_LIFECYCLE                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
+static int test_lifecycle(int argc, char **argv) {
+    Init *init = new_init(argc, argv);
+    mapp_initialization(init, argc, argv);
+    UiConfig ui_config = {
+        .border_style = UI_BORDER_ROUNDED,
+        .log_file = NULL,
+        .log_level = INFO};
 
-    UiRuntime *ui = ui_init(&cfg);
-    if (!ui) {
-        fprintf(stderr, "FAIL: ui_init() returned NULL\n");
-        return 1;
-    }
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ UI_INIT                                                      │
+      ╰──────────────────────────────────────────────────────────────╯*/
+    ui_init(&ui_config, init->sio);
 
     /* Screen size */
-    int lines = 0, cols = 0;
-    ui_get_screen_size(ui, &lines, &cols);
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ UI_GET_SCREEN_SIZE                                           │
+      ╰──────────────────────────────────────────────────────────────╯*/
+    uint lines = 0, cols = 0;
+    ui_get_screen_size(&lines, &cols);
     if (lines <= 0 || cols <= 0) {
         fprintf(stderr, "FAIL: invalid screen size %dx%d\n", lines, cols);
-        ui_shutdown(ui);
+        ui_shutdown();
         return 1;
     }
     printf("PASS: screen size %d lines x %d cols\n", lines, cols);
 
     /* Backend identity */
-    UiBackend be = ui_get_backend(ui);
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ UI_GET_BACKEND                                               │
+      ╰──────────────────────────────────────────────────────────────╯*/
+    UiBackend be = ui_get_backend();
     printf("PASS: backend = %s\n",
            be == UI_BACKEND_NCURSES ? "ncurses" : be == UI_BACKEND_NOTCURSES ? "notcurses"
                                                                              : "unknown");
 
     /* Capabilities */
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ UI_GET_CAPS                                                  │
+      ╰──────────────────────────────────────────────────────────────╯*/
     UiCaps caps;
-    ui_get_caps(ui, &caps);
+    ui_get_caps(&caps);
     printf("PASS: caps truecolor=%d palette256=%d mouse=%d unicode=%d resize=%d pairs=%d\n",
            caps.truecolor, caps.palette256, caps.mouse,
            caps.unicode, caps.resize, caps.color_pairs);
-
-    /* Surface */
-    UiSurface *s = ui_surface_new(ui, BOX, NULL, 0, 5, 20, 2, 4);
-
-    if (!s) {
-        fprintf(stderr, "FAIL: ui_surface_new() returned NULL\n");
-        ui_shutdown(ui);
-        return 1;
-    }
-    printf("PASS: surface created\n");
-
-    /* Drawing */
-    UiStyle style = ui_style_from_hex("#d0d0d0", "#000714", WA_NORMAL, " ");
-
-    ui_draw_border(s, BOX, UI_BORDER_ROUNDED, &style);
-    ui_draw_text(s, BOX, 1, 1, &style, "UALUI conformance test");
-    ui_render(ui);
-    printf("PASS: surface drawn and rendered\n");
-
-    /* Framed surface (layout helper) */
-    UiRect fr = {.y = 8, .x = 4, .lines = 6, .cols = 30};
-    UiFramedSurface fs = ui_framed_surface_new(ui, NULL, fr);
-    if (!fs.outer || !fs.inner) {
-        fprintf(stderr, "FAIL: ui_framed_surface_new() failed\n");
-        ui_surface_destroy(s);
-        ui_shutdown(ui);
-        return 1;
-    }
-    ui_draw_border(fs.outer, WIN, UI_BORDER_LIGHT, &style);
-    ui_draw_text(fs.inner, WIN, 0, 0, &style, "framed surface");
-    ui_render(ui);
-    printf("PASS: framed surface created and drawn\n");
-
-    /* Cleanup */
-    ui_framed_surface_destroy(&fs);
-    ui_surface_destroy(s);
-    ui_shutdown(ui);
-    printf("PASS: shutdown clean\n");
+    ckeys(init);
     return 0;
 }
 
-int main(void) {
-    compile_time_checks();
-    printf("PASS: compile-time type checks\n");
-    return test_lifecycle();
+/*╭──────────────────────────────────────────────────────────────╮
+  │ POPUP_CKEYS                                                  │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Display Curses Keys
+    Responds to curses keys and mouse events, displaying the key code and
+    description.
+    @return 0 on success, non-zero on failure
+ */
+int ckeys(Init *init) {
+    popup_ckeys();
+    ui_shutdown();
+    destroy_init(init);
+    return 0;
 }

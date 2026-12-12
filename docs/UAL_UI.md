@@ -20,9 +20,66 @@ Often, the hardest part of learning NCurses, and to a greater degree Notcurses, 
 You may be one of the many developers who have used NCurses for years and you
 have seen what Notcurses has to offer. You may have even tried to use Notcurses, but found it difficult to learn and use. The UAL_UI is designed to help you transition from NCurses to Notcurses without having to learn the intricacies of Notcurses. The UAL_UI provides a consistent and uniform API that allows you to write code that works with both NCurses and Notcurses, without having to worry about the differences between the two libraries. Just prepend "ui_" to your NCurses function calls, compile and link. Viola! You now have a program that works with both NCurses and Notcurses.
 
+## Data Types
+
+```
+char    ascii character
+mbstr   multi-byte string
+wchar_t wide character
+UCP     Unicode code point
+cchar_t complex character
+nccell  extended grapheme cluster
+ANSI    ANSI SGR escape sequence
+```
+
 ## Functions
 
-Functions are documented in their respective source files:
+Because the UAL_UI must  in their respective source files:
+
+### UI Drawing Functions
+
+#### UI Drawing Functions Naming Convention
+
+```
+Examples:
+
+    mvwaddch()
+          ch   character to add
+
+    mvwaddnstr()
+          n...   at most n characters
+           str   string
+```
+
+#### Decoding and Encoding UI Drawing Function Names
+
+```
+    mvwadd_wchnstr()
+    mv.... .......   move the cursor to the specified position before drawing
+    ..w... .......   destination window or plane
+    ...add .......   action
+    ...... wch....   wide character cchar_t
+    ...... ...n...   at most n characters
+    ...... ....str   string
+```
+
+#### Parameterization of UI Drawing Functions
+
+```
+       s (UiSurface *) surfaceto draw on.
+       w (ss_t) sub-surface identifier to draw on.
+       y (uint) vertical line or row
+       x (uint) horizontal position or column
+       c (char) character
+      wc (wchar_t *) wide character
+    text (char *)string
+    cell (cchar_t *) NCurses complex character
+    cell (NcCell *) NotCurses NcCell
+       n (int) number of characters
+       m (int) at most characters
+```
+
+Drawing functions return 0 on success, or a negative error code on failure.
 
 ### ui_common.c
 

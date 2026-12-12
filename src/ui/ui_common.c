@@ -3,7 +3,7 @@
 #include <fcntl.h>
 #include <iso646.h>
 #include <math.h>
-#ifdef UAL_UI
+#ifdef NCURSES_UI
 #include "ui_ncurses_internal.h"
 #include <ncursesw/ncurses.h>
 #include <ncursesw/panel.h>
@@ -115,7 +115,14 @@ char const colors_text[][10] = {
 /*╭──────────────────────────────────────────────────────────────╮
   │ STANDARD UiCells                                             │
   ╰──────────────────────────────────────────────────────────────╯*/
-
+/** UiCells for standard UI elements
+    @brief Standard UiCells for various UI elements
+    @details These UiCells are used throughout the UI to represent standard
+   elements such as default text, fill characters, brackets, normal text,
+   highlighted text, box borders, indicators, command lines, titles, line
+   numbers, random characters, check marks, and various box drawing characters.
+   Each UiCell is initialized with specific attributes and color pairs to ensure
+   consistent appearance across the UI. */
 UiCell cell_default;
 UiCell cell_fill_char;
 UiCell cell_brktl;
@@ -159,7 +166,14 @@ UiCell cell_white_bg;
 /*╭──────────────────────────────────────────────────────────────╮
   │ STANDARD Color Pairs                                         │
   ╰──────────────────────────────────────────────────────────────╯*/
-
+/** Color pairs for standard UI elements
+    @brief Standard color pairs for various UI elements
+    @details These color pairs are used throughout the UI to represent standard
+   elements such as default text, fill characters, brackets, normal text,
+   highlighted text, box borders, indicators, command lines, titles, line
+   numbers, and various colors. Each color pair is initialized with specific
+   foreground and background colors to ensure consistent appearance across the
+   UI. */
 ushort cp_box;       /**< border */
 ushort cp_ind;       /**< indicator character */
 ushort cp_cmdln;     /**< command line */
@@ -184,7 +198,12 @@ ushort cp_white;     /**< white */
 /*╭──────────────────────────────────────────────────────────────╮
   │ STANDARD VGA Colors                                          │
   ╰──────────────────────────────────────────────────────────────╯*/
-
+/** STDRGB
+    @brief Standard RGB values for VGA colors
+    @details This array contains the standard RGB values for the 16 VGA colors.
+   Each entry corresponds to a color in the VGA palette, with the first entry
+   representing black and the last entry representing white. These values are
+   used for color initialization and rendering in the UI. */
 STDRGB std_color[] = {
     {0, 0, 0},
     {128, 0, 0},
@@ -207,7 +226,14 @@ bool ui_init_clr_palette(SIO *sio);
 /*╭──────────────────────────────────────────────────────────────╮
   │ INITIALIZATION                                               │
   ╰──────────────────────────────────────────────────────────────╯*/
-
+/** ui_initialize_sio
+    @brief Initialize the SIO structure and set up color pairs and UiCells
+    @ingroup window_support
+    @param sio Pointer to the SIO structure containing color settings
+    @details This function initializes the SIO structure, sets up gamma correction values,
+   initializes the color palette, and creates standardized color pairs and UiCells
+   for various UI elements. It ensures that the UI is ready for rendering with the
+   specified color settings. */
 void ui_initialize_sio(SIO *sio) {
     /** gamma correction values */
     /** These are read from ~/.minitrc */
@@ -289,6 +315,16 @@ void ui_initialize_sio(SIO *sio) {
 /*╭──────────────────────────────────────────────────────────────╮
   │ INITIALIZE THE UI COLOR PALETTE                              │
   ╰──────────────────────────────────────────────────────────────╯*/
+/** ui_init_clr_palette
+    @brief Initialize the color palette for the UI
+    @ingroup window_support
+    @param sio Pointer to the SIO structure containing color settings
+    @return true on success, false on failure
+    @details This function initializes the color palette for the UI by setting up
+   standard colors and their corresponding RGB values. It uses the ui_chg_color
+   function to set each color in the SIO structure. The function returns true if
+   all colors are successfully initialized, and false if any errors occur during
+   the process. */
 bool ui_init_clr_palette(SIO *sio) {
     ui_chg_color(CLR_BLACK, &sio->black);
     ui_chg_color(CLR_RED, &sio->red);
@@ -332,9 +368,7 @@ bool ui_init_clr_palette(SIO *sio) {
     return true;
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │ Multibyte character                                          │
-  │ Wide Character (wchar_t)                                     │
-  │ Complex Character (cchar_t)                                  │
+  │ MBC_TO_WC                                                    │
   ╰──────────────────────────────────────────────────────────────╯*/
 /** mbc_to_wc
     @brief Convert a multibyte character to a wide character
@@ -355,16 +389,19 @@ void ui_mbc_to_wc(wchar_t wc[2], const char mbc) {
         len = 1;
     }
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_MBSTR_TO_WCSTR                                            │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_mbstr_to_wcstr
     @brief Convert a multibyte string to a wide character string
     @ingroup window_support
     @param mb_str Input multibyte string
-    @return Pointer to newly allocated wide character string, or nullptr on error
+    @return Pointer to the newly allocated wide character string, or nullptr on error
     @details This function converts a null-terminated multibyte string to a wide
    character string. It first calculates the required length for the wide
    character string, allocates memory for it, and then performs the conversion.
-   The caller is responsible for freeing the allocated memory. If the conversion
-   fails, it returns nullptr. */
+   The caller is responsible for freeing the allocated memory. If an error occurs
+   during conversion, the function returns nullptr. */
 wchar_t *ui_mbstr_to_wcstr(const char *mb_str) {
     const char *src_ptr = mb_str;
     mbstate_t state = {};
@@ -379,28 +416,14 @@ wchar_t *ui_mbstr_to_wcstr(const char *mb_str) {
     mbsrtowcs(wc_str, &src_ptr, wc_count + 1, &state);
     return wc_str;
 }
-/** ui_mbstr_to_cellstr
-    @brief Convert multibyte string to complex character array
-    @ingroup UiChyron
-    @param cmplx_buf Output buffer for complex characters
-    @param str Input multibyte string
-    @param cell_base Base cell for attributes and color pair
-    @param p Pointer to current position in the output buffer, updated as
-   characters are added
-    @param atmost Maximum length of the output buffer
-    @return Number of bytes processed from the input string
-    @details This function converts a multibyte string to an array of complex
-   characters (cchar_t) that can be used with NCurses functions. It handles
-   multibyte characters and applies the attributes and color pair from the base
-   cell to each character. The p parameter is updated to reflect the current
-   position in the output buffer, and the function ensures that it does not exceed
-   the maximum length specified by atmost.
-*/
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_ABEND                                                     │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_abend
     @brief Handle abnormal termination of the program
     @ingroup window_support
-    @param ec Exit code to return to the operating system
-    @param s Message describing the reason for termination
+    @param ec exit code to return to the operating system
+    @param s message describing the reason for termination
     @details This function is called when the program encounters a critical error
    that requires it to terminate. It performs necessary cleanup, restores terminal
    settings, and outputs an error message to stderr before exiting with the
@@ -413,7 +436,7 @@ void ui_abend(int ec, char *s) {
     exit(EXIT_FAILURE);
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │ HIGH LEVEL SURFACE INSTANTIATION                             │
+  │ UI_TRACKED_SFC_BOX                                           │
   ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_tracked_sfc_box_com
     @brief Create a new surface with a box window
@@ -448,7 +471,7 @@ int ui_tracked_sfc_box(uint wlines, uint wcols, uint wbegy, uint wbegx, const ch
     return 0;
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │ SURFACE_SPLIT_BOX_WIN_NEW                                    │ ╰──────────────────────────────────────────────────────────────╯*/
+  │ UI_TRACKED_SFC_SPLIT_BOX                                     │ ╰──────────────────────────────────────────────────────────────╯*/
 /** surface_split_box_win_new
     @brief Create a new surface with a split box window
     @ingroup window_support
@@ -521,6 +544,12 @@ int ui_cm_surface_destroy(UiSurface *sfc) {
 }
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_BORDER_DRAW                                               │ ╰──────────────────────────────────────────────────────────────╯*/
+/** ui_border_draw
+    @brief Draw a box around the specified window
+    @ingroup window_support
+    @param box Pointer to the window to draw the box around
+    @details This function draws a box around the specified window using the standard box drawing characters. It uses the cell_tl, cell_tr, cell_bl, cell_br, cell_ho, and cell_ve UiCells to create the corners and edges of the box. The box is drawn in the BOX window of the surface.
+ */
 int ui_border_draw(UiSurface *sfc, ss_t w) {
     uint maxy = ui_getmaxy(sfc, w);
     uint maxx = ui_getmaxx(sfc, w);
@@ -543,7 +572,10 @@ int ui_border_draw(UiSurface *sfc, ss_t w) {
 #endif
     return 0;
 }
-/** ui_border-ysplit
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_BORDER_YSPLIT                                             │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/** ui_border_ysplit
     @brief Draw a box with a separator line around the specified window
     @ingroup window_support
     @param box Pointer to the window to draw the box around
@@ -565,6 +597,9 @@ int ui_border_ysplit(UiSurface *sfc, ss_t w, uint y) {
 #endif
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_BORDER_YSPLIT_TEXT                                        │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_border_ysplit_text
     @brief Draw a box with a separator line and text around the specified window
     @ingroup window_support
@@ -609,7 +644,10 @@ int ui_border_ysplit_text(UiSurface *sfc, char *text_in, uint separator_line) {
 #endif
     return 0;
 }
-/** border_title
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_BORDER_TITLE                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/** ui_border_title
     @brief Draw a box with a title around the specified window
     @ingroup window_support
     @param box Pointer to the window to draw the box around
@@ -649,7 +687,7 @@ int ui_border_title(UiSurface *sfc, ss_t w, const char *title) {
     return 0;
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │ CHYRON API                                                   │
+  │ UI_NEW_CHYRON                                                │
   ╰──────────────────────────────────────────────────────────────╯*/
 /** new_chyron
     @brief Create new chyron structure
@@ -677,7 +715,10 @@ UiChyron *ui_new_chyron(UiSurface *sfc, ss_t w) {
     }
     return chyron;
 }
-/** assign_chyron_win
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_ASSIGN_CHYRON_WIN                                         │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Assign surface and window to chyron structure
     @ingroup UiChyron
     @param chyron pointer to UiChyron structure
@@ -709,7 +750,9 @@ int ui_assign_chyron_win(UiChyron *chyron, UiSurface *sfc, ss_t w, char *y) {
     }
     return 0;
 }
-/** destroy_chyron
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_DESTROY_CHYRON                                            │ ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Destroy UiChyron structure
     @ingroup UiChyron
     @param chyron pointer to UiChyron structure
@@ -730,7 +773,10 @@ UiChyron *ui_destroy_chyron(UiChyron *chyron) {
     chyron = nullptr;
     return chyron;
 }
-/** is_set_chyron_key
+/*╭──────────────────────────────────────────────────────────────╮
+  │ IS_SET_CHYRON_KEY                                            │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Check if function key label is set
     @ingroup UiChyron
     @param chyron structure
@@ -742,7 +788,10 @@ bool ui_is_set_chyron_key(UiChyron *chyron, uint k) {
     else
         return false;
 }
-/** set_chyron_key
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_SET_CHYRON_KEY_CB                                         │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Set chyron key with color pair (cp)
     @ingroup UiChyron
     @param chyron structure
@@ -761,6 +810,9 @@ void ui_set_chyron_key_cb(UiChyron *chyron, uint k, char *s, uint kc, UiCell cel
     chyron->key[k]->active = true;
     chyron->key[k]->cell_base = cell_base;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_SET_CHYRON_KEY                                            │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** set_chyron_key
     @brief Set chyron key with default color pair (cp_nt_rev)
     @ingroup UiChyron
@@ -785,7 +837,10 @@ void ui_set_chyron_key(UiChyron *chyron, uint k, char *s, uint kc) {
     chyron->key[k]->active = true;
     chyron->key[k]->cell_base = cell_nt_rev;
 }
-/** unset_chyron_key
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_UNSET_CHYRON_KEY                                          │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Unset chyron key
     @ingroup UiChyron
     @param chyron structure
@@ -794,7 +849,10 @@ void ui_set_chyron_key(UiChyron *chyron, uint k, char *s, uint kc) {
 void ui_unset_chyron_key(UiChyron *chyron, uint k) {
     chyron->key[k]->text[0] = '\0';
 }
-/** activate_chyron_key
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_ACTIVATE_CHYRON_KEY                                       │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Activate chyron key
     @ingroup UiChyron
     @param chyron structure
@@ -803,7 +861,10 @@ void ui_unset_chyron_key(UiChyron *chyron, uint k) {
 void ui_activate_chyron_key(UiChyron *chyron, uint k) {
     chyron->key[k]->active = true;
 }
-/** deactivate_chyron_key
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_ACTIVATE_ALL_CHYRON_KEYS                                  │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Deactivate chyron key
     @ingroup UiChyron
     @param chyron structure
@@ -813,7 +874,10 @@ void ui_activate_all_chyron_keys(UiChyron *chyron) {
     for (int k = 0; k < CHYRON_KEYS; k++)
         chyron->key[k]->active = true;
 }
-/** deactivate_chyron_key
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_DEACTIVATE_CHYRON_KEY                                     │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Deactivate chyron key
     @ingroup UiChyron
     @param chyron structure
@@ -822,7 +886,10 @@ void ui_activate_all_chyron_keys(UiChyron *chyron) {
 void ui_deactivate_chyron_key(UiChyron *chyron, uint k) {
     chyron->key[k]->active = false;
 }
-/** deactivate_all_chyron_keys
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_DEACTIVATE_ALL_CHYRON_KEYS                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Deactivate all chyron keys
     @ingroup UiChyron
     @param chyron structure
@@ -831,7 +898,10 @@ void ui_deactivate_all_chyron_keys(UiChyron *chyron) {
     for (int k = 0; k < CHYRON_KEYS; k++)
         chyron->key[k]->active = false;
 }
-/**  compile_chyron
+/*╭──────────────────────────────────────────────────────────────╮
+  │ COMPILE_CHYRON                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
    @brief construct the chyron string from the chyron structure
     @ingroup UiChyron
     @param chyron
@@ -882,7 +952,10 @@ void ui_compile_chyron(UiChyron *chyron) {
     ui_mbstr_to_cellstr(chyron->sfc, chyron->w, chyron->cmplx_buf, " ", &cell_base, &pos, MAXLEN - 1);
     chyron->l = end_pos;
 }
-/** display_chyron
+/*╭──────────────────────────────────────────────────────────────╮
+  │ DISPLAY_CHYRON                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
  *   @brief Display chyron on the specified line and column of the surface
     @ingroup UiChyron
     @param sfc Pointer to the UiSurface structure
@@ -905,7 +978,10 @@ void ui_display_chyron(UiSurface *sfc, ss_t w, UiChyron *chyron, uint line, uint
     ui_wmove(sfc, w, line, col);
     return;
 }
-/** get_chyron_key
+/*╭──────────────────────────────────────────────────────────────╮
+  │ GET_CHYRON_KEY                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Get keycode from chyron
     @ingroup UiChyron
     @param chyron structure
@@ -934,9 +1010,9 @@ int ui_get_chyron_key(UiChyron *chyron, uint x) {
     return chyron->key[k]->keycode;
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │ COLOR FORMAT TRANSLATIONS                                    │
+  │ UI_RGB_TO_XTERM256_IDX                                       │
   ╰──────────────────────────────────────────────────────────────╯*/
-/** ui_rgb_to_xterm256_idx
+/**
     @brief Convert RGB color to XTerm 256 color index
     @ingroup color_management
     @param rgb RGB color
@@ -959,7 +1035,10 @@ uint ui_rgb_to_xterm256_idx(RGB *rgb) {
         return 16 + (36 * r_index) + (6 * g_index) + b_index;
     }
 }
-/** ui_xterm256_idx_to_rgb
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_XTERM256_IDX_TO_RGB                                       │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Convert XTerm 256 color index to RGB
     @ingroup color_management
     @param idx XTerm 256 color index
@@ -990,8 +1069,10 @@ RGB ui_xterm256_idx_to_rgb(uint idx) {
     }
     return rgb;
 }
-
-/** ui_apply_gamma
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_APPLY_GAMMA                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Apply gamma correction to RGB color
     @ingroup color_management
     @param rgb Pointer to RGB color
@@ -1023,7 +1104,10 @@ void ui_apply_gamma(RGB *rgb) {
  * @defgroup error_handling Error Handling
     @brief Display Error messages
  */
-/** ui_answer_yn
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_ANSWER_YN                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Accept a single letter answer
     @ingroup error_handling
     @param msg0 First error message line
@@ -1082,9 +1166,9 @@ int ui_answer_yn(char *msg0, char *msg1, char *msg2, char *msg3) {
     return (cmd_key);
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │ MULTIPLEXED INPUT                                            │
+  │ UI_TIMEOUT_PROMPT                                            │
   ╰──────────────────────────────────────────────────────────────╯*/
-/** ui_timeout_prompt
+/**
     @brief Display a timeout prompt window or print to stderr
     @ingroup error_handling
     @param msg0 First message line
@@ -1144,7 +1228,10 @@ int ui_timeout_prompt(char *msg0, char *msg1, uint timeout_ms, uint timeout_secs
     ui_render();
     return cmd_key;
 }
-/** ui_update_timeout_prompt
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_UPDATE_TIMEOUT_PROMPT                                     │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Update the timeout prompt with the remaining time
     @ingroup error_handling
     @param sfc Pointer to the UiSurface structure
@@ -1166,7 +1253,10 @@ int ui_update_timeout_prompt(UiSurface *sfc, ss_t w, uint timeout_ms) {
     ui_render();
     return 0;
 }
-/** ui_register_read_fd
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_REGISTER_READ_FD                                          │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Register an external file descriptor for polling
     @ingroup error_handling
     @param fd File descriptor to register
@@ -1184,7 +1274,10 @@ void ui_register_read_fd(int fd, int token_id) {
         ssnprintf(tmp_str, MAXLEN - 1, "ui_ctx.ext_nfds = %ld", ui_ctx.ext_nfds);
     }
 }
-/** ui_unregister_read_fd
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_UNREGISTER_READ_FD                                        │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Unregister an external file descriptor from polling
     @ingroup error_handling
     @param fd File descriptor to unregister
@@ -1202,7 +1295,10 @@ void ui_unregister_read_fd(int fd) {
         }
     }
 }
-/** ui_poll_read_fd
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_POLL_READ_FD                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Poll for input on registered external files
     @ingroup error_handling
     @param timeout_ms Timeout in milliseconds
@@ -1249,12 +1345,9 @@ int ui_poll_read_fd(int timeout_ms) {
     return 0;
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │ ERROR HANDLING                                               │
+  │ UI_DISPLAY_ERROR                                             │
   ╰──────────────────────────────────────────────────────────────╯*/
-// -----------------------------------------------------------------------
-// Error handling
-// -----------------------------------------------------------------------
-/** ui_display_error
+/**
     @brief Display an error message window or print to stderr
     @ingroup error_handling
     @param msg0 First error message line
@@ -1319,7 +1412,10 @@ int ui_display_error(char *msg0, char *msg1, char *msg2, char *msg3) {
     ui_destroy_chyron(chyron);
     return (cmd_key);
 }
-/** ui_perror
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_PERROR                                                    │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Display a simple error message window or print to stderr
     @ingroup error_handling
     @param emsg_str Error message string
@@ -1374,7 +1470,9 @@ int ui_perror(char *emsg_str) {
     ui_cm_surface_destroy(sfc);
     return (in_key);
 }
-/** ui_action_disposition
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_ACTION_DISPOSITION                                        │ ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Display a simple action disposition message window or print to stderr
     @ingroup error_handling
     @param title Window title
@@ -1415,7 +1513,10 @@ bool ui_action_disposition(char *title, char *action_str) {
 /*╭──────────────────────────────────────────────────────────────╮
   │ LOGGING                                                      │
   ╰──────────────────────────────────────────────────────────────╯*/
-/** ui_iso8601_timestamp
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_ISO_8601_TIMESTAMP                                        │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Generate an ISO 8601 timestamp string
     @ingroup logging
     @param buf Buffer to store the timestamp string
@@ -1442,8 +1543,10 @@ const char *ui_sub_surface_str(ss_t w) {
         return _("unknown");
     return subsfc_s[w];
 }
-
-/** ui_open_log
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_OPEN_LOG                                                  │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Open the log file for writing
     @ingroup logging
     @return FILE pointer to the opened log file */
@@ -1476,7 +1579,23 @@ int ui_open_log() {
     ui_log(INFO, "%s:", em0);
     return ui_log_ctx.fd;
 }
-
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_LOG_WRITE                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
+    @brief Write a log message to the log file
+    @ingroup logging
+    @param level Log level (DEBUG, INFO, WARNING, ERROR)
+    @param file Source file name
+    @param func Function name
+    @param line Line number
+    @param fmt Format string for the log message
+    @param ... Additional arguments for the format string
+    @details This function writes a log message to the log file. It checks if the
+   log file is open and if it exceeds the maximum size. If the log file is closed,
+   it renames it with a ".closed" suffix and opens a new log file. The log message
+   includes a timestamp, log level, source file, function name, and line number.
+ */
 void ui_log_write(const UiLogLevel level, const char *file, const char *func, const int line, const char *fmt, ...) {
     UiLogLevel safe_level = (level >= LOG_LEVEL_COUNT) ? INFO : level;
     struct stat st;
@@ -1523,7 +1642,11 @@ void ui_log_write(const UiLogLevel level, const char *file, const char *func, co
 /*╭──────────────────────────────────────────────────────────────╮
   │ FORMATTING                                                   │
   ╰──────────────────────────────────────────────────────────────╯*/
-/** parse_ansi
+
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_PARSE_ANSI                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
     @brief Parse ANSI escape sequences for color and attributes
     @ingroup formatting
     @param ansi_str ANSI escape sequence string

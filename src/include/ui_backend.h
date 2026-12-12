@@ -12,15 +12,13 @@ extern "C" {
 #define _XOPEN_SOURCE_EXTENDED 1
 #define _GNU_SOURCE
 
-#ifdef UAL_UI
+#ifdef NCURSES_UI
 #define NCURSES_WIDECHAR 1
 #include <ncursesw/ncurses.h>
 #include <ncursesw/panel.h>
-// #include "../ui/ui_ncurses_internal.h"
 #endif
 #ifdef NOTCURSES_UI
 #include <notcurses/notcurses.h>
-// #include "../ui/ui_notcurses_internal.h"
 #endif
 #include <fcntl.h>
 #include <poll.h>
@@ -50,13 +48,16 @@ extern "C" {
 #endif
 #endif
 /*╭──────────────────────────────────────────────────────────────╮
-  │ LINUS TORVALDS ON TYPEDEFS                                   │
+  │ LINUS' POSITION ON TYPEDEFS                                  │
+  │                                                              │
   │ Linus doesn't consider typedefs for inclusion into the linux │
   │ kernel because they can obscure the underlying type, leading │
-  │ to performance destroying pass-by-value mistakes. We use     │
-  │ them here to improve code readibility and maintainability,   │
-  │ though I certainly understand and agree with LINUS'S         │
-  │ position, especially as it relates to larg-scale projects.   │
+  │ to performance destroying pass-by-value mistakes.            │
+  │                                                              │
+  │ We use typedefss in the NCURSES_UI to improve code readability   │
+  │ and maintainability. However, if there comes a time when     │
+  │ this codebase has a number of contributing developers, it    │
+  │ may be prudent to impose a prohibition on typedefs.          │
   ╰──────────────────────────────────────────────────────────────╯*/
 extern int sfc_ptr;
 extern int win_ptr;
@@ -246,9 +247,9 @@ typedef struct {
 } UiLogContext;
 extern UiLogContext ui_log_ctx;
 
-#ifdef UAL_UI
+#ifdef NCURSES_UI
 /*╭──────────────────────────────────────────────────────────────╮
-  │ UAL_UI SPECIFIC                                              │
+  │ NCURSES_UI SPECIFIC                                          │
   ╰──────────────────────────────────────────────────────────────╯*/
 extern bool f_curses_open;
 typedef cchar_t UiCell;
@@ -258,6 +259,7 @@ typedef struct {
 typedef struct {
     int r, g, b;
 } RGB;
+// ──────────────────────────────────────────────────────────────
 struct UiRuntime {
     SCREEN *screen; /**< NCurses SCREEN created by newterm() */
     FILE *tty_fp;   /**< TTY file handle opened by ui_init() */
@@ -271,6 +273,7 @@ struct UiRuntime {
     PANEL *panel_main;
     SIO *sio;
 };
+// ──────────────────────────────────────────────────────────────
 struct UiSurfaceMeta {
     unsigned int y;
     unsigned int x;
@@ -281,6 +284,7 @@ struct UiSurfaceMeta {
     char name[MAXLEN];
     char title[MAXLEN];
 };
+// ──────────────────────────────────────────────────────────────
 struct UiSurface {
     union {
         struct { // DEPRECATED - will be removed
@@ -318,6 +322,7 @@ struct UiSurface {
     int sfc_idx;
     int sub_cnt;
 };
+// ──────────────────────────────────────────────────────────────
 union UiChannels {
     struct {
         union {
@@ -356,6 +361,7 @@ typedef struct {
     };
 } RGB;
 
+// ──────────────────────────────────────────────────────────────
 struct UiRuntime {
     struct notcurses *nc;
     bool mouse_enabled;
@@ -369,6 +375,7 @@ struct UiRuntime {
     SIO *sio;
 };
 
+// ──────────────────────────────────────────────────────────────
 struct UiSurfaceMeta {
     unsigned int y;
     unsigned int x;
@@ -380,6 +387,7 @@ struct UiSurfaceMeta {
     char title[MAXLEN];
 };
 
+// ──────────────────────────────────────────────────────────────
 struct UiSurface {
     union {
         struct { // DEPRECATED - will be removed
@@ -403,6 +411,7 @@ struct UiSurface {
     int sub_cnt;
 };
 
+// ──────────────────────────────────────────────────────────────
 union UiChannels {
     struct {
         union {
@@ -421,11 +430,11 @@ union UiChannels {
     uint64_t fb;
 };
 
+// ──────────────────────────────────────────────────────────────
 struct UiCell {
     union {
         uint32_t gcluster;
         uint32_t u32;
-        // wchar_t u16[2];
         uint8_t u8[4];
         char c[4];
     };
@@ -479,18 +488,23 @@ extern uint LINES, COLS;
 
 extern UiSurface *stdsfc;
 
+// ──────────────────────────────────────────────────────────────
 typedef struct {
     UiBorderStyle border_style;
     char *log_file;       /**< log_file name or NULL for no logging */
     UiLogLevel log_level; /**< log_level FATAL, ERROR, WARN, INFO, VERBOSE,
     DEBUG, SILENT */
+    bool enable_mouse;
+    bool enable_alt_screen;
+    bool cursor_visible;
+    char tty_path[MAXLEN];
 } UiConfig;
-
+// ──────────────────────────────────────────────────────────────
 typedef enum {
     UI_BACKEND_NCURSES = 0, /**< NCurses / NCursesW backend */
     UI_BACKEND_NOTCURSES    /**< NotCurses backend */
 } UiBackend;
-
+// ──────────────────────────────────────────────────────────────
 typedef struct {
     bool truecolor;       /**< backend can display 24-bit RGB colors */
     bool palette256;      /**< backend supports at least 256 palette entries */
@@ -619,8 +633,7 @@ typedef union border_wide {
     };
 } BorderWide;
 
-// Temporary macros to access the border wide characters more easily
-
+// Standard wide character macros
 #define bw_ho bw.ho
 #define bw_ve bw.ve
 #define bw_lt bw.lt
@@ -633,6 +646,7 @@ typedef union border_wide {
 #define bw_bl bw.bl
 #define bw_br bw.br
 
+// Standard wide characters
 extern BorderWide bw;
 extern const wchar_t *bw_rtl;
 extern const wchar_t *bw_rtr;
@@ -648,6 +662,7 @@ extern const wchar_t *bw_lan;
 extern const wchar_t *bw_chk;
 extern const wchar_t *bw_h09;
 
+// Standard wide character UiCells
 extern UiCell cell_default;
 extern UiCell cell_fill_char;
 extern UiCell cell_brktl;
@@ -713,6 +728,15 @@ extern UiCell cell_white_bg;
 #define KEY_ALTRIGHT 0x23c
 #endif
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UNICODE_TO_UTF8_GCLUSTER                                     │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Convert a Unicode code point to a UTF-8 encoded GCluster.
+    @param cp The Unicode code point to convert.
+    @param g Pointer to a GCluster structure where the UTF-8 encoded result will be stored.
+    @return The number of bytes used in the UTF-8 encoding, or 0 if the code point is invalid.
+    @details This function takes a Unicode code point (cp) and converts it into its corresponding UTF-8 representation, storing the result in the provided GCluster structure (g). The function handles different ranges of Unicode code points and encodes them according to the UTF-8 specification. It returns the number of bytes used in the UTF-8 encoding, which can be 1, 2, 3, or 4 bytes, depending on the value of the code point. If the code point is invalid (greater than 0x10FFFF), the function returns 0.
+*/
 static inline int unicode_to_utf8_gcluster(uint32_t cp, GCluster *g) {
     if (cp <= 0x7F) {
         g->c[0] = (char)cp;
@@ -738,7 +762,12 @@ static inline int unicode_to_utf8_gcluster(uint32_t cp, GCluster *g) {
     }
     return 0;
 }
-
+/*╭──────────────────────────────────────────────────────────────╮
+  │ SIO                                                          │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Shared Internal Objects (SIO) structure for terminal UI library.
+    @details The SIO structure contains various configuration parameters, color settings, file descriptors, and other internal state information used by the terminal UI library. It is designed to be shared between the application and the backend implementation, allowing for consistent management of colors, input/output streams, and other runtime settings. The structure includes gamma correction values for different color channels, color indices for various UI elements, file pointers and descriptors for standard input/output/error streams, and other relevant fields necessary for the proper functioning of the UI library.
+*/
 struct SIO {
     double red_gamma;      /**< red gamma correction value */
     double green_gamma;    /**< green gamma correction value */
@@ -932,6 +961,9 @@ int ui_draw_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m
 int ui_draw_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m);
 int ui_draw_hline(UiSurface *s, ss_t w, uint y, uint x, uint len, const UiStyle *style);
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ LEGEND FOR DRAWING FUNCTIONS                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Legend for drawing functions
  *  @verbatim
  *  mvwaddch()

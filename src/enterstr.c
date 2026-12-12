@@ -7,13 +7,13 @@
     @date 2026-02-09
  */
 
-#include "cm.h"
 #include <stdbool.h>
-#include <stdio.h>
 #include <string.h>
 #include <sys/ioctl.h>
 #include <termios.h>
 #include <unistd.h>
+
+#define BUFSIZ 256
 
 /** @example
     @code
@@ -30,18 +30,17 @@
     handles signals to ensure that the terminal settings are restored if
    the program is interrupted. */
 int main(int argc, char **argv) {
-    struct termios new_tioctl;
+    struct termios shell_tioctl, new_tioctl;
     char in_str[BUFSIZ];
     char *in_ptr = in_str;
     char *msg;
     char emsg[128];
 
     if (argc < 2)
-        strcpy(emsg, _("input:"));
+        strcpy(emsg, "input:");
     else
         strcpy(emsg, argv[1]);
-    capture_shell_tioctl();
-    sig_prog_mode();
+    tcgetattr(0, &shell_tioctl);
     new_tioctl = shell_tioctl;
     new_tioctl.c_lflag |= ICANON;
     tcsetattr(2, TCSAFLUSH, &new_tioctl);
@@ -54,7 +53,6 @@ int main(int argc, char **argv) {
     }
     while (*in_ptr)
         write(1, in_ptr++, 1);
-    sig_dfl_mode();
-    restore_shell_tioctl();
-    exit(0);
+    tcsetattr(2, TCSAFLUSH, &shell_tioctl);
+    return 0;
 }

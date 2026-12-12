@@ -6,9 +6,9 @@
    UiEvent representation defined in ui_backend.h.
 */
 
-#include "cm.h"
 #include "ui_backend.h"
 #include "ui_ncurses_internal.h"
+#include <errno.h>
 #include <poll.h>
 #include <stddef.h>
 #include <string.h>
@@ -16,6 +16,9 @@
 /* -------------------------------------------------------------------------
    Key translation
    ------------------------------------------------------------------------- */
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UIKEY                                                        │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Translate a raw NCurses key code into a UiKey.
    @param ch Raw NCurses key code.
    @return Corresponding UiKey, or UIKEY_NONE if unrecognized.
@@ -99,12 +102,21 @@ static UiKey translate_key(int ch) {
 /* -------------------------------------------------------------------------
    Event retrieval
    ------------------------------------------------------------------------- */
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_FLUSH_INPUT                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Flush any pending input events from the TTY.
+   This is useful to discard any buffered input before waiting for new events.
+*/
 void ui_flush_input() {
     if (ui && ui->tty_fd >= 0) {
         tcflush(ui->tty_fd, TCIFLUSH);
     }
 }
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_GET_EVENT                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Read input events
    @param s          Surface - may contain multiple widgets (planes/panels)
    @param w          Widget index (A surface may contain multilple widgets)
@@ -122,9 +134,9 @@ int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeou
     if (timeout_ms < 0)
         timeout_ms = -1; // Block waiting for input
     if (timeout_ms > 0) {
-        // ------------------------------------------------------------
-        // Poll for input on the TTY and any registered external files
-        // ------------------------------------------------------------
+        /*╭──────────────────────────────────────────────────────────────╮
+          │ POLL FOR INPUT                                               │
+          ╰──────────────────────────────────────────────────────────────╯*/
         struct pollfd fds[1 + MAX_EXT_FDS];
         int token_id;
         int reg_idx;
@@ -162,21 +174,18 @@ int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeou
     }
     memset(ev, 0, sizeof(*ev));
 
-    // mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
-    // mousemask(ALL_MOUSE_EVENTS, NULL);
-
     wtimeout(s->mwin[w], timeout_ms);
     do {
         curs_set(2);
         ch = wgetch(s->mwin[w]);
-        if (sig_received != 0) {
-            if (handle_signal(sig_received))
-                ch = ui_display_error(em0, em1, em2, nullptr);
-            if (ch == 'q' || ch == 'Q' || ch == UIKEY_F09)
-                exit(EXIT_FAILURE);
-            sig_received = 0;
-            return 0;
-        }
+        // if (sig_received != 0) {
+        //     if (handle_signal(sig_received))
+        //         ch = ui_display_error(em0, em1, em2, nullptr);
+        //     if (ch == 'q' || ch == 'Q' || ch == UIKEY_F09)
+        //         exit(EXIT_FAILURE);
+        //     sig_received = 0;
+        //     return 0;
+        // }
         if (timeout_ms > 0 && ch == ERR) {
             ch = 0;
             break;
@@ -227,6 +236,9 @@ int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeou
     curs_set(0);
     return ch;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_GET_EVENT_NO_MOUSE                                        │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief
  *  Wait for an input event on @p target (or stdscr if NULL) without mouse support.
    @param ui         UI runtime context (unused — event comes from the window).
@@ -257,6 +269,9 @@ int ui_get_event_no_mouse(UiSurface *s, ss_t w, UiEvent *ev) {
 /* -------------------------------------------------------------------------
    Mice
    ------------------------------------------------------------------------- */
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_MOUSEMASK                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Enable or disable mouse support.
    @param mask Mouse event mask (0 to disable, non-zero to enable).
    @return 0 on success, -1 if UI is not initialized.
@@ -270,6 +285,9 @@ int ui_mousemask(int mask) {
         mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, nullptr);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_MICE_ENABLE                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Enable or disable mouse support.
    @param mask Mouse event mask (0 to disable, non-zero to enable).
    @return 0 on success, -1 if UI is not initialized.

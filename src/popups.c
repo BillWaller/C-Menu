@@ -32,6 +32,9 @@ int popup_form(Init *, int, char **, uint, uint);
 int popup_pick(Init *, int, char **, uint, uint);
 int popup_view(Init *, int, char **, uint, uint, uint, uint);
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ POPUP_MENU                                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief instantiate a menu popup window
     @param init the Init struct pointer
     @param argc the number of command line arguments
@@ -62,6 +65,9 @@ int popup_menu(Init *init, int argc, char **argv, uint by, uint bx) {
     init->menu = sav_menu;
     return rc;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ POPUP_PICK                                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief instantiate a pick popup window
     @param init the Init struct pointer
     @param argc the number of command line arguments
@@ -92,6 +98,9 @@ int popup_pick(Init *init, int argc, char **argv, uint by, uint bx) {
     init->pick = sav_pick;
     return rc;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ POPUP_FORM                                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief instantiate a form popup window
     @param init the Init struct pointer
     @param argc the number of command line arguments
@@ -121,7 +130,9 @@ int popup_form(Init *init, int argc, char **argv, uint by, uint bx) {
     init->form = sav_form;
     return rc;
 }
-
+/*╭──────────────────────────────────────────────────────────────╮
+  │ POPUP_VIEW                                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief instantiate a view popup window
     @param init the Init struct pointer
     @param argc the number of command line arguments

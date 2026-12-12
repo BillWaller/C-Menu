@@ -9,20 +9,18 @@
 PREFIX=/home/bill/menuapp
 # BUILD_TYPE=Release
 BUILD_TYPE=Debug
-# UI?=-DUAL_UI
 # UI?=-DNCURSES_UI
-UI?=-DNOTCURSES_UI
+# UI?=-DNOTCURSES_UI
 include UI.mk
-# EXP= Experimental executable name, e.g. lf2
-# EXP1=lf3
+# EXP1=""
+# EXP2=""
 DEBUG_FLAGS=
 # = -fsanitize=bounds
 # -fsanitize=address
 # CC_EXTRA=-fsanitize=thread
 DISPLAY_MANIFEST=0
 # UI backend selection:
-#   NCURSES_UI    — legacy ncurses direct-use (default)
-#   UAL_UI        — UALUI with ncurses backend (src/ui/)
+#   NCURSES_UI    — UALUI with ncurses backend (default)
 #   NOTCURSES_UI  — UALUI with notcurses backend (src/ui/)
 ifeq ($(BUILD_TYPE), Release)
 	CFLAGS=-O3 -s -fPIC -pthread $(UI)
@@ -38,11 +36,19 @@ else
 endif
 INCLUDE_DIRS:=-I./include -I./ui
 CFLAGS+=$(INCLUDE_DIRS)
+ifeq ($(UI), "-DNOTCURSES_UI")
+BINEXES+=ui_hello ui_visual ui_conformance_notcurses
+endif
+ifeq ($(UI), "-DNCURSES_UI")
+BINEXES+=ui_conformance_ncurses
+endif
 
 ifeq ($(UI), -DNOTCURSES_UI)
 	PACKAGES= notcurses
+#	BINEXES+=ui_hello ui_visual ui_conformance_notcurses
 else
 	PACKAGES= panelw ncursesw
+#	BINEXES+=ui_conformance_ncurses
 endif
 
 CFLAGS+=$(shell pkg-config --cflags $(PACKAGES))
@@ -68,10 +74,13 @@ PAM_DIR:=/etc/pam.d
 CX:=-std=gnu2y
 CC:=gcc $(CX) $(INCLUDE_DIRS)
 
-BINEXES:=menu form pick view ckeys whence rsh rsh_static \
-	rsh_pam iloan amort enterchr enterstr lf $(EXP1) $(EXP2) stripansi detach
-ifeq ($(UI), "-DNOTCURSES_UI")
-BINEXES+=ui_hello ui_visual
+BINEXES:=menu form pick view ckeys whence rsh rsh_static rsh_pam \
+		 iloan amort enterchr enterstr lf stripansi detach
+
+ifeq ($(UI), -DNOTCURSES_UI)
+ 	BINEXES+=ui_hello ui_visual ui_conformance_notcurses
+else
+ 	BINEXES+=ui_conformance_ncurses
 endif
 
 MANPAGES:=cmenu.1.gz form.1.gz pick.1.gz view.1.gz lf.1.gz rsh.1.gz whence.1.gz
@@ -79,7 +88,7 @@ MANPAGES:=cmenu.1.gz form.1.gz pick.1.gz view.1.gz lf.1.gz rsh.1.gz whence.1.gz
 OTHER:=CMenu.conf
 
 LIB_SRCS=futil.c scriou.c exec.c sig.c
-ifeq ($(UI), -DUAL_UI)
+ifeq ($(UI), -DNCURSESL_UI)
 	LIB_SRCS+=ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c \
 		ui/ui_common.c ui/ui_layout.c
 endif
@@ -95,22 +104,26 @@ COMMON_HDRS:=include/cm.h include/menu.h \
 COMMON_SRCS:=menu_engine.c parse_menu_desc.c curskeys.c \
 	fields.c cm_fields.c form_engine.c init.c init_view.c mem.c \
 	pick_engine.c popups.c view_engine.c
-ifeq ($(UI), -DUAL_UI)
-	COMMON_HDRS+=include/ui_backend.h ui/ui_ncurses_internal.h
-	COMMON_SRCS+=ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c \
+ifeq ($(UI), -DNCURSES_UI)
+	NCURSES_HDRS+=include/ui_backend.h ui/ui_ncurses_internal.h \
+				 ui/ui_ncurses_compat.h
+	NCURSES_SRCS+=ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c \
 		ui/ui_common.c ui/ui_layout.c
-	CFLAGS+=-DNCURSES_UI -DUAL_LEGACY_COMPAT
+	COMMON_HDRS+=$(NCURSES_HDRS)
+	COMMON_SRCS+=$(NCURSES_SRCS)
+	CFLAGS+=-DNCURSES_UI
 endif
 ifeq ($(UI), -DNOTCURSES_UI)
-	COMMON_HDRS+=include/ui_backend.h ui/ui_notcurses_internal.h
-	COMMON_SRCS+=ui/ui_notcurses.c ui/ui_notcurses_draw.c \
+	NOTCURSES_HDRS+=include/ui_backend.h ui/ui_notcurses_internal.h \
+				 ui/ui_ncurses_compat.h
+	NOTCURSES_SRCS+=ui/ui_notcurses.c ui/ui_notcurses_draw.c \
 		ui/ui_notcurses_input.c ui/ui_common.c ui/ui_layout.c
+	COMMON_HDRS+=$(NOTCURSES_HDRS)
+	COMMON_SRCS+=$(NOTCURSES_SRCS)
 	CFLAGS+=-DNOTCURSES_UI
-endif
-CC+=$(CFLAGS)
-ifeq ($(UI), -DNOTCURSES_UI)
 	NCLIBS:=-ltinfo
 endif
+CC+=$(CFLAGS)
 COMMON_OBJS=$(COMMON_SRCS:.c=.o)
 LDFLAGS:=$(LINKOPT) -L. -lcm -lm $(shell pkg-config --libs $(PACKAGES)) \
 		 $(NCLIBS) -Wl,-rpath,$(RPATH)
@@ -119,7 +132,7 @@ SHARED_LDFLAGS:=-Wl,-ffunction-sections \
 		-Wl,--gc-sections
 # -Wl,-Map=output.map
 
-.PHONY: all config help install man install_man clean uninstall helgrind valgrind conformance_test
+.PHONY: all config help install man install_man clean uninstall helgrind valgrind ui_conformance_ncurses ui_conformance_notcurses
 
 all:	$(LIB_SHARED) $(LIB_STATIC) $(BINEXES) man CMenu.conf
 	@echo Make Complete
@@ -141,11 +154,13 @@ config:
 	@echo "     LIB_SHARED $(LIB_SHARED)"
 	@echo "     LIB_STATIC $(LIB_STATIC)"
 	@echo "INSTALL_LIB_DIR $(INSTALL_LIB_DIR)"
-	@echo "    INCLUDE_DIR $(INCLUDE_DIR)"
+	@echo "   INCLUDE_DIRS $(INCLUDE_DIRS)"
 	@echo "INSTALL_BIN_DIR $(INSTALL_BIN_DIR)"
 	@echo "INSTALL_MAN_DIR $(INSTALL_MAN_DIR)"
 	@echo "        LIB_DIR $(LIB_DIR)"
 	@echo "        PAM_DIR $(PAM_DIR)"
+	@echo "        BINEXES $(BINEXES)"
+	@echo "       PACKAGES $(PACKAGES)"
 	@echo "    COMMON_HDRS $(COMMON_HDRS)"
 	@echo "    COMMON_SRCS $(COMMON_SRCS)"
 	@echo "    COMMON_OBJS $(COMMON_OBJS)"
@@ -167,6 +182,16 @@ help:
 menu:	menu.c $(COMMON_OBJS) $(COMMON_HDRS) $(LIB_SHARED)
 	$(CC) $(COMMON_OBJS) menu.c -o $@ $(LDFLAGS)
 
+ui_conformance_notcurses: ui/ui_conformance_test.c
+	$(CC) ui/ui_conformance_test.c $(NOTCURSES_SRCS) \
+	   	init.o mem.o curskeys.o $(LDFLAGS) -lcm -o ui_conformance_notcurses
+	@echo "Run ./ui_conformance_notcurses from a terminal to execute the test"
+
+ui_conformance_ncurses: ui/ui_conformance_test.c
+	$(CC) ui/ui_conformance_test.c $(NCURSES_SRCS) \
+	   	init.o	mem.o curskeys.o $(LDFLAGS) -lcm -o ui_conformance_ncurses
+	@echo "Run ./ui_conformance_ncurses from a terminal to execute the test"
+
 form:	menu
 	ln -sf menu form
 pick:	menu
@@ -177,6 +202,18 @@ ckeys:	menu
 	ln -sf menu ckeys
 
 man: $(MANPAGES)
+
+enterchr: enterchr.c
+	$(CC) $< -o $@ -Wl,-rpath,$(RPATH)
+
+enterstr: enterstr.c
+	$(CC) $< -o $@ -Wl,-rpath,$(RPATH)
+
+stripansi: stripansi.c
+	$(CC) $< -o $@ -Wl,-rpath,$(RPATH)
+
+detach: detach.c
+	$(CC) $< -o $@ -Wl,-rpath,$(RPATH)
 
 rsh:	rsh.c
 	$(CC) $< -o $@
@@ -189,11 +226,14 @@ rsh_pam:	rsh.c
 
 ui_hello:	ui_hello.c $(COMMON_OBJS) $(LIB_SHARED)
 	$(CC) $< $(COMMON_OBJS) -o $@ $(LDFLAGS)
+	@echo $(COMMON_OBJS)
 
 # ifeq ($(UI), "-DNOTCURSES_UI")
 
 ui_visual:	ui_visual.c $(COMMON_OBJS) $(LIB_SHARED)
 	$(CC) $< $(COMMON_OBJS) -o $@ $(LDFLAGS)
+	@echo $(COMMON_OBJS)
+
 # endif
 
 lf: lf.c
@@ -262,26 +302,7 @@ clean:
 	CMenu.conf manifest.txt manifest.ls perf.* x xx* *.[aeos] *.diff *.so \
 	*.cflow *.gc.. *.out *.1 *.1.gz CMakeFiles cmake_install.cmake \
 	   	CMakeCache.txt CMakefile CMAKE_BUILD_TYPE=Debug gdb.log ui/*.o \
-	conformance_ncurses conformance_notcurses ui_hello ui_visual
-
-conformance_test: ui/ui_conformance_test.c
-ifeq ($(UI), "-DNOTCURSES_UI")
-	$(CC) \
-		ui/ui_conformance_test.c \
-		ui/ui_notcurses.c ui/ui_notcurses_draw.c ui/ui_notcurses_input.c \
-		ui/ui_layout.c \
-		$(shell pkg-config --libs notcurses) \
-		-o conformance_notcurses
-	@echo "Run ./conformance_notcurses from a terminal to execute the test"
-else
-	$(CC) -DNCURSES_UI \
-		ui/ui_conformance_test.c \
-		ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c \
-		ui/ui_layout.c \
-		$(shell pkg-config --libs panelw ncursesw) \
-		-o conformance_ncurses
-	@echo "Run ./conformance_ncurses from a terminal to execute the test"
-endif
+	ui_conformance_notcurses ui_conformance_ncurses ui_hello ui_visual
 
 helgrind: lf
 	valgrind --tool=helgrind --log-file=helgrind/helgrind.out -s \
@@ -306,7 +327,7 @@ valgrind: menu
 install:
 	rm -f	$(INSTALL_LIB_DIR)/libcm*
 	install -CDp 	$(COMMON_HDRS)	-t $(PREFIX)/include
-	install -CDp	menu whence lf lfsort $(EXP1) $(EXP2) detach enterchr enterstr \
+	install -CDp	menu whence lf lfsort detach enterchr enterstr \
 		iloan amort stripansi -t $(INSTALL_BIN_DIR)
 	install -Dp -o root -g root -m 6711	rsh rsh_static rsh_pam -t $(INSTALL_BIN_DIR)
 	install -CDp $(LIB_STATIC) -t $(INSTALL_LIB_DIR)
@@ -361,6 +382,4 @@ uninstall:
 	$(INSTALL_BIN_DIR)/enterstr \
 	$(INSTALL_BIN_DIR)/stripansi \
 	$(INSTALL_BIN_DIR)/lf \
-	$(INSTALL_BIN_DIR)/$(EXP1) \
-	$(INSTALL_BIN_DIR)/$(EXP2) \
 	$(INSTALL_LIB_DIR)/libcm.so

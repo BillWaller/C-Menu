@@ -1141,7 +1141,7 @@ bool search(View *view, int search_cmd, char *regex_pattern) {
     uint match_len;
     mbstate_t mbstate;
     memset(&mbstate, 0, sizeof(mbstate));
-#ifdef UAL_UI
+#ifdef NCURSES_UI
     wchar_t wstr[2] = {L'\0', L'\0'};
     attr_t attrs;
     short cpx;
@@ -1254,7 +1254,7 @@ bool search(View *view, int search_cmd, char *regex_pattern) {
             match_len = pmatch[0].rm_eo - pmatch[0].rm_so;
             for (uint i = match_idx; i < match_idx + match_len; i++) {
                 cc = view->cmplx_buf[i];
-#ifdef UAL_UI
+#ifdef NCURSES_UI
                 ui_get_cell(view->sfc, PAD, &cc, wstr, &attrs, &cpx, nullptr);
                 cpx = cp_nt_rev;
                 ui_set_cell(view->sfc, PAD, &cc, wstr, attrs, cpx, nullptr);
@@ -1481,7 +1481,7 @@ void display_line(View *view) {
     }
     ui_cursor_move(sfc, PAD, view->cury, 0);
     ui_wclrtoeol(sfc, PAD);
-#ifdef UAL_UI
+#ifdef NCURSES_UI
     ui_mvwadd_wchstr(sfc, PAD, view->cury, 0, view->cmplx_buf);
 #else
     ui_mvwadd_wchstr(sfc, PAD, view->cury, 0, (struct nccell *)view->cmplx_buf);

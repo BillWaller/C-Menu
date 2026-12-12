@@ -1,1 +1,1 @@
-UI?=-DUAL_UI
+UI?=-DNCURSES_UI

@@ -15,20 +15,14 @@ extern "C" {
 #define _GNU_SOURCE
 #define _XOPEN_SOURCE_EXTENDED 1 /**< Enable wide character support */
 #define NCURSES_WIDECHAR 1       /**< Enable wide character support */
+#include "ui_backend.h"
 #include "version.h"
 #include <argp.h>
 #ifdef NCURSES_UI
-#define UAL_UI 1
-#endif
-#ifdef UAL_UI
-#define NCURSES_UI 1
-#include "ui_backend.h"
 #include <ncursesw/ncurses.h>
 #include <ncursesw/panel.h>
 #endif
 #ifdef NOTCURSES_UI
-#include "ui_backend.h"
-#include "ui_notcurses_internal.h"
 #include <notcurses/notcurses.h>
 #endif
 #include <pthread.h>

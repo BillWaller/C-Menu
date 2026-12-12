@@ -3,9 +3,9 @@ cmake_minimum_required(VERSION 4.1)
 set (CMAKE_C_STANDARD 23)
 SET (CMAKE_C_STANDARD_REQUIRED ON)
 
-set(UI "UAL_UI" CACHE STRING "UI Backend selection: UAL_UI, NOTCURSES_UI, or
-NCURSES_UI")
-set_property(CACHE UI PROPERTY STRINGS UAL_UI NOTCURSES_UI NCURSES_UI)
+set(UI "NCURSES_UI" CACHE STRING "UI Backend selection: NCURSES_UI or
+NOTCURSES_UI")
+set_property(CACHE UI PROPERTY STRINGS NCURSES_UI NOTCURSES_UI)
 
 add_compile_options(
     -O3 -g3 -fPIC -pthread -fno-omit-frame-pointer -rdynamic
@@ -115,7 +115,7 @@ target_sources(menu PRIVATE $<TARGET_OBJECTS:CMenu>)
 target_link_libraries(menu cm ${LIBS} -lm)
 
 # Conditional UI Code Injection via robust Target Property Methods
-if(UI STREQUAL "UAL_UI")
+if(UI STREQUAL "NCURSES_UI")
     target_sources(cm PRIVATE
         ui/ui_ncurses.c
         ui/ui_ncurses_draw.c
@@ -124,9 +124,9 @@ if(UI STREQUAL "UAL_UI")
         ui/ui_common.c
     )
     target_compile_options(cm PRIVATE -Wall -Wextra)
-    target_compile_definitions(cm PUBLIC -DUAL_UI -DNCURSES_UI -DUAL_LEGACY_COMPAT)
-    target_compile_definitions(CMenu PUBLIC -DUAL_UI -DNCURSES_UI -DUAL_LEGACY_COMPAT)
-    target_compile_definitions(menu PUBLIC -DUAL_UI -DNCURSES_UI -DUAL_LEGACY_COMPAT)
+    target_compile_definitions(cm PUBLIC -DNCURSES_UI -DNCURSES_UI -DUAL_LEGACY_COMPAT)
+    target_compile_definitions(CMenu PUBLIC -DNCURSES_UI -DNCURSES_UI -DUAL_LEGACY_COMPAT)
+    target_compile_definitions(menu PUBLIC -DNCURSES_UI -DNCURSES_UI -DUAL_LEGACY_COMPAT)
 
 elseif(UI STREQUAL "NOTCURSES_UI")
     target_sources(cm PRIVATE

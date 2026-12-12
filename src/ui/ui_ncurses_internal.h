@@ -21,6 +21,11 @@ extern "C" {
 #include <stdbool.h>
 #include <stdint.h>
 
+/** @brief The concrete layout of UiRuntime for the NCurses backend.
+ */
+
+#define KEY_ALTF0 0x138
+#define KEY_ALTF(n) (KEY_ALTF0 + (n)) /**< define alt function keys */
 #define UIKEY_RESIZE KEY_RESIZE
 #define UIKEY_UP KEY_UP
 #define UIKEY_RIGHT KEY_RIGHT

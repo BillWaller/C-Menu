@@ -20,7 +20,7 @@ int popup_ckeys();
     description.
     @return 0 on success, non-zero on failure
  */
-#ifdef UAL_UI
+#ifdef NCURSES_UI
 #include "ui_ncurses_internal.h"
 int ncurses_input(UiSurface *s, uint w);
 #else
@@ -57,15 +57,16 @@ int popup_ckeys() {
     ui_mvwaddstr(sfc, WIN, lines - 1, 0, _(" <ALT>END to exit "));
     ui_bkgdset(sfc, WIN, &cell_nt);
     ui_mvwaddstr(sfc, WIN, 1, 4, _("Press a key or activate the mouse:"));
-#ifdef UAL_UI
+#ifdef NCURSES_UI
     ncurses_input(sfc, WIN);
 #else
     notcurses_input(sfc, WIN);
 #endif
+    ui_cm_surface_destroy(sfc);
     return 0;
 }
 
-#ifdef UAL_UI
+#ifdef NCURSES_UI
 /*╭──────────────────────────────────────────────────────────────╮
   │ NCURSES_INPUT                                                │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -606,10 +607,11 @@ int ncurses_input(UiSurface *sfc, uint w) {
   ╰──────────────────────────────────────────────────────────────╯*/
 int notcurses_input(UiSurface *sfc, uint w) {
     char kstr[KSTRLEN];
-    int c = -1;
+    int c = '\0';
     char action[MAXLEN];
     uint key_id = 0;
     UiEvent ev;
+    ui_render();
     while (!c) {
         kstr[0] = '\0';
         ui_cursor_move(sfc, WIN, 1, 39);

@@ -15,9 +15,9 @@
 #include <string.h>
 #include <wchar.h>
 
-/* -------------------------------------------------------------------------
-   Surface style
-   ------------------------------------------------------------------------- */
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_WCLRTOBOT                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Set the style of a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -30,6 +30,9 @@ int ui_wclrtobot(UiSurface *s, ss_t w) {
     wclrtobot(s->mwin[w]);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_WCLRTOEOL                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Clear to the end of the line in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -44,6 +47,9 @@ int ui_wclrtoeol(UiSurface *s, ss_t w) {
 /* -------------------------------------------------------------------------
    Text with UiStyle
    ------------------------------------------------------------------------- */
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_DRAW_CH                                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a character in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -56,6 +62,9 @@ int ui_draw_ch(UiSurface *s, ss_t w, const char c) {
     waddch(s->mwin[w], c);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_DRAW_CH_YX                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a character at a specific position in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -70,13 +79,18 @@ int ui_draw_ch_yx(UiSurface *s, ss_t w, uint y, uint x, const char c) {
     mvwaddch(s->mwin[w], y, x, c);
     return 0;
 }
-//  text string
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_DRAW_TEXT                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 int ui_draw_text(UiSurface *s, ss_t w, uint y, uint x, const char *text) {
     if (!s || !text)
         return -1;
     mvwaddstr(s->mwin[w], y, x, text);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_DRAW_TEXT_N                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a text string at a specific position in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -91,6 +105,9 @@ int ui_draw_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n
     mvwaddnstr(s->mwin[w], y, x, text, (int)n);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_DRAW_TEXT_FILL                                            │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a text string at a specific position in a surface window, filling the remaining space with spaces if the string is shorter than n.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -120,9 +137,9 @@ int ui_draw_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, in
     }
     return 0;
 }
-// -------------------------------------------------------------------------
-// Text Characters
-// -------------------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_MVWADDCH (char)                                           │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a character in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -135,9 +152,9 @@ int ui_mvwaddch(UiSurface *s, ss_t w, uint y, uint x, const char c) {
     mvwaddch(s->mwin[w], y, x, c);
     return 0;
 }
-// -------------------------------------------------------------------------
-// Text Strings
-// -------------------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_WADDSTR (char *)                                          │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a text string in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -150,6 +167,9 @@ int ui_waddstr(UiSurface *s, ss_t w, const char *text) {
     waddstr(s->mwin[w], text);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_WADDNSTR (char *)                                         │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a text string in a surface window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -163,6 +183,9 @@ int ui_waddnstr(UiSurface *s, ss_t w, const char *text, int m) {
     waddnstr(s->mwin[w], text, m);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_MVWADDSTR (char *)                                        │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a text string at a specific position in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -177,6 +200,9 @@ int ui_mvwaddstr(UiSurface *s, ss_t w, uint y, uint x, const char *text) {
     mvwaddstr(s->mwin[w], y, x, text);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_MVWADDNSTR (char *)                                       │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a text string at a specific position in a surface window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -192,6 +218,9 @@ int ui_mvwaddnstr(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m)
     mvwaddnstr(s->mwin[w], y, x, text, m);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_MVWADDSTR_FILL (char *)                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a text string at a specific position in a surface window, filling the remaining space with spaces if the string is shorter than m.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -225,6 +254,9 @@ int ui_mvwaddstr_fill(UiSurface *s, ss_t w, uint y, uint x, const char *str, int
 // -------------------------------------------------------------------------
 // Wide Character Strings
 // ---------------------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_WADDWSTR (wchar_t *)                                      │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a wide-character string in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -237,6 +269,9 @@ int ui_waddwstr(UiSurface *s, ss_t w, const wchar_t *wstr) {
     waddwstr(s->mwin[w], wstr);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │  UI_MVWADDWSTR (wchar_t *)                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a wide-character string at a specific position in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -251,6 +286,9 @@ int ui_mvwaddwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr) {
     mvwaddwstr(s->mwin[w], y, x, wstr);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_WADDNWSTR (wchar_t *)                                     │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a wide-character string in a surface window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -264,6 +302,9 @@ int ui_waddnwstr(UiSurface *s, ss_t w, const wchar_t *wstr, int m) {
     waddnwstr(s->mwin[w], wstr, m);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_MVWADDNWSTR (wchar_t *)                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a wide-character string at a specific position in a surface window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -282,6 +323,9 @@ int ui_mvwaddnwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr, in
 // -------------------------------------------------------------------------
 // Complex Characters (cc)
 // ---------------------------------------------------------------------------
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_WADD_CH (UiCell *)                                        │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a complex character in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -294,6 +338,9 @@ int ui_wadd_wch(UiSurface *s, ss_t w, const UiCell *cell) {
     wadd_wchnstr(s->mwin[w], cell, 1);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_MVWADD_WCH (UiCell *)                                     │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a complex character at a specific position in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -308,6 +355,9 @@ int ui_mvwadd_wch(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell) {
     mvwadd_wch(s->mwin[w], y, x, cell);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_WADD_WCHSTR (UiCell *)                                    │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a complex character string in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -320,6 +370,9 @@ int ui_wadd_wchstr(UiSurface *s, ss_t w, const UiCell *cmplx_buf) {
     wadd_wchstr(s->mwin[w], cmplx_buf);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_MVWADD_WCHSTR (UiCell *)                                  │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a complex character string at a specific position in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -334,6 +387,9 @@ int ui_mvwadd_wchstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cmplx_b
     mvwadd_wchstr(s->mwin[w], y, x, cmplx_buf);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_WADD_WCHNSTR (UiCell *)                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a complex character string in a surface window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -347,6 +403,9 @@ int ui_wadd_wchnstr(UiSurface *s, ss_t w, const UiCell *cmplx_buf, uint n) {
     wadd_wchnstr(s->mwin[w], cmplx_buf, n);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_MVWADD_WCHNSTR (UiCell *)                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a complex character string at a specific position in a surface window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -365,6 +424,9 @@ int ui_mvwadd_wchnstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cmplx_
 /* -------------------------------------------------------------------------
    Screen management
    ------------------------------------------------------------------------- */
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_RESTORE_WINS                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Restore the state of all windows in the UI.
     This function refreshes the standard screen and all surface windows, ensuring that their contents are displayed correctly.
 */

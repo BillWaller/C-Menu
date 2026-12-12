@@ -1,1 +1,1 @@
-gdb -x cmds.gdb -q --args ./ckeys
+gdb -x cmds.gdb -q --args ./ui_conformance_notcurses

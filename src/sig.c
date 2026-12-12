@@ -31,6 +31,9 @@
 
 volatile sig_atomic_t sig_received = 0;
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ SIG_DFL_MODE                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Set signal handlers to default behavior
     @ingroup signal_handling
     @details This function sets the signal handlers for SIGINT, SIGTERM,
@@ -51,6 +54,9 @@ void sig_dfl_mode() {
     sa.sa_flags = SA_SIGINFO;
     sigaction(SIGSEGV, &sa, nullptr);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ SIG_PROG_MODE                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Set up signal handlers for interrupt signals
     @ingroup signal_handling
     @details Upon receiving an interrupt signal (SIGINT, SIGTERM, SIGQUIT), the
@@ -87,6 +93,9 @@ void sig_prog_mode() {
         exit(EXIT_FAILURE);
     }
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ SIGNAL_HANDLER                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Signal handler for interrupt signals
     @ingroup signal_handling
     @param sig_num The signal number received
@@ -139,6 +148,9 @@ void signal_handler(int sig_num) {
         return;
     }
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ HANDLE_SIGNAL                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Handle received signals and prompt user for action
     @ingroup signal_handling
     @param sig_num The signal number received

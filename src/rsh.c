@@ -95,6 +95,9 @@ int main(int argc, char **argv) {
     pid_t pid;
 
 #ifdef RSH_PAM
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ RSH_PAM                                                      │
+      ╰──────────────────────────────────────────────────────────────╯*/
     pam_handle_t *pamh = NULL;
     int retval;
     char *username = getenv("USER");
@@ -152,6 +155,9 @@ int main(int argc, char **argv) {
         }
     }
     cargv[c] = nullptr;
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ FORK EXEC                                                    │
+      ╰──────────────────────────────────────────────────────────────╯*/
     pid = fork();
     switch (pid) {
     case -1:

@@ -15,7 +15,7 @@ extern "C" {
 #define _GNU_SOURCE
 // #define _XOPEN_SOURCE_EXTENDED 1
 #define NCURSES_WIDECHAR 1
-#ifdef UAL_UI
+#ifdef NCURSES_UI
 #include "../ui/ui_ncurses_internal.h"
 #include "ui_backend.h"
 #include <ncursesw/ncurses.h>

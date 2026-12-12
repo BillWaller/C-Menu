@@ -8,8 +8,8 @@
     @date 2026-02-09
  */
 
-#include "cm.h"
 #include <stdio.h>
+extern size_t strip_ansi(char *, char *);
 
 /** @brief strip ANSI SGR sequences
    @param argc Argument count (should be 2 for the program name and input file)
@@ -23,7 +23,7 @@ int main(int argc, char *argv[]) {
         in_buf[2048];   /**< Buffer to hold the input string read from the file */
     char out_buf[2048]; /**< Buffer to hold the cleaned output string */
     if (argc != 2) {
-        fprintf(stderr, _("Usage: %s [file_with_ansi_codes]\n"), argv[0]);
+        fprintf(stderr, "Usage: %s [file_with_ansi_codes]\n", argv[0]);
         return 1;
     }
     FILE *in_fp = fopen(argv[1], "r");
@@ -37,4 +37,25 @@ int main(int argc, char *argv[]) {
     }
     fclose(in_fp);
     return 0;
+}
+
+size_t strip_ansi(char *d, char *s) {
+    size_t l = 0;
+    while (*s) {
+        if (*s == '\033') {
+            while (*s && *s != 'm' && *s != 'K')
+                s++;
+            if (*s == 'm' || *s == 'K')
+                s++;
+            continue;
+        } else {
+            if ((unsigned char)*s <= 127) {
+                *d++ = *s++;
+                l++;
+            } else
+                s++;
+        }
+    }
+    *d = '\0';
+    return l;
 }

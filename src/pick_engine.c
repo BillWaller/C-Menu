@@ -51,6 +51,9 @@ char const pagers_editors[12][10] = {"view", "view", "less", "more",
                                      "vi", "vim", "nano", "nvim",
                                      "pico", "emacs", "edit", ""};
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ INIT_PICK                                                    │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initializes pick structure and opens pick input file or pipe
  *  @ingroup pick_engine
     @param init Pointer to Init structure
@@ -144,12 +147,12 @@ int init_pick(Init *init, int argc, char **argv, uint by, uint bx) {
             return (1);
         }
     }
-    /*------------------------------------------------------------*/
+    // ──────────────────────────────────────────────────────────────
     if (pick->in_fp == nullptr) {
         ui_perror(_("No pick input available"));
         return (1);
     }
-    /*------------------------------------------------------------*/
+    // ──────────────────────────────────────────────────────────────
     read_pick_input(init);
     if (pick->f_in_pipe && pid > 0) {
         waitpid(pid, nullptr, 0);
@@ -192,6 +195,9 @@ int init_pick(Init *init, int argc, char **argv, uint by, uint bx) {
     return 0;
 }
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ DESTROY_PICK_VIEW                                            │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Destroys pick view, unmaps file buffer, and cleans up resources
  *  @ingroup pick_engine
     @param init Pointer to Init structure containing pick information
@@ -214,6 +220,9 @@ void destroy_pick_view(Init *init) {
     }
     destroy_view(init);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ READ_PICK_INPUT                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Reads pick input from file pointer and saves objects into pick
  structure
  *  @ingroup pick_engine
@@ -244,6 +253,9 @@ int read_pick_input(Init *init) {
     pick->m_cnt = pick->m_idx;
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ OPEN_PICK_WIN                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 int open_pick_win(Init *init) {
     uint maxy, maxx;
     uint whitespace_ratio = 15;
@@ -350,6 +362,9 @@ int open_pick_win(Init *init) {
     return 0;
 }
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ PICK_ENGINE                                                  │
+  ╰──────────────────────────────────────────────────────────────╯*/
 int pick_engine(Init *init) {
     int rc = 0;
     bool f_processed = false;
@@ -390,6 +405,9 @@ int pick_engine(Init *init) {
     ui_destroy_chyron(pick->chyron);
     return (rc);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ PICK_STD_CHYRON                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Sets standard chyron key states based on pick structure
  *  @ingroup pick_engine
     @param pick Pointer to Pick structure containing chyron and selection
@@ -425,6 +443,9 @@ void pick_std_chyron(Pick *pick) {
     pick->chyron->key[12]->active = pick->tbl_page < pick->tbl_pages - 1 ? true : false; // PgDn
     pick->chyron->key[13]->active = false;                                               // INS
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ SAVE_OBJECT                                                  │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Saves a string as an object in the pick structure
  *  @ingroup pick_engine
     @param pick Pointer to Pick structure
@@ -448,7 +469,9 @@ void save_object(Pick *pick, char *s) {
         pick->m_idx++;
     }
 }
-
+/*╭──────────────────────────────────────────────────────────────╮
+  │ DISPLAY_PICK_PAGE                                            │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Displays current page of objects in pick window
  *  @ingroup pick_engine
     @param pick Pointer to Pick structure containing objects and display
@@ -483,6 +506,9 @@ void display_pick_page(Pick *pick) {
     } else
         pick->y_offset = 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ MATCH_OBJECTS                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Displays current page of objects in pick window
     @ingroup pick_engine
     @param pick Pointer to Pick structure containing objects and display
@@ -506,6 +532,9 @@ int match_objects(Pick *pick, char *s) {
     pick->d_cnt = pick->d_idx;
     return pick->d_cnt;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ REVERSE_OBJECT                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Reverses the display of the currently selected object in pick window
  *  @ingroup pick_engine
     @param pick Pointer to Pick structure containing object and display
@@ -533,6 +562,9 @@ void reverse_object(Pick *pick) {
         ui_mvwadd_wchnstr(sfc, WIN, pick->y, 0, &cell_sp, 1);
     ui_bkgdset(sfc, WIN, &cell_nt);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UNREVERSE_OBJECT                                             │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Unreverses the display of the currently selected object in pick
    window
    @ingroup pick_engine
@@ -561,6 +593,9 @@ void unreverse_object(Pick *pick) {
         ui_mvwadd_wchnstr(sfc, WIN, pick->y, 0, &cell_sp, 1);
     ui_cursor_move(sfc, WIN, pick->y, 0);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ REMOVE_RIGHT_ANGLE                                           │
+  ╰──────────────────────────────────────────────────────────────╯*/
 void remove_right_angle(Pick *pick) {
     UiSurface *sfc = pick->surface;
     if (pick->d_idx >= pick->d_cnt)
@@ -574,6 +609,9 @@ void remove_right_angle(Pick *pick) {
         ui_mvwadd_wchnstr(sfc, WIN, pick->y, 0, &cell_sp, 1);
     ui_cursor_move(sfc, WIN, pick->y, 0);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ TOGGLE_OBJECT                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Toggles the selection state of the currently selected object in pick
    window
    @ingroup pick_engine
@@ -600,6 +638,9 @@ void toggle_object(Pick *pick) {
         ui_mvwadd_wchnstr(sfc, WIN, pick->y, 0, &cell_chk, 1);
     }
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ DESELECT_OBJECT                                              │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Deselects the currently selected object in pick window
    @ingroup pick_engine
     @details like toggle, but only deselects object */
@@ -612,6 +653,9 @@ void deselect_object(Pick *pick) {
         ui_mvwadd_wchnstr(sfc, WIN, pick->y, 0, &cell_sp, 1);
     }
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ READ_THEME                                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
 int read_theme(Init *init) {
     int rc;
     expand_tilde(init->mapp_theme, MAXLEN - 1);
@@ -624,6 +668,9 @@ int read_theme(Init *init) {
     return 0;
 }
 
+/*╭──────────────────────────────────────────────────────────────╮
+  │ OUTPUT_OBJECTS                                               │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Outputs selected objects to specified output file
    @ingroup pick_engine
     @param pick Pointer to Pick structure containing selected objects and
@@ -651,6 +698,9 @@ int output_objects(Pick *pick) {
         fclose(pick->out_fp);
     return (0);
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ EXEC_OBJECTS                                                 │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Executes specified command with selected objects as arguments
    @ingroup pick_engine
    @param init Pointer to Init structure
@@ -830,6 +880,8 @@ int exec_objects(Init *init) {
     ui_restore_wins();
     return rc;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ DISPLAY_PICK_HELP                                            │ ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Displays the help screen for the pick interface using view
    @ingroup pick_engine
     @param init Pointer to Init structure containing pick information
@@ -864,6 +916,9 @@ void display_pick_help(Init *init) {
     destroy_argv(eargc, eargv);
     return;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ PICKER                                                       │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Main loop for handling user input and interactions in the pick
    interface
    @ingroup pick_engine
@@ -902,7 +957,7 @@ int picker(Init *init, char *field) {
     ptr = str_end;
     char tmp_str[MAXLEN];
 
-#ifdef UAL_UI
+#ifdef NCURSES_UI
     ui_mousemask(BUTTON1_CLICKED);
 #else
     ui_mice_enable(NCMICE_BUTTON_EVENT);
@@ -914,9 +969,9 @@ int picker(Init *init, char *field) {
     int in_key = 0;
     while (1) {
         while (1) {
-            /** ===========================================================
-                Pick Objects Loop
-                =========================================================== */
+            /*╭──────────────────────────────────────────────────────────────╮
+              │ PICK OBJECTS_LOOP                                            │
+              ╰──────────────────────────────────────────────────────────────╯*/
             if (in_key == 0) {
                 reverse_object(pick);
                 pick->tbl_line = (pick->d_idx / pick->tbl_cols) % pick->lines;
@@ -1184,9 +1239,9 @@ int picker(Init *init, char *field) {
             in_key = 0;
             break;
         }
-        /** ===============================================================
-            Line editor loop
-            =============================================================== */
+        /*╭──────────────────────────────────────────────────────────────╮
+          │ LINE EDITOR LOOP                                             │
+          ╰──────────────────────────────────────────────────────────────╯*/
         pick->chyron->key[1]->active = true;   // F1 Help
         pick->chyron->key[2]->active = true;   // F9 Cancel
         pick->chyron->key[3]->active = false;  // F10 Accept
@@ -1456,6 +1511,9 @@ int picker(Init *init, char *field) {
         ui_mvwadd_wchnstr(sfc, BOX, pick->separator_line + 1, 1, &cell_sp, 1);
     }
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ NEW_PICK_VIEW                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initializes a new view for displaying file contents in the pick
    interface
    @ingroup pick_engine
@@ -1500,6 +1558,9 @@ int new_pick_view(Init *init) {
     int rc = init_view_boxwin(init);
     return rc;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ NEW_VIEW_FILE                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initializes a new view for displaying the contents of a specified
    file in the pick interface
    @ingroup pick_engine
