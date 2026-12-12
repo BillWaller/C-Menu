@@ -10,7 +10,7 @@ set_property(CACHE UI PROPERTY STRINGS NCURSES_UI NOTCURSES_UI)
 add_compile_options(
     -O3 -g3 -fPIC -pthread -fno-omit-frame-pointer -rdynamic
     -Wall -Wextra -Wshadow -Wpointer-arith -Wstrict-prototypes
-    -Wmissing-prototypes -Wmissing-declarations
+    -Wmissing-prototypes -Wmissing-declarations -Werror
 )
 
 if(UI)
