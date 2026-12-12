@@ -463,7 +463,6 @@ int ui_tracked_sfc_box(uint wlines, uint wcols, uint wbegy, uint wbegx, const ch
     wlines = min(wlines, maxy);
     wcols = min(wcols, maxx);
     sfc_ptr++;
-    // ------------------->    UI_win_box    <-------------------
     ui_surface[sfc_ptr] = ui_surface_box(nullptr, 0, wlines + 2, wcols + 2, wbegy, wbegx, wtitle);
     UiSurface *sfc = ui_surface[sfc_ptr];
     ui_surface_addwin(sfc, WIN, BOX, wlines, wcols, 1, 1);
@@ -511,7 +510,6 @@ int ui_tracked_sfc_split_box(uint wlines, uint wcols, uint split_y, uint split_x
     uint split_wlines = min(wlines + split_y + 1, maxy);
     wcols = min(wcols, maxx);
     sfc_ptr++;
-    // ------------------->    surface_new    <-------------------
     ui_surface[sfc_ptr] = ui_surface_box(nullptr, 0, split_wlines + 2, wcols + 2, wbegy, wbegx, wtitle);
     UiSurface *sfc = ui_surface[sfc_ptr];
 

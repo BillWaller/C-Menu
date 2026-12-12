@@ -52,11 +52,15 @@ int init_view_full_screen(Init *init) {
     View *view = init->view;
     view->f_full_screen = true;
     view_calc_full_screen_dimensions(init);
-    // -------------------> 1. WIN <-------------------
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ 1. WIN                                                       │
+      ╰──────────────────────────────────────────────────────────────╯*/
     view->sfc = ui_surface_new(WIN, nullptr, 0, view->lines, view->cols, 0, 0);
     ui_bkgd(view->sfc, WIN, &cell_nt);
     ui_werase(view->sfc, WIN);
-    // -------------------> 2. LNNO <-------------------
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ 2. LNNO                                                      │
+      ╰──────────────────────────────────────────────────────────────╯*/
     if (view->f_ln) {
         ui_surface_addwin(view->sfc, LNNO, WIN, view->scroll_lines, view->ln_win_cols, 0, 0);
         ui_bkgd(view->sfc, LNNO, &cell_ln);
@@ -64,14 +68,18 @@ int init_view_full_screen(Init *init) {
         ui_scrollok(view->sfc, LNNO, true);
         ui_setscrreg(view->sfc, LNNO, 0, view->scroll_lines);
     }
-    // -------------------> 3. CMDLN <-------------------
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ 3. CMDLN                                                     │
+      ╰──────────────────────────────────────────────────────────────╯*/
     ui_surface_addwin(view->sfc, CMDLN, WIN, 1, view->cols, view->scroll_lines, 0);
     ui_bkgd(view->sfc, CMDLN, &cell_nt);
     ui_keypad(view->sfc, CMDLN, true);
     ui_idlok(view->sfc, CMDLN, false);
     ui_idcok(view->sfc, CMDLN, false);
     ui_scrollok(view->sfc, CMDLN, false);
-    // -------------------> 4. PAD <-------------------
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ 4. PAD                                                       │
+      ╰──────────────────────────────────────────────────────────────╯*/
     ui_surface_addpad(view->sfc, PAD, WIN, view->lines - 1, PAD_COLS - 1, 0, view->ln_win_cols + 1, false);
     // ui_scrollok(view->sfc, PAD, true);
     // ui_setscrreg(view->sfc, PAD, 0, view->scroll_lines);
@@ -82,7 +90,6 @@ int init_view_full_screen(Init *init) {
         view->sminrow = 0;
         view->smincol = 0;
     }
-    // ------------------------------------------------
     ui_mousemask(0);
     return 0;
 }
@@ -161,7 +168,9 @@ int init_view_boxwin(Init *init) {
     View *view = init->view;
     view->f_full_screen = false;
     view_calc_boxwin_dimensions(init);
-    // -------------------> 1. BOX <-------------------
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ 1. BOX                                                       │
+      ╰──────────────────────────────────────────────────────────────╯*/
     view->sfc = ui_surface_box(NULL, BOX, view->lines + 2, view->cols + 2, view->begy, view->begx, NULL);
 #ifdef DEBUG_Z_STACK
     ui_bkgd(view->sfc, BOX, &cell_magenta_bg);
@@ -171,7 +180,9 @@ int init_view_boxwin(Init *init) {
 #ifdef DEBUG_IMMED_UI
     ui_render();
 #endif
-    // -------------------> 2. WIN <-------------------
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ 2. BOX                                                       │
+      ╰──────────────────────────────────────────────────────────────╯*/
     ui_surface_addwin(view->sfc, WIN, BOX, view->lines, view->cols, 1, 1);
     ui_bkgd(view->sfc, WIN, &cell_nt);
     ui_werase(view->sfc, WIN);
@@ -182,7 +193,9 @@ int init_view_boxwin(Init *init) {
 #ifdef DEBUG_IMMED_UI
     ui_render();
 #endif
-    // -------------------> 3. LNNO <-------------------
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ 3. LNNO                                                      │
+      ╰──────────────────────────────────────────────────────────────╯*/
     if (view->f_ln) {
         ui_surface_addwin(view->sfc, LNNO, WIN, view->lines - 1, view->ln_win_cols, 0, 0);
         ui_bkgd(view->sfc, LNNO, &cell_ln);
@@ -198,7 +211,9 @@ int init_view_boxwin(Init *init) {
         ui_render();
 #endif
     }
-    // -------------------> 4. CMDLN <-------------------
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ 4. CMDLN                                                     │
+      ╰──────────────────────────────────────────────────────────────╯*/
     ui_surface_addwin(view->sfc, CMDLN, WIN, 1, view->cols, view->lines - 1, 0);
     ui_bkgd(view->sfc, CMDLN, &cell_nt);
     ui_keypad(view->sfc, CMDLN, true);
@@ -213,7 +228,9 @@ int init_view_boxwin(Init *init) {
 #ifdef DEBUG_IMMED_UI
     ui_render();
 #endif
-    // -------------------> 5. PAD <-------------------
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ 5. PAD                                                       │
+      ╰──────────────────────────────────────────────────────────────╯*/
     ui_surface_addpad(view->sfc, PAD, WIN, view->lines - 1, PAD_COLS - 1, 0, view->ln_win_cols + 1, true);
     ui_bkgd(view->sfc, PAD, &cell_nt);
     UiCaps caps;
@@ -238,7 +255,6 @@ int init_view_boxwin(Init *init) {
 /*╭──────────────────────────────────────────────────────────────╮
   │ VIEW_BOXWIN_RESIE                                            │
   ╰──────────────────────────────────────────────────────────────╯*/
-//------------------------------------------------------------------------------
 /** @brief Resize the current window and its box
     @ingroup window_support
     @param init Pointer to the Init structure containing view settings.
@@ -408,8 +424,6 @@ int view_init_input(Init *init, char *file_name) {
         if (view->f_in_pipe)
             view->in_fd = dup(STDIN_FILENO);
         else {
-            /*----------------------------------------------------------------------*/
-            /* Open the input file for reading and get its size. */
             expand_tilde(file_name, MAXLEN - 1);
             view->in_fd = open(file_name, O_RDONLY);
             if (view->in_fd == -1) {

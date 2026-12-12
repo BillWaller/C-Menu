@@ -38,9 +38,6 @@ NcPlane *stdplane;
 
 void ui_plane_get_abs_yx(UiSurface *s, ss_t w, int *absy, int *absx);
 
-/* -------------------------------------------------------------------------
-   Backend identification and capability query
-   ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_GET_BACKEND                                               │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -80,9 +77,6 @@ void ui_get_caps(UiCaps *caps) {
     caps->color_pairs = UI_PAIRS;
     caps->pad_relative_yx = true;
 }
-/* -------------------------------------------------------------------------
-   Lifecycle
-   ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_INIT                                                      │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -258,12 +252,12 @@ UiSurface *ui_surface_new(ss_t w, UiSurface *parent, ss_t p, uint lines, uint co
         s->mplane[w] = ncplane_create(parent->mplane[p], &plane_opts);
         if (!s->mplane[w]) {
             level = ERROR;
-            ui_log(level, "%s = ncplane_create(parent=%s, lines=%d, cols=%d, begy=%d, begx=%d) failed", ss_n[w], ss_n[p], lines, cols, y, x);
+            ui_log(level, "ncplane_create(lines=%d, cols=%d, begy=%d, begx=%d) failed", lines, cols, y, x);
             notcurses_stop(ui->nc);
             f_notcurses_open = false;
             return NULL;
         }
-        ui_log(level, "%s = ncplane_create(parent=%s, lines=%d, cols=%d, begy=%d, begx=%d) success", ss_n[w], ss_n[p], lines, cols, y, x);
+        ui_log(level, "ncplane_create(lines=%d, cols=%d, begy=%d, begx=%d) success", lines, cols, y, x);
         ncplane_set_base(s->mplane[PAD], " ", 0, cell_nt.channels);
         ncplane_set_channels(s->mplane[PAD], cell_nt.channels);
         if (!s->mplane[w]) {
@@ -274,10 +268,10 @@ UiSurface *ui_surface_new(ss_t w, UiSurface *parent, ss_t p, uint lines, uint co
         s->mplane[w] = ncplane_create(stdplane, &plane_opts);
         if (!s->mplane[w]) {
             level = ERROR;
-            ui_log(level, "%s = ncplane_create(parent=%s, lines=%d, cols=%d, begy=%d, begx=%d) failed", ss_n[w], "stdplane", lines, cols, y, x);
+            ui_log(level, "ncplane_create(parent=%s, lines=%d, cols=%d, begy=%d, begx=%d) failed", "stdplane", lines, cols, y, x);
             return NULL;
         }
-        ui_log(level, "%s = ncplane_create(parent=%s, lines=%d, cols=%d, begy=%d, begx=%d) success", ss_n[w], ss_n[p], lines, cols, y, x);
+        ui_log(level, "ncplane_create(lines=%d, cols=%d, begy=%d, begx=%d) success", lines, cols, y, x);
     }
     if (!s->mplane[w]) {
         notcurses_stop(ui->nc);
@@ -334,11 +328,11 @@ UiSurface *ui_surface_box(UiSurface *parent, ss_t p, uint lines, uint cols, uint
     }
     if (!s->mplane[w]) {
         level = ERROR;
-        ui_log(level, "ss_n[%s] = ncplane_create(%s, lines=%d, cols=%d, begy=%d, begx=%d) failed", ss_n[w], ss_n[p], lines, cols, y, x);
+        ui_log(level, "ncplane_create(lines=%d, cols=%d, begy=%d, begx=%d) failed", lines, cols, y, x);
         free(s);
         return NULL;
     }
-    ui_log(level, "ss_n[%s] = ncplane_create(%s, lines=%d, cols=%d, begy=%d, begx=%d) success", ss_n[w], ss_n[p], lines, cols, y, x);
+    ui_log(level, "ncplane_create(lines=%d, cols=%d, begy=%d, begx=%d) success", lines, cols, y, x);
     ncplane_set_channels(s->mplane[w], cell_box.channels);
     ui_border_draw(s, w);
     ui_border_title(s, w, wtitle);
@@ -376,11 +370,10 @@ int ui_surface_addpad(UiSurface *s, ss_t pad, ss_t win, uint lines, uint cols, u
         offset = absy + s->meta[VIEWPORT].lines + 1;
         ncplane_move_yx(s->mplane[pad], -offset, 0);
     }
-    ui_log(INFO, "ncplane_move(%s, begy=%d, begx=%d) success", ss_n[pad], -offset - 1, 0);
+    ui_log(INFO, "ncplane_move(begy=%d, begx=%d) success", -offset - 1, 0);
     ncplane_move_above(s->mplane[VIEWPORT], s->mplane[win]);
     if (!hidden) {
         ncplane_move_above(s->mplane[pad], s->mplane[VIEWPORT]);
-        ui_log(INFO, "ncplane_move_above(s->mplane[%s], s->mplane[%s]) success", ss_n[pad], ss_n[VIEWPORT]);
         // PAD sits right on top of its background
         ncplane_move_above(s->mplane[LNNO], s->mplane[pad]);
         // Line numbers sit above PAD, clipping it on the left
@@ -425,12 +418,12 @@ int ui_surface_addwin(UiSurface *s, ss_t w, ss_t p, uint lines, uint cols, uint 
     s->mplane[w] = ncplane_create(s->mplane[p], &plane_opts);
     UiLogLevel level = INFO;
     if (!s->mplane[w]) {
-        ui_log(level, "%s = ncplane_create(parent=%s, lines=%d, cols=%d, begy=%d, begx=%d) failed", ss_n[w], ss_n[p], lines, cols, y, x);
+        ui_log(level, "ncplane_create(lines=%d, cols=%d, begy=%d, begx=%d) failed", lines, cols, y, x);
         notcurses_stop(ui->nc);
         f_notcurses_open = false;
         return -1;
     }
-    ui_log(level, "%s = ncplane_create(parent=%s, lines=%d, cols=%d, begy=%d, begx=%d) success", ss_n[w], ss_n[p], lines, cols, y, x);
+    ui_log(level, "ncplane_create(lines=%d, cols=%d, begy=%d, begx=%d) success", lines, cols, y, x);
     return 0;
 }
 /*╭──────────────────────────────────────────────────────────────╮
@@ -714,9 +707,6 @@ int ui_surface_hide(UiSurface *s, ss_t w) {
     }
     return 0;
 }
-// -------------------------------------------------------------------------
-// Screen Navigation
-// -------------------------------------------------------------------------
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_WMOVE                                                     │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -814,7 +804,7 @@ void ui_getyx(UiSurface *s, ss_t w, uint *y, uint *x) {
     ncplane_cursor_yx(s->mplane[w], y, x);
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │                                                              │
+  │ UI_GETMAXYX                                                  │
   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get the maximum dimensions of a window within a UI surface.
  * @param s Pointer to the UiSurface containing the window.
@@ -969,7 +959,7 @@ int ui_idcok(UiSurface *s, ss_t w, bool enable) {
  * This function does nothing.
  */
 /*╭──────────────────────────────────────────────────────────────╮
-  │                                                              │
+  │ UI_IDLOK                                                     │
   ╰──────────────────────────────────────────────────────────────╯*/
 int ui_idlok(UiSurface *s, ss_t w, bool enable) {
     (void)s;
@@ -1013,9 +1003,6 @@ int ui_keypad(UiSurface *s, ss_t w, bool enable) {
     (void)enable;
     return 0;
 }
-/* -------------------------------------------------------------------------
-   Screen management functions
-   ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_GET_SCREEN_SIZE                                           │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1070,7 +1057,7 @@ int ui_plane_cpy(NcPlane *dst, NcPlane *src, int dst_y, int dst_x, int src_y, in
 }
 
 /*╭──────────────────────────────────────────────────────────────╮
-  │                                                              │
+  │ UI_RENDER                                                    │
   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Render the UI.
  *
@@ -1098,7 +1085,7 @@ int ui_prefresh(UiSurface *s, ss_t w, int pminrow, int pmincol, int sminrow, int
         int ylen = smaxrow - sminrow;
         int xlen = smaxcol - smincol;
         ui_plane_cpy(s->mplane[VIEWPORT], s->mplane[PAD], dst_y, dst_x, src_y, src_x, ylen, xlen);
-        ui_log(INFO, "ui_plane_cpy(dst: %s, src: %s, dst_y=%d, dst_x=%d, src_y=%d, src_x=%d, ylen=%d, xlen=%d success)", ss_n[VIEWPORT], ss_n[PAD], pminrow, pmincol, sminrow, smincol, smaxrow, smaxcol);
+        ui_log(INFO, "ui_plane_cpy(dst_y=%d, dst_x=%d, src_y=%d, src_x=%d, ylen=%d, xlen=%d success)", pminrow, pmincol, sminrow, smincol, smaxrow, smaxcol);
     }
     notcurses_render(ui->nc);
     ui_log(INFO, "notcurses_render(ui->nc)");
@@ -1147,9 +1134,6 @@ int ui_resume() {
 void ui_def_prog_mode() {
     return;
 }
-// -------------------------------------------------------------------------
-// Cursor Control
-// -------------------------------------------------------------------------
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_CURS_SET                                                  │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1237,9 +1221,6 @@ int ui_cursor_enable(UiSurface *s, ss_t w, bool visible) {
     }
     return 0;
 }
-/* -------------------------------------------------------------------------
-   background
-   ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_BKGD                                                      │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1334,9 +1315,6 @@ int ui_bkgrndset(UiSurface *s, ss_t w, const UiCell *cell) {
                      cell->stylemask, cell->channels);
     return 0;
 }
-/* -------------------------------------------------------------------------
-   Cell Manipulation
-   ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_GET_NCCELL                                                │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1458,9 +1436,6 @@ UiCell ui_cell_from_ucp(const wchar_t *ucp, const uint32_t *fg, const uint32_t *
     chan->b_a = chan->f_a = 0x40;
     return cell;
 }
-/* -------------------------------------------------------------------------
-   Colors, Color Pairs
-   ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_COLOR_FROM_RGB                                            │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1496,7 +1471,6 @@ uint ui_color_from_rgb(RGB *rgb) {
     }
     return -1;
 }
-/* ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_ADD_PAIR                                                  │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1750,9 +1724,6 @@ int ui_chg_color(uint16_t color_idx, uint32_t *color) {
     ui_color[color_idx].b = rgb.b;
     return 0;
 }
-/* -------------------------------------------------------------------------
-   Non-portable escape-hatch getters (see ui_notcurses_compat.h)
-   ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_NOTCURSES_GET_NC                                          │
   ╰──────────────────────────────────────────────────────────────╯*/

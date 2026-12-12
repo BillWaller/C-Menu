@@ -95,8 +95,8 @@ typedef enum {
         SUB_SFC_MAX
 } ss_t;
 #define AS_STRINGS(NAME) #NAME,
-static const char *ss_n[] = {
-    SUB_SURFACE_LIST(AS_STRINGS)};
+// static const char *ss_n[] = {
+//    SUB_SURFACE_LIST(AS_STRINGS)};
 #define CHYRON_KEY_MAXLEN 64 /**< maximum length of the command text */
 #define CHYRON_KEYS 20       /**< maximum number of key bindings for the chyron */
 

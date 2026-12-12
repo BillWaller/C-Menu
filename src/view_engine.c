@@ -939,19 +939,25 @@ void build_prompt(View *view) {
     char tmp_str[MAXLEN];
     uint prompt_maxlen = min(MAXLEN - 1, view->cols - 4);
     uint prompt_l = 0;
-    // ----------------< File Name >----------------
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ FILE NAME                                                    │
+      ╰──────────────────────────────────────────────────────────────╯*/
     if (view->f_is_pipe)
         strnz__cpy(view->prompt_str, "stdin", prompt_maxlen);
     else
         strnz__cpy(view->prompt_str, view->file_name, prompt_maxlen);
-    // ----------------< Columns >----------------
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ COLUMNS                                                      │
+      ╰──────────────────────────────────────────────────────────────╯*/
     if (view->pmincol > 0) {
         sprintf(tmp_str, _("Col %d of %d"), view->pmincol, view->maxcol);
         if (view->prompt_str[0] != '\0')
             strnz__cat(view->prompt_str, "|", prompt_maxlen);
         strnz__cat(view->prompt_str, tmp_str, prompt_maxlen);
     }
-    // ----------------< File Number >----------------
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ FILE NUMBER                                                  │
+      ╰──────────────────────────────────────────────────────────────╯*/
     if (view->argc > 1) {
         prompt_l = (uint)strlen(view->prompt_str);
         if (prompt_l > (view->cols - 4) / 2)
@@ -964,7 +970,9 @@ void build_prompt(View *view) {
             }
         }
     }
-    // ----------------< File Position >----------------
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ FILE POSITION                                                │
+      ╰──────────────────────────────────────────────────────────────╯*/
     prompt_l = (uint)strlen(view->prompt_str);
     if (prompt_l > (view->cols - 4) / 2)
         return;
@@ -985,7 +993,9 @@ void build_prompt(View *view) {
             strnz__cat(view->prompt_str, tmp_str, prompt_maxlen);
         }
     }
-    // ----------------< (End) >----------------
+    /*╭──────────────────────────────────────────────────────────────╮
+      │ END                                                          │
+      ╰──────────────────────────────────────────────────────────────╯*/
     prompt_l = (uint)strlen(view->prompt_str);
     if (prompt_l > (view->cols - 4) / 2)
         return;

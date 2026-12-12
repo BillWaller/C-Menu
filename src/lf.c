@@ -1287,7 +1287,7 @@ static inline void write_all_stdout(GlobalContext *__G, const char *buf, size_t 
  * @param buf Pointer to the buffer containing data to be written.
  * @param len The length of the buffer in bytes.
  */
-static inline void fast_write_all_stdout(GlobalContext *__G, const char *buf, size_t len) {
+static inline void fast_write_all_stdout(const char *buf, size_t len) {
     if (len == 0)
         return;
     size_t written = 0;
@@ -1323,7 +1323,7 @@ void flush_output_buffer(GlobalContext *__G, ThreadLocal *__tl) {
     char output_buffer[128];
     memcpy(output_buffer, __tl->output_buffer->data, 128);
     if (__G->fast_output)
-        fast_write_all_stdout(__G, __tl->output_buffer->data,
+        fast_write_all_stdout(__tl->output_buffer->data,
                               __tl->output_buffer->len);
     else
         write_all_stdout(__G, __tl->output_buffer->data, __tl->output_buffer->len);
@@ -2726,8 +2726,6 @@ time_t parse_local_date_time(const char *s) {
     struct tm tmv;
     memset(&tmv, 0, sizeof tmv);
     tmv.tm_isdst = -1;
-    char buf[100] = {'\0'};
-    time_t t = 0;
     if (strptime(s, "%Y-%m-%dT%H:%M:%S", &tmv) == NULL) {
         if (strptime(s, "%H:%M:%S", &tmv) == NULL) {
             if (strptime(s, "%Y-%m-%d", &tmv) == NULL) {
@@ -3290,7 +3288,6 @@ static inline const char *lookup_ext_color(ThreadLocal *__tl, const DirColors *d
     char *dot = nullptr;
     size_t len = name_len;
     char *n = name;
-    char *t = __tl->tmp_name;
     while (1) {
         if (len > 2)
             dot = (char *)memchr(n + 1, '.', len - 1);

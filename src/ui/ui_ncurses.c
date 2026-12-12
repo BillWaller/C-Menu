@@ -80,9 +80,6 @@ void ui_get_caps(UiCaps *caps) {
     caps->pad_relative_yx = false;
 }
 
-/* -------------------------------------------------------------------------
-   Styles
-   ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_PAIR_FROM_HEX                                             │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -129,9 +126,6 @@ UiCell ui_cell_from_ucp(const wchar_t *ucp, const uint32_t *fg, const uint32_t *
     return cc;
 }
 
-/* -------------------------------------------------------------------------
-   Lifecycle
-   ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_INIT                                                      │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -228,9 +222,6 @@ struct UiRuntime *ui_init(const UiConfig *cfg, SIO *sio) {
     mousemask(ALL_MOUSE_EVENTS, NULL);
     return ui;
 }
-// -------------------------------------------------------------------------
-// Surface Creation and Destruction
-// -------------------------------------------------------------------------
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_SURFACE_NEW                                               │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -275,7 +266,7 @@ UiSurface *ui_surface_new(ss_t w, UiSurface *parent, ss_t p, uint lines, uint co
         if (!s->mwin[w]) {
             free(s);
             level = ERROR;
-            ui_log(level, "%s = derwin(%s, lines=%d, cols=%d, begy=%d, begx=%d) failed", ss_n[w], ss_n[p], lines, cols, y, x);
+            ui_log(level, "(lines=%d, cols=%d, begy=%d, begx=%d) failed", lines, cols, y, x);
             return NULL;
         }
     } else {
@@ -283,14 +274,14 @@ UiSurface *ui_surface_new(ss_t w, UiSurface *parent, ss_t p, uint lines, uint co
         if (!s->mwin[w]) {
             free(s);
             level = ERROR;
-            ui_log(level, "%s = newwin(lines=%d, cols=%d, begy=%d, begx=%d) failed", ss_n[w], lines, cols, y, x);
+            ui_log(level, "newwin(lines=%d, cols=%d, begy=%d, begx=%d) failed", lines, cols, y, x);
             return NULL;
         }
         s->mpan[w] = new_panel(s->mwin[w]);
         if (!s->mpan[w]) {
             delwin(s->mwin[w]);
             level = ERROR;
-            ui_log(level, "%s = new_panel(lines=%d, cols=%d, begy=%d, begx=%d) failed", ss_n[w], lines, cols, y, x);
+            ui_log(level, "new_panel(lines=%d, cols=%d, begy=%d, begx=%d) failed", lines, cols, y, x);
             free(s);
             return NULL;
         }
@@ -326,7 +317,6 @@ UiSurface *ui_surface_box(UiSurface *parent, ss_t p, uint lines, uint cols, uint
         ui_log(ERROR, _("calloc failed for UiSurface"));
         return NULL;
     }
-    ss_t w = BOX;
     s->runtime = ui;
     s->parent = parent;
     s->meta[BOX].y = y;
@@ -339,7 +329,7 @@ UiSurface *ui_surface_box(UiSurface *parent, ss_t p, uint lines, uint cols, uint
         if (!s->mwin[BOX]) {
             free(s);
             level = ERROR;
-            ui_log(level, "%s = derwin(%s, lines=%d, cols=%d, begy=%d, begx=%d) failed", ss_n[w], ss_n[p], lines, cols, y, x);
+            ui_log(level, "(lines=%d, cols=%d, begy=%d, begx=%d) failed", lines, cols, y, x);
             return NULL;
         }
     } else {
@@ -347,14 +337,14 @@ UiSurface *ui_surface_box(UiSurface *parent, ss_t p, uint lines, uint cols, uint
         if (!s->mwin[BOX]) {
             free(s);
             level = ERROR;
-            ui_log(level, "%s = newwin(lines=%d, cols=%d, begy=%d, begx=%d) failed", ss_n[w], lines, cols, y, x);
+            ui_log(level, "newwin(lines=%d, cols=%d, begy=%d, begx=%d) failed", lines, cols, y, x);
             return NULL;
         }
         s->mpan[BOX] = new_panel(s->mwin[BOX]);
         if (!s->mpan[BOX]) {
             delwin(s->mwin[BOX]);
             level = ERROR;
-            ui_log(level, "%s = new_panel(lines=%d, cols=%d, begy=%d, begx=%d) failed", ss_n[w], lines, cols, y, x);
+            ui_log(level, "new_panel(lines=%d, cols=%d, begy=%d, begx=%d) failed", lines, cols, y, x);
             return NULL;
         }
     }
@@ -416,19 +406,19 @@ int ui_surface_addpad(UiSurface *s, ss_t pad, ss_t p, uint lines, uint cols, uin
     s->mwin[pad] = newpad(lines, cols);
     if (s->mwin[pad] == nullptr) {
         level = ERROR;
-        ui_log(level, "%s = newpad(lines=%d, cols=%d, hidden=%s) failed", ss_n[pad], lines, cols, hidden ? "true" : "false");
+        ui_log(level, "newpad(lines=%d, cols=%d, hidden=%s) failed", lines, cols, hidden ? "true" : "false");
         return -1;
     }
-    ui_log(level, "%s = newpad(lines=%d, cols=%d) success", ss_n[pad], lines, cols);
+    ui_log(level, "newpad(lines=%d, cols=%d) success", lines, cols);
 #ifdef ASDFJKL
     s->mwin[v] = subpad(s->mwin[PAD], lines, cols, 0, 0);
     if (s->mwin[v] == nullptr) {
         level = ERROR;
-        ui_log(level, "subpad(%s, %s, lines=%d, cols=%d, begy=%d, begx=%d) failed", ss_n[w], ss_n[v], lines, cols, 0, 0);
+        ui_log(level, "subpad(lines=%d, cols=%d, begy=%d, begx=%d) failed", lines, cols, 0, 0);
         return -1;
     }
-    ui_log(level, "subpad(%s, %s, lines=%d, cols=%d) success", ss_n[w],
-           ss_n[v], lines, cols);
+    ui_log(level, "subpad(lines=%d, cols=%d) success",
+           lines, cols);
     s->mpan[w] = new_panel(s->mwin[v]);
     top_panel(s->mpan[w]);
 #endif
@@ -457,11 +447,11 @@ int ui_surface_addwin(UiSurface *s, ss_t w, ss_t p, uint lines, uint cols, uint 
     s->mwin[w] = derwin(s->mwin[p], lines, cols, y, x);
     if (!s->mwin[w]) {
         level = ERROR;
-        ui_log(level, "%s = derwin(%s, lines=%d, cols=%d, begy=%d, begx=%d) failed", ss_n[w], ss_n[p], lines, cols, y, x);
+        ui_log(level, "derwin(lines=%d, cols=%d, begy=%d, begx=%d) failed", lines, cols, y, x);
         free(s);
         return -1;
     }
-    ui_log(level, "%s = derwin(%s, lines=%d, cols=%d, begy=%d, begx=%d) success", ss_n[w], ss_n[p], lines, cols, y, x);
+    ui_log(level, "derwin(lines=%d, cols=%d, begy=%d, begx=%d) success", lines, cols, y, x);
     s->mpan[w] = new_panel(s->mwin[w]);
     keypad(s->mwin[w], true);
     immedok(s->mwin[w], true);
@@ -882,9 +872,6 @@ int ui_wscrl(UiSurface *s, ss_t w, int n) {
     return 0;
 }
 
-// -------------------------------------------------------------------------
-// Configuration Control
-// -------------------------------------------------------------------------
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_IMMEDOK                                                   │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1005,9 +992,6 @@ int ui_setscrreg(UiSurface *s, ss_t w, uint top, uint bottom) {
 void ui_def_prog_mode() {
     def_prog_mode();
 }
-// -------------------------------------------------------------------------
-// Cursor Control
-// -------------------------------------------------------------------------
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_CURS_SET                                                  │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1064,9 +1048,6 @@ int ui_cursor_enable(UiSurface *s, ss_t w, bool visible) {
     curs_set(visible ? 1 : 0);
     return 0;
 }
-/* -------------------------------------------------------------------------
-   Rendering
-   ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_PREFRESH                                                  │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1114,9 +1095,6 @@ int ui_doupdate() {
     doupdate();
     return 0;
 }
-/** -------------------------------------------------------------------------
-   Refreshing
-   ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_WNOUTREFRESH                                              │ ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Refresh a specific window within a UiSurface.
@@ -1130,10 +1108,6 @@ int ui_wnoutrefresh(UiSurface *s, ss_t w) {
     wnoutrefresh(s->mwin[w]);
     return 0;
 }
-
-// -------------------------------------------------------------------------
-// Background
-// -------------------------------------------------------------------------
 
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_BKGD                                                      │
@@ -1202,9 +1176,6 @@ int ui_bkgrndset(UiSurface *s, ss_t w, const UiCell *cell) {
     wbkgrndset(s->mwin[w], cell);
     return 0;
 }
-/* -------------------------------------------------------------------------
-   Cell Manipulation
-   ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_GETCHAR                                                   │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1238,9 +1209,6 @@ int ui_setcchar(UiCell *cell, const wchar_t *wstr, const attr_t attrs, short pai
     (void)opts;
     return setcchar(cell, wstr, attrs, pair, NULL);
 }
-/* -------------------------------------------------------------------------
-   Colors, Color Pairs
-   ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_ADD_PAIR                                                  │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1463,9 +1431,6 @@ int ui_chg_color(uint16_t color_idx, uint32_t *color) {
     init_extended_color(color_idx, rgb.r, rgb.g, rgb.b);
     return 0;
 }
-/* -------------------------------------------------------------------------
-   Non-portable escape-hatch getters (see ui_ncurses_compat.h)
-   ------------------------------------------------------------------------- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_NCURSES_GET_SCREEN                                        │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1506,9 +1471,6 @@ PANEL *ui_ncurses_surface_get_panel(const UiSurface *s, ss_t w) {
     return s->mpan[w];
 }
 #endif
-// -------------------------------------------------------------------------
-// Multibyte conversion
-// -------------------------------------------------------------------------
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_MBSTR_TO_CELLSTR                                          │
   ╰──────────────────────────────────────────────────────────────╯*/

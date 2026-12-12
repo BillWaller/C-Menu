@@ -125,9 +125,6 @@ int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeou
     if (timeout_ms < 0)
         timeout_ms = -1;
     if (timeout_ms > 1) {
-        // ------------------------------------------------------------
-        // Poll for input on the TTY and any registered external files
-        // ------------------------------------------------------------
         struct pollfd fds[1 + MAX_EXT_FDS];
         int token_id;
         int reg_idx;
