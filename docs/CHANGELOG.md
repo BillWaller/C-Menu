@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-12T00:52:18-06:00* - DOCUMENTATION UPDATES 
+
+*2026-12-12T00:33:16-06:00* - Update CHANGELOG.md 
+
 *2026-12-12T00:32:36-06:00* - FIXES: Clean-up unused variables in ui_notcurses.c and ui_ncurses.c 
 
 *2026-12-11T23:43:57-06:00* - Update CHANGELOG.md 
