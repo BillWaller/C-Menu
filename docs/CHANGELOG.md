@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-13T17:20:26-06:00* - FIXES: 1) Reorganized the lf help screen to group options into catagories and added color coding. 2) Added timestamp style options for file and display logging. 3) Changed logging options to use letters instead of numbers for better clarity. 
+
+*2026-12-13T17:17:29-06:00* - Update CHANGELOG.md 
+
 *2026-12-13T17:16:47-06:00* - FIXES: 1) Reorganized the lf help screen to group options into catagories and added color coding. 2) Added timestamp style options for file and display logging. 3) Changed logging options to use letters instead of numbers for better clarity. 
 
 *2026-12-12T23:52:28-06:00* - Update CHANGELOG.md 
