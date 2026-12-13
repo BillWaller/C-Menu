@@ -36,19 +36,11 @@ else
 endif
 INCLUDE_DIRS:=-I./include -I./ui
 CFLAGS+=$(INCLUDE_DIRS)
-ifeq ($(UI), "-DNOTCURSES_UI")
-BINEXES+=ui_hello ui_visual ui_conformance_notcurses
-endif
-ifeq ($(UI), "-DNCURSES_UI")
-BINEXES+=ui_conformance_ncurses
-endif
 
 ifeq ($(UI), -DNOTCURSES_UI)
 	PACKAGES= notcurses
-#	BINEXES+=ui_hello ui_visual ui_conformance_notcurses
 else
 	PACKAGES= panelw ncursesw
-#	BINEXES+=ui_conformance_ncurses
 endif
 
 CFLAGS+=$(shell pkg-config --cflags $(PACKAGES))
@@ -80,7 +72,7 @@ BINEXES:=menu form pick view ckeys whence rsh rsh_static rsh_pam \
 ifeq ($(UI), -DNOTCURSES_UI)
  	BINEXES+=ui_hello ui_visual ui_conformance_notcurses
 else
- 	BINEXES+=ui_conformance_ncurses
+ 	BINEXES+=ui_hello ui_conformance_ncurses
 endif
 
 MANPAGES:=cmenu.1.gz form.1.gz pick.1.gz view.1.gz lf.1.gz rsh.1.gz whence.1.gz

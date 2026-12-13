@@ -181,7 +181,7 @@ int init_view_boxwin(Init *init) {
     ui_render();
 #endif
     /*╭──────────────────────────────────────────────────────────────╮
-      │ 2. BOX                                                       │
+      │ 2. WIN                                                       │
       ╰──────────────────────────────────────────────────────────────╯*/
     ui_surface_addwin(view->sfc, WIN, BOX, view->lines, view->cols, 1, 1);
     ui_bkgd(view->sfc, WIN, &cell_nt);
@@ -326,7 +326,7 @@ void view_calc_boxwin_dimensions(Init *init) {
     view->pminrow = 0;
     view->pmincol = 0;
     view->sminrow = view->begy + 1;
-    view->smincol = view->begx + view->ln_win_cols;
+    view->smincol = view->begx + view->ln_win_cols + 1;
     view->smaxrow = view->begy + view->lines;
     view->smaxcol = view->begx + view->cols;
 

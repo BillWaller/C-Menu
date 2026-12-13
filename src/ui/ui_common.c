@@ -470,7 +470,8 @@ int ui_tracked_sfc_box(uint wlines, uint wcols, uint wbegy, uint wbegx, const ch
     return 0;
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │ UI_TRACKED_SFC_SPLIT_BOX                                     │ ╰──────────────────────────────────────────────────────────────╯*/
+  │ UI_TRACKED_SFC_SPLIT_BOX                                     │
+  ╰──────────────────────────────────────────────────────────────╯*/
 /** surface_split_box_win_new
     @brief Create a new surface with a split box window
     @ingroup window_support
@@ -545,9 +546,11 @@ int ui_cm_surface_destroy(UiSurface *sfc) {
 /** ui_border_draw
     @brief Draw a box around the specified window
     @ingroup window_support
-    @param box Pointer to the window to draw the box around
-    @details This function draws a box around the specified window using the standard box drawing characters. It uses the cell_tl, cell_tr, cell_bl, cell_br, cell_ho, and cell_ve UiCells to create the corners and edges of the box. The box is drawn in the BOX window of the surface.
+    @param sfc Pointer to the surface containing the window
+    @param w Window identifier for the window to draw the box around
+    @details This function draws a border around the specified window using the standard box drawing characters. It calculates the maximum dimensions of the window and draws the top, bottom, left, and right borders accordingly. Use this function when you want to visually separate a window from its surroundings.
  */
+
 int ui_border_draw(UiSurface *sfc, ss_t w) {
     uint maxy = ui_getmaxy(sfc, w);
     uint maxx = ui_getmaxx(sfc, w);
@@ -850,8 +853,8 @@ void ui_unset_chyron_key(UiChyron *chyron, uint k) {
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_ACTIVATE_CHYRON_KEY                                       │
   ╰──────────────────────────────────────────────────────────────╯*/
-/**
-    @brief Activate chyron key
+
+/** activate chyron key
     @ingroup UiChyron
     @param chyron structure
     @param k chyron_key index

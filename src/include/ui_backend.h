@@ -162,14 +162,13 @@ typedef struct {
   ╰──────────────────────────────────────────────────────────────╯*/
 // Number of registry entries for external file descriptors
 #define MAX_EXT_FDS 8
-// #define UIKEY_STREAM_DATA (-2) (octal 740)
-// registry for external file descriptors
+// registry for polling external file descriptors
 typedef struct {
     int fd;
     int token_id;
 } ext_fd_reg_t;
 
-// UI input context structure
+// UI input context structure - polling for input
 typedef struct {
     int tty_fd;
     int input_fd;
@@ -260,6 +259,9 @@ typedef struct {
     int r, g, b;
 } RGB;
 // ──────────────────────────────────────────────────────────────
+/** @brief Structure representing the runtime state of the UI library.
+    @details The UiRuntime structure contains information about the current state of the UI library, including the screen, TTY file handle and descriptor, mouse and cursor settings, border style, terminal dimensions, main panel, and shared internal objects (SIO). It is used to manage the overall runtime environment of the UI library and provides access to various components necessary for rendering and interacting with the terminal interface.
+*/
 struct UiRuntime {
     SCREEN *screen; /**< NCurses SCREEN created by newterm() */
     FILE *tty_fp;   /**< TTY file handle opened by ui_init() */
@@ -274,6 +276,10 @@ struct UiRuntime {
     SIO *sio;
 };
 // ──────────────────────────────────────────────────────────────
+/** @brief Structure representing metadata for a UI surface.
+    @details The UiSurfaceMeta structure contains metadata about a UI surface, including its position (y, x), size (lines, cols), background cell, visibility status, name, and title. This structure is used to store information about individual surfaces within the terminal UI library, allowing for easy management and manipulation of their properties.
+*/
+
 struct UiSurfaceMeta {
     unsigned int y;
     unsigned int x;
@@ -285,6 +291,9 @@ struct UiSurfaceMeta {
     char title[MAXLEN];
 };
 // ──────────────────────────────────────────────────────────────
+/** @brief Structure representing a UI surface in the terminal interface.
+    @details The UiSurface structure represents a surface in the terminal interface, which can be a window, panel, or other UI element. It contains pointers to the associated panels and windows, a pointer to the runtime state, metadata about the surface (position, size, background cell, visibility, name, title), a pointer to the parent surface (if any), an index indicating the type of surface, and a count of sub-surfaces. This structure is used to manage and manipulate individual surfaces within the terminal UI library.
+*/
 struct UiSurface {
     union {
         struct { // DEPRECATED - will be removed
@@ -489,6 +498,9 @@ extern uint LINES, COLS;
 extern UiSurface *stdsfc;
 
 // ──────────────────────────────────────────────────────────────
+/** @brief Structure representing the configuration options for the UI library.
+    @details The UiConfig structure contains various configuration parameters that can be set by the user to customize the behavior of the UI library. It includes options for border style, logging, mouse support, alternate screen usage, cursor visibility, and TTY path. This structure is used during the initialization of the UI library to configure its runtime environment according to the user's preferences.
+*/
 typedef struct {
     UiBorderStyle border_style;
     char *log_file;       /**< log_file name or NULL for no logging */
