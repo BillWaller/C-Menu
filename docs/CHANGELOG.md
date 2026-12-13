@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-12T23:51:17-06:00* - FIXES: When view was started with line numbering off in windowed mode, it was overwriting the left hand border. Fixed! 
+
+*2026-12-12T00:52:29-06:00* - Update CHANGELOG.md 
+
 *2026-12-12T00:52:18-06:00* - DOCUMENTATION UPDATES 
 
 *2026-12-12T00:33:16-06:00* - Update CHANGELOG.md 
