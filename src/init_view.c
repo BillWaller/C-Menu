@@ -129,7 +129,8 @@ void view_calc_full_screen_dimensions(Init *init) {
     View *view = init->view;
     ui_get_screen_size(&view->lines, &view->cols);
     view->ln_win_lines = view->lines;
-    view->ln_win_cols = 8;
+    if (view->f_ln)
+        view->ln_win_cols = 8;
     view->scroll_lines = view->lines - 1;
     view->h_shift = view->cols / 3;
 #ifdef DEBUG_RESIZE

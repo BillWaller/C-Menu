@@ -1474,6 +1474,15 @@ PANEL *ui_ncurses_surface_get_panel(const UiSurface *s, ss_t w) {
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_MBSTR_TO_CELLSTR                                          │
   ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Convert a multibyte string to an array of UiCell structures.
+ *
+ * @param cmplx_buf Pointer to an array of UiCell structures where the converted characters will be stored.
+ * @param str Pointer to the multibyte string to be converted.
+ * @param cell_base Pointer to a UiCell structure that serves as the base for attributes and color pair.
+ * @param p Pointer to a uint variable that will hold the number of converted characters. If NULL, a local variable is used.
+ * @param atmost The maximum number of characters to convert (including the null terminator).
+ * @return The number of converted characters (excluding the null terminator).
+ */
 uint ui__mbstr_to_cellstr(UiCell *cmplx_buf, const char *str, const UiCell *cell_base, uint *p, const uint atmost) {
     attr_t attrs;
     short cp;
@@ -1518,6 +1527,11 @@ uint ui__mbstr_to_cellstr(UiCell *cmplx_buf, const char *str, const UiCell *cell
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_DESTROY_CURSES                                            │
   ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Destroy the curses UI and restore the terminal to its original state.
+ *
+ * This function checks if either ncurses or notcurses is open. If so, it shuts down the UI,
+ * restores the terminal settings, and resets signal handling to default.
+ */
 void ui_destroy_curses() {
     if (!f_ncurses_open && !f_notcurses_open)
         return;

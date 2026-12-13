@@ -14,7 +14,11 @@
 #define textdomain(Domain)
 #define bindtextdomain(Package, Directory)
 #endif
-
+/**
+ * @brief This is a simple example of how to use notcurses to display an image.
+ *
+ * @return int
+ */
 int main() {
     struct notcurses_options nopts = {};
     struct notcurses *nc = notcurses_init(&nopts, NULL);

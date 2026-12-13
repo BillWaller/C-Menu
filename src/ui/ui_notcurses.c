@@ -1042,6 +1042,22 @@ void ui_update_panels() {
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_PLANE_CPY                                                 │
   ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Copy a rectangular region from the source plane to the destination plane.
+ * @param dst Pointer to the destination NcPlane.
+ * @param src Pointer to the source NcPlane.
+ * @param dst_y The starting y-coordinate in the destination plane.
+ * @param dst_x The starting x-coordinate in the destination plane.
+ * @param src_y The starting y-coordinate in the source plane.
+ * @param src_x The starting x-coordinate in the source plane.
+ * @param ylen The number of rows to copy.
+ * @param xlen The number of columns to copy.
+ * @return 0 on success, -1 on failure.
+ *
+ * This function copies a rectangular region from the source NcPlane to the
+ * destination NcPlane. It iterates over each cell in the specified region,
+ * retrieves the cell from the source plane, and places it in the destination
+ * plane. If either plane is NULL, it returns -1.
+ */
 int ui_plane_cpy(NcPlane *dst, NcPlane *src, int dst_y, int dst_x, int src_y, int src_x, int ylen, int xlen) {
     if (!dst || !src)
         return -1;
@@ -1072,6 +1088,22 @@ void ui_render() {
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_PREFRESH                                                  │
   ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Refresh the specified window within a UI surface.
+ * @param s Pointer to the UiSurface containing the window.
+ * @param w The index of the window within the surface.
+ * @param pminrow The minimum row of the region to refresh in the pad.
+ * @param pmincol The minimum column of the region to refresh in the pad.
+ * @param sminrow The minimum row of the region to refresh on the screen.
+ * @param smincol The minimum column of the region to refresh on the screen.
+ * @param smaxrow The maximum row of the region to refresh on the screen.
+ * @param smaxcol The maximum column of the region to refresh on the screen.
+ * @return 0 on success, -1 on failure.
+ *
+ * This function refreshes the specified window within a UI surface. If the
+ * window is not hidden, it moves it to its designated position. If it is hidden,
+ * it copies a portion of its contents from the pad to the viewport and then
+ * renders the UI. If any step fails, it returns -1.
+ */
 int ui_prefresh(UiSurface *s, ss_t w, int pminrow, int pmincol, int sminrow, int smincol, int smaxrow, int smaxcol) {
     if (!ui)
         return -1;
@@ -1131,6 +1163,13 @@ int ui_resume() {
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_DEF_PROG_MODE                                             │
   ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Set the terminal to its default program mode.
+ *
+ * This function sets the terminal to its default program mode.
+ * It is typically used when the application needs to reset the
+ * terminal state to a known configuration, such as after
+ * executing a shell command or leaving the UI context.
+ */
 void ui_def_prog_mode() {
     return;
 }
@@ -1758,6 +1797,21 @@ NcPlane *ui_notcurses_surface_get_plane(const UiSurface *s, ss_t w) {
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_MBSTR_TO_CELLSTR                                          │
   ╰──────────────────────────────────────────────────────────────╯*/
+/** This function converts a multibyte string to an array of UiCell structures.
+    @param sfc Pointer to the UiSurface containing the window.
+    @param w The index of the window within the surface.
+    @param cmplx_buf Pointer to the buffer where the resulting UiCell array will be stored.
+    @param str The input multibyte string to be converted.
+    @param cell_base Pointer to the base UiCell for attributes.
+    @param p Pointer to the current position in the output buffer.
+    @param atmost The maximum number of cells to write to the output buffer.
+    @return The number of cells written to the output buffer.
+ * @details It takes a UiSurface, a window index, a buffer for the resulting
+ * UiCell array,
+ * the input multibyte string, a base cell for attributes, a pointer to the current
+ * position in the output buffer, and the maximum number of cells to write.
+ * It returns the number of cells written to the output buffer.
+ */
 uint ui_mbstr_to_cellstr(UiSurface *sfc, ss_t w, UiCell *cmplx_buf, const char *str, const UiCell *cell_base, uint *p, const uint atmost) {
     short cp;
     uint p1 = 0;

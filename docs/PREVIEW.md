@@ -123,7 +123,7 @@ and relinquish root privilege.
 
 **_lf_** - is a sleek, easy-to-use, and fast alternative to the Unix find command. The name, lf, can be thought of in the imperative sense as "list files", or in the noun sense, "lightweight find."
 
-![lf help](../screenshots/lf-help.png)
+![lf help](../screenshots/lf_help.png)
 
 The ../screenshot above is the help output of lf -? (help) piped through bat and displayed in View.
 
