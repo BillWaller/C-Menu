@@ -87,6 +87,8 @@ Below is a screenshot of the UAL logging feature, which provides a detailed view
 
 ---
 
+[Sneak Preview of UAL_UI API Documentation (in progress)](docs/UAL_UI.md)
+
 [C-Menu Doxygen](https://decision-inc.com) | [C-Menu CHANGELOG](docs/CHANGELOG.md) | [C-Menu Installation](docs/INSTALL.md) | [Example Applications Menu Guided Tour](docs/menu.md)
 
 ---
