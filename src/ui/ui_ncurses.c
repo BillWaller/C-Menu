@@ -349,7 +349,7 @@ UiSurface *ui_surface_box(UiSurface *parent, ss_t p, uint lines, uint cols, uint
         }
     }
     ui_scrollok(s, BOX, false);
-    ui_border_draw(s, BOX);
+    ui_border_display(s, BOX);
     ui_border_title(s, BOX, wtitle);
 #ifdef DEBUG_IMMED_UI
     immedok(s->mwin[BOX], true);

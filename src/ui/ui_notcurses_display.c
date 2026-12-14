@@ -1,8 +1,8 @@
-/** @file ui_notcurses_draw.c
+/** @file ui_notcurses_display.c
    @ingroup ui_notcurses
-   @brief NotCurses UI backend — drawing functions.
+   @brief NotCurses UI backend — display functions.
 
-   Implements the drawing operations declared in ui_backend.h using the
+   Implements the display operations declared in ui_backend.h using the
    NotCurses API.
 */
 #define _GNU_SOURCE
@@ -82,7 +82,7 @@ int mk_chimera(UiCell *cell, char c) {
  * @param c character
  * @return 0 on success, -1 on error
  */
-int ui_draw_ch(UiSurface *s, ss_t w, char c) {
+int ui_display_ch(UiSurface *s, ss_t w, char c) {
     if (!s || !c)
         return -1;
     nccell cell = CELL_INITIALIZER(c, s->meta[w].bkgd_cell.stylemask, s->meta[w].bkgd_cell.channels);
@@ -100,7 +100,7 @@ int ui_draw_ch(UiSurface *s, ss_t w, char c) {
  * @param c character
  * @return 0 on success, -1 on error
  */
-int ui_draw_ch_yx(UiSurface *s, ss_t w, uint y, uint x, char c) {
+int ui_display_ch_yx(UiSurface *s, ss_t w, uint y, uint x, char c) {
     if (!s || !c)
         return -1;
     nccell cell = CELL_INITIALIZER(c, s->meta[w].bkgd_cell.stylemask, s->meta[w].bkgd_cell.channels);
@@ -118,7 +118,7 @@ int ui_draw_ch_yx(UiSurface *s, ss_t w, uint y, uint x, char c) {
  * @param text string
  * @return 0 on success, -1 on error
  */
-int ui_draw_text(UiSurface *s, ss_t w, uint y, uint x, const char *text) {
+int ui_display_text(UiSurface *s, ss_t w, uint y, uint x, const char *text) {
     if (!s || !text)
         return -1;
     ncplane_putstr_yx(s->mplane[w], y, x, text);
@@ -136,7 +136,7 @@ int ui_draw_text(UiSurface *s, ss_t w, uint y, uint x, const char *text) {
  * @param m maximum number of columns to write
  * @return 0 on success, -1 on error
  */
-int ui_draw_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m) {
+int ui_display_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m) {
     if (!s || !text)
         return -1;
     ncplane_putnstr_yx(s->mplane[w], y, x, m, text);
@@ -154,7 +154,7 @@ int ui_draw_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m
  * @param m maximum number of columns to write
  * @return 0 on success, -1 on error
  */
-int ui_draw_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m) {
+int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m) {
     if (!s || !text)
         return -1;
     char tmp_str[MAXLEN];

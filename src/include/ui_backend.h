@@ -11,7 +11,7 @@ extern "C" {
 */
 #define _XOPEN_SOURCE_EXTENDED 1
 #define _GNU_SOURCE
-
+#include "ui_user_defined.h"
 #ifdef NCURSES_UI
 #define NCURSES_WIDECHAR 1
 #include <ncursesw/ncurses.h>
@@ -80,23 +80,35 @@ extern char em3[MAXLEN]; /**< error message string for error messages */
 /*╭──────────────────────────────────────────────────────────────╮
   │ SURFACE ENUMS                                                │
   ╰──────────────────────────────────────────────────────────────╯*/
-#define SUB_SURFACE_LIST(X) \
-    X(BOX)                  \
-    X(WIN)                  \
-    X(WIN2)                 \
-    X(LNNO)                 \
-    X(CMDLN)                \
-    X(PAD)                  \
-    X(VIEWPORT)             \
-    X(WIN3)
+#ifndef USER_DEFINED_SUB_SURFACE_LIST_H
+#define USER_DEFINED_SUB_SURFACE_LIST_H
+#define USER_DEFINED_SUB_SURFACE_LIST(X) \
+    X(USER_DEFINED_SUB_SURFACE_1)        \
+    X(USER_DEFINED_SUB_SURFACE_2)        \
+    X(USER_DEFINED_SUB_SURFACE_3)        \
+    X(USER_DEFINED_SUB_SURFACE_4)        \
+    X(USER_DEFINED_SUB_SURFACE_5)        \
+    X(USER_DEFINED_SUB_SURFACE_6)
+#endif
+
+#define INTERNAL_SUB_SURFACE_LIST(X) \
+    X(BOX)                           \
+    X(WIN)                           \
+    X(WIN2)                          \
+    X(LNNO)                          \
+    X(CMDLN)                         \
+    X(PAD)                           \
+    X(VIEWPORT)
 #define AS_ENUM(NAME) NAME,
 typedef enum {
-    SUB_SURFACE_LIST(AS_ENUM)
-        SUB_SFC_MAX
+    INTERNAL_SUB_SURFACE_LIST(AS_ENUM)
+        USER_DEFINED_SUB_SURFACE_LIST(AS_ENUM)
+            SUB_SFC_MAX
 } ss_t;
 #define AS_STRINGS(NAME) #NAME,
-// static const char *ss_n[] = {
-//    SUB_SURFACE_LIST(AS_STRINGS)};
+static const char *ss_n[] = {
+    INTERNAL_SUB_SURFACE_LIST(AS_STRINGS)
+        USER_DEFINED_SUB_SURFACE_LIST(AS_STRINGS)};
 #define CHYRON_KEY_MAXLEN 64 /**< maximum length of the command text */
 #define CHYRON_KEYS 20       /**< maximum number of key bindings for the chyron */
 
@@ -873,7 +885,7 @@ typedef struct {
    @ingroup ui_backend
    @details The following functions define the API for implementing a backend
    for the terminal UI library. These functions cover the initialization and
-   shutdown of the UI runtime, management of surfaces, drawing operations,
+   shutdown of the UI runtime, management of surfaces, display operations,
    input handling, and cursor control. Each function is designed to be
    implemented by the backend according to the specifications provided in
    the function comments. By implementing these functions, you can create a
@@ -902,7 +914,7 @@ int ui_surface_addwin(UiSurface *s, ss_t w, ss_t p, uint lines, uint cols, uint 
 int ui_surface_addpad(UiSurface *s, ss_t w, ss_t view_win, uint lines, uint cols, uint y, uint x, bool hidden);
 void ui_surface_destroy(UiSurface *s);
 int ui_cm_surface_destroy(UiSurface *sfc);
-int ui_border_draw(UiSurface *sfc, ss_t w);
+int ui_border_display(UiSurface *sfc, ss_t w);
 int ui_border_title(UiSurface *sfc, ss_t w, const char *title);
 int ui_border_ysplit(UiSurface *sfc, ss_t w, uint y);
 int ui_border_ysplit_text(UiSurface *sfc, char *text, uint separator_line);
@@ -966,17 +978,17 @@ const char *ui_sub_surface_str(ss_t w);
 /*╭──────────────────────────────────────────────────────────────╮
   │ DRAWING                                                      │
   ╰──────────────────────────────────────────────────────────────╯*/
-int ui_draw_ch(UiSurface *s, ss_t w, const char c);
-int ui_draw_ch_yx(UiSurface *s, ss_t w, uint y, uint x, const char c);
-int ui_draw_text(UiSurface *s, ss_t w, uint y, uint x, const char *text);
-int ui_draw_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m);
-int ui_draw_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m);
-int ui_draw_hline(UiSurface *s, ss_t w, uint y, uint x, uint len, const UiStyle *style);
+int ui_display_ch(UiSurface *s, ss_t w, const char c);
+int ui_display_ch_yx(UiSurface *s, ss_t w, uint y, uint x, const char c);
+int ui_display_text(UiSurface *s, ss_t w, uint y, uint x, const char *text);
+int ui_display_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m);
+int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m);
+int ui_display_hline(UiSurface *s, ss_t w, uint y, uint x, uint len, const UiStyle *style);
 
 /*╭──────────────────────────────────────────────────────────────╮
   │ LEGEND FOR DRAWING FUNCTIONS                                 │
   ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Legend for drawing functions
+/** @brief Legend for display functions
  *  @verbatim
  *  mvwaddch()
  *        ch   character to add
@@ -984,15 +996,15 @@ int ui_draw_hline(UiSurface *s, ss_t w, uint y, uint x, uint len, const UiStyle 
  *        n...   at most n characters
  *         str   string
  *  mvwadd_wchnstr()
- *  mv.... .......   move the cursor to the specified position before drawing
+ *  mv.... .......   move the cursor to the specified position before displaying
  *  ..w... .......   destination window or plane
  *  ...add .......   action
  *  ...... wch....   wide character cchar_t
  *  ...... ...n...   at most n characters
  *  ...... ....str   string
  *  @end verbatim
- *  @param s The UiSurface to draw on.
- *  @param w The sub-surface identifier (ss_t) to draw on.
+ *  @param s The UiSurface to display on.
+ *  @param w The sub-surface identifier (ss_t) to display on.
  *  @param y
  *  @param x
  *  @param c character

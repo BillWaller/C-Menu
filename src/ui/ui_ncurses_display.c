@@ -1,8 +1,8 @@
-/** @file ui_ncurses_draw.c
+/** @file ui_ncurses_display.c
    @ingroup ui_ncurses
-   @brief NCurses UI backend — drawing functions.
+   @brief NCurses UI backend — display functions.
 
-   Implements the drawing operations declared in ui_backend.h using the
+   Implements the display operations declared in ui_backend.h using the
    NCurses wide-character API.
 */
 
@@ -18,10 +18,9 @@
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_WCLRTOBOT                                                 │
   ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Set the style of a surface window.
+/** @brief Clear to the bottom of the window in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param style The style to apply (UiStyle).
     @return 0 on success, -1 on error.
 */
 int ui_wclrtobot(UiSurface *s, ss_t w) {
@@ -50,10 +49,10 @@ int ui_wclrtoeol(UiSurface *s, ss_t w) {
 /** @brief Draw a character in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param c The character to draw.
+    @param c The character to display.
     @return 0 on success, -1 on error.
 */
-int ui_draw_ch(UiSurface *s, ss_t w, const char c) {
+int ui_display_ch(UiSurface *s, ss_t w, const char c) {
     if (!s)
         return -1;
     waddch(s->mwin[w], c);
@@ -65,12 +64,12 @@ int ui_draw_ch(UiSurface *s, ss_t w, const char c) {
 /** @brief Draw a character at a specific position in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param y The y-coordinate (row) to draw the character.
-    @param x The x-coordinate (column) to draw the character.
-    @param c The character to draw.
+    @param y The y-coordinate (row) to display the character.
+    @param x The x-coordinate (column) to display the character.
+    @param c The character to display.
     @return 0 on success, -1 on error.
 */
-int ui_draw_ch_yx(UiSurface *s, ss_t w, uint y, uint x, const char c) {
+int ui_display_ch_yx(UiSurface *s, ss_t w, uint y, uint x, const char c) {
     if (!s)
         return -1;
     mvwaddch(s->mwin[w], y, x, c);
@@ -79,7 +78,13 @@ int ui_draw_ch_yx(UiSurface *s, ss_t w, uint y, uint x, const char c) {
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_DRAW_TEXT                                                 │
   ╰──────────────────────────────────────────────────────────────╯*/
-int ui_draw_text(UiSurface *s, ss_t w, uint y, uint x, const char *text) {
+/** @brief Draw a text string in a surface window.
+    @param s The surface to modify.
+    @param w The window index within the surface.
+    @param text The text string to display.
+    @return 0 on success, -1 on error.
+*/
+int ui_display_text(UiSurface *s, ss_t w, uint y, uint x, const char *text) {
     if (!s || !text)
         return -1;
     mvwaddstr(s->mwin[w], y, x, text);
@@ -91,12 +96,12 @@ int ui_draw_text(UiSurface *s, ss_t w, uint y, uint x, const char *text) {
 /** @brief Draw a text string at a specific position in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param y The y-coordinate (row) to draw the text.
-    @param x The x-coordinate (column) to draw the text.
-    @param text The text string to draw.
+    @param y The y-coordinate (row) to display the text.
+    @param x The x-coordinate (column) to display the text.
+    @param text The text string to display.
     @return 0 on success, -1 on error.
 */
-int ui_draw_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n) {
+int ui_display_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n) {
     if (!s || !text)
         return -1;
     mvwaddnstr(s->mwin[w], y, x, text, (int)n);
@@ -108,13 +113,13 @@ int ui_draw_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n
 /** @brief Draw a text string at a specific position in a surface window, filling the remaining space with spaces if the string is shorter than n.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param y The y-coordinate (row) to draw the text.
-    @param x The x-coordinate (column) to draw the text.
-    @param text The text string to draw.
-    @param n The number of characters to draw, padding with spaces if necessary.
+    @param y The y-coordinate (row) to display the text.
+    @param x The x-coordinate (column) to display the text.
+    @param text The text string to display.
+    @param n The number of characters to display, padding with spaces if necessary.
     @return 0 on success, -1 on error.
 */
-int ui_draw_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n) {
+int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n) {
     if (!s || !text)
         return -1;
     uint l = strlen(text);
@@ -140,7 +145,7 @@ int ui_draw_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, in
 /** @brief Draw a character in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param c The character to draw.
+    @param c The character to display.
     @return 0 on success, -1 on error.
 */
 int ui_mvwaddch(UiSurface *s, ss_t w, uint y, uint x, const char c) {
@@ -155,7 +160,7 @@ int ui_mvwaddch(UiSurface *s, ss_t w, uint y, uint x, const char c) {
 /** @brief Draw a text string in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param text The text string to draw.
+    @param text The text string to display.
     @return 0 on success, -1 on error.
 */
 int ui_waddstr(UiSurface *s, ss_t w, const char *text) {
@@ -170,8 +175,8 @@ int ui_waddstr(UiSurface *s, ss_t w, const char *text) {
 /** @brief Draw a text string in a surface window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param text The text string to draw.
-    @param m The maximum number of characters to draw from the text string.
+    @param text The text string to display.
+    @param m The maximum number of characters to display from the text string.
     @return 0 on success, -1 on error.
 */
 int ui_waddnstr(UiSurface *s, ss_t w, const char *text, int m) {
@@ -186,9 +191,9 @@ int ui_waddnstr(UiSurface *s, ss_t w, const char *text, int m) {
 /** @brief Draw a text string at a specific position in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param y The y-coordinate (row) to draw the text.
-    @param x The x-coordinate (column) to draw the text.
-    @param text The text string to draw.
+    @param y The y-coordinate (row) to display the text.
+    @param x The x-coordinate (column) to display the text.
+    @param text The text string to display.
     @return 0 on success, -1 on error.
 */
 int ui_mvwaddstr(UiSurface *s, ss_t w, uint y, uint x, const char *text) {
@@ -203,10 +208,10 @@ int ui_mvwaddstr(UiSurface *s, ss_t w, uint y, uint x, const char *text) {
 /** @brief Draw a text string at a specific position in a surface window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param y The y-coordinate (row) to draw the text.
-    @param x The x-coordinate (column) to draw the text.
-    @param text The text string to draw.
-    @param m The maximum number of characters to draw from the text string.
+    @param y The y-coordinate (row) to display the text.
+    @param x The x-coordinate (column) to display the text.
+    @param text The text string to display.
+    @param m The maximum number of characters to display from the text string.
     @return 0 on success, -1 on error.
 */
 int ui_mvwaddnstr(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m) {
@@ -221,10 +226,10 @@ int ui_mvwaddnstr(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m)
 /** @brief Draw a text string at a specific position in a surface window, filling the remaining space with spaces if the string is shorter than m.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param y The y-coordinate (row) to draw the text.
-    @param x The x-coordinate (column) to draw the text.
-    @param str The text string to draw.
-    @param m The number of characters to draw, padding with spaces if necessary.
+    @param y The y-coordinate (row) to display the text.
+    @param x The x-coordinate (column) to display the text.
+    @param str The text string to display.
+    @param m The number of characters to display, padding with spaces if necessary.
     @return 0 on success, -1 on error.
 */
 int ui_mvwaddstr_fill(UiSurface *s, ss_t w, uint y, uint x, const char *str, int m) {
@@ -254,7 +259,7 @@ int ui_mvwaddstr_fill(UiSurface *s, ss_t w, uint y, uint x, const char *str, int
 /** @brief Draw a wide-character string in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param wstr The wide-character string to draw.
+    @param wstr The wide-character string to display.
     @return 0 on success, -1 on error.
 */
 int ui_waddwstr(UiSurface *s, ss_t w, const wchar_t *wstr) {
@@ -269,9 +274,9 @@ int ui_waddwstr(UiSurface *s, ss_t w, const wchar_t *wstr) {
 /** @brief Draw a wide-character string at a specific position in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param y The y-coordinate (row) to draw the wide-character string.
-    @param x The x-coordinate (column) to draw the wide-character string.
-    @param wstr The wide-character string to draw.
+    @param y The y-coordinate (row) to display the wide-character string.
+    @param x The x-coordinate (column) to display the wide-character string.
+    @param wstr The wide-character string to display.
     @return 0 on success, -1 on error.
 */
 int ui_mvwaddwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr) {
@@ -286,8 +291,8 @@ int ui_mvwaddwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr) {
 /** @brief Draw a wide-character string in a surface window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param wstr The wide-character string to draw.
-    @param m The maximum number of wide characters to draw from the wide-character string.
+    @param wstr The wide-character string to display.
+    @param m The maximum number of wide characters to display from the wide-character string.
     @return 0 on success, -1 on error.
 */
 int ui_waddnwstr(UiSurface *s, ss_t w, const wchar_t *wstr, int m) {
@@ -302,10 +307,10 @@ int ui_waddnwstr(UiSurface *s, ss_t w, const wchar_t *wstr, int m) {
 /** @brief Draw a wide-character string at a specific position in a surface window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param y The y-coordinate (row) to draw the wide-character string.
-    @param x The x-coordinate (column) to draw the wide-character string.
-    @param wstr The wide-character string to draw.
-    @param m The maximum number of wide characters to draw from the wide-character string.
+    @param y The y-coordinate (row) to display the wide-character string.
+    @param x The x-coordinate (column) to display the wide-character string.
+    @param wstr The wide-character string to display.
+    @param m The maximum number of wide characters to display from the wide-character string.
     @return 0 on success, -1 on error.
 */
 int ui_mvwaddnwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr, int m) {
@@ -320,7 +325,7 @@ int ui_mvwaddnwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr, in
 /** @brief Draw a complex character in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param cell The complex character (UiCell) to draw.
+    @param cell The complex character (UiCell) to display.
     @return 0 on success, -1 on error.
 */
 int ui_wadd_wch(UiSurface *s, ss_t w, const UiCell *cell) {
@@ -335,9 +340,9 @@ int ui_wadd_wch(UiSurface *s, ss_t w, const UiCell *cell) {
 /** @brief Draw a complex character at a specific position in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param y The y-coordinate (row) to draw the complex character.
-    @param x The x-coordinate (column) to draw the complex character.
-    @param cell The complex character (UiCell) to draw.
+    @param y The y-coordinate (row) to display the complex character.
+    @param x The x-coordinate (column) to display the complex character.
+    @param cell The complex character (UiCell) to display.
     @return 0 on success, -1 on error.
 */
 int ui_mvwadd_wch(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell) {
@@ -352,7 +357,7 @@ int ui_mvwadd_wch(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell) {
 /** @brief Draw a complex character string in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param cmplx_buf The complex character string (array of UiCell) to draw.
+    @param cmplx_buf The complex character string (array of UiCell) to display.
     @return 0 on success, -1 on error.
 */
 int ui_wadd_wchstr(UiSurface *s, ss_t w, const UiCell *cmplx_buf) {
@@ -367,9 +372,9 @@ int ui_wadd_wchstr(UiSurface *s, ss_t w, const UiCell *cmplx_buf) {
 /** @brief Draw a complex character string at a specific position in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param y The y-coordinate (row) to draw the complex character string.
-    @param x The x-coordinate (column) to draw the complex character string.
-    @param cmplx_buf The complex character string (array of UiCell) to draw.
+    @param y The y-coordinate (row) to display the complex character string.
+    @param x The x-coordinate (column) to display the complex character string.
+    @param cmplx_buf The complex character string (array of UiCell) to display.
     @return 0 on success, -1 on error.
  */
 int ui_mvwadd_wchstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cmplx_buf) {
@@ -384,8 +389,8 @@ int ui_mvwadd_wchstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cmplx_b
 /** @brief Draw a complex character string in a surface window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param cmplx_buf The complex character string (array of UiCell) to draw.
-    @param n The maximum number of complex characters to draw from the complex character string.
+    @param cmplx_buf The complex character string (array of UiCell) to display.
+    @param n The maximum number of complex characters to display from the complex character string.
     @return 0 on success, -1 on error.
 */
 int ui_wadd_wchnstr(UiSurface *s, ss_t w, const UiCell *cmplx_buf, uint n) {
@@ -400,10 +405,10 @@ int ui_wadd_wchnstr(UiSurface *s, ss_t w, const UiCell *cmplx_buf, uint n) {
 /** @brief Draw a complex character string at a specific position in a surface window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
-    @param y The y-coordinate (row) to draw the complex character string.
-    @param x The x-coordinate (column) to draw the complex character string.
-    @param cmplx_buf The complex character string (array of UiCell) to draw.
-    @param n The maximum number of complex characters to draw from the complex character string.
+    @param y The y-coordinate (row) to display the complex character string.
+    @param x The x-coordinate (column) to display the complex character string.
+    @param cmplx_buf The complex character string (array of UiCell) to display.
+    @param n The maximum number of complex characters to display from the complex character string.
     @return 0 on success, -1 on error.
 */
 int ui_mvwadd_wchnstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cmplx_buf, uint n) {

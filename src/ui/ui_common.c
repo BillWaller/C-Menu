@@ -120,7 +120,7 @@ char const colors_text[][10] = {
     @details These UiCells are used throughout the UI to represent standard
    elements such as default text, fill characters, brackets, normal text,
    highlighted text, box borders, indicators, command lines, titles, line
-   numbers, random characters, check marks, and various box drawing characters.
+   numbers, random characters, check marks, and various box characters.
    Each UiCell is initialized with specific attributes and color pairs to ensure
    consistent appearance across the UI. */
 UiCell cell_default;
@@ -488,7 +488,7 @@ int ui_tracked_sfc_box(uint wlines, uint wcols, uint wbegy, uint wbegx, const ch
    window size based on the screen size. The new surface is stored in the global
    ui_surface array, and the surface pointer (sfc_ptr) is incremented. The main
    window and the split window are then rendered on the screen, with a separator
-   line drawn at the specified Y position.
+   line displayed at the specified Y position.
  */
 int ui_tracked_sfc_split_box(uint wlines, uint wcols, uint split_y, uint split_x, uint wbegy, uint wbegx, const char *wtitle) {
     if (sfc_ptr >= SFC_MAX) {
@@ -543,15 +543,15 @@ int ui_cm_surface_destroy(UiSurface *sfc) {
 }
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_BORDER_DRAW                                               │ ╰──────────────────────────────────────────────────────────────╯*/
-/** ui_border_draw
-    @brief Draw a box around the specified window
+/** ui_border_display
+    @brief Display a box around the specified window
     @ingroup window_support
     @param sfc Pointer to the surface containing the window
-    @param w Window identifier for the window to draw the box around
-    @details This function draws a border around the specified window using the standard box drawing characters. It calculates the maximum dimensions of the window and draws the top, bottom, left, and right borders accordingly. Use this function when you want to visually separate a window from its surroundings.
+    @param w Window identifier for the window to display the box around
+    @details This function displays a border around the specified window using the standard box characters. It calculates the maximum dimensions of the window and displays the top, bottom, left, and right borders accordingly. Use this function when you want to visually separate a window from its surroundings.
  */
 
-int ui_border_draw(UiSurface *sfc, ss_t w) {
+int ui_border_display(UiSurface *sfc, ss_t w) {
     uint maxy = ui_getmaxy(sfc, w);
     uint maxx = ui_getmaxx(sfc, w);
     uint y = 0;
@@ -577,13 +577,13 @@ int ui_border_draw(UiSurface *sfc, ss_t w) {
   │ UI_BORDER_YSPLIT                                             │
   ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_border_ysplit
-    @brief Draw a box with a separator line around the specified window
+    @brief Display a box with a separator line around the specified window
     @ingroup window_support
-    @param box Pointer to the window to draw the box around
-    @param y Line number where the separator line should be drawn
-    @details This function draws a box around the specified window, similar to
-   border_draw(), but it also includes a horizontal separator line that divides the box
-   into two sections. The separator line is drawn at a fixed position (line 00,
+    @param box Pointer to the window to display the box around
+    @param y Line number where the separator line should be displayed
+    @details This function displays a box around the specified window, similar to
+   border_display(), but it also includes a horizontal separator line that divides the box
+   into two sections. The separator line is displayed at a fixed position (line 00,
    page 00) and extends across the width of the box. Use this function when you
    want to visually separate two sections within a window, such as for a header
    and content area. */
@@ -602,14 +602,14 @@ int ui_border_ysplit(UiSurface *sfc, ss_t w, uint y) {
   │ UI_BORDER_YSPLIT_TEXT                                        │
   ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_border_ysplit_text
-    @brief Draw a box with a separator line and text around the specified window
+    @brief Display a box with a separator line and text around the specified window
     @ingroup window_support
-    @param box Pointer to the window to draw the box around
+    @param box Pointer to the window to display the box around
     @param text Text to display in the middle of the separator line
-    @param separator_line Line number where the separator line should be drawn
-    @details This function draws a box around the specified window, similar to
-   border_draw(), but it also includes a horizontal separator line that divides the box
-   into two sections. The separator line is drawn at the specified line number and
+    @param separator_line Line number where the separator line should be displayed
+    @details This function displays a box around the specified window, similar to
+   border_display(), but it also includes a horizontal separator line that divides the box
+   into two sections. The separator line is displayed at the specified line number and
    extends across the width of the box, with the provided text displayed in the
    middle of the line. Use this function when you want to visually separate two
    sections within a window and label the separator with descriptive text. */
@@ -619,9 +619,9 @@ int ui_border_ysplit_text(UiSurface *sfc, char *text_in, uint separator_line) {
     uint l;
     uint y = separator_line;
     uint x = 0;
-    // Draw the horizontal line with text in the middle, so we start by drawing
-    // the left edge, then the text, then the right edge, and finally fill in the
-    // horizontal line on either side of the text.
+    // Display the horizontal line with text in the middle, so we start by
+    // displaying the left edge, then the text, then the right edge, and finally
+    // fill in the horizontal line on either side of the text.
     ui_mvwadd_wchnstr(sfc, BOX, y, x++, &cell_lt, 1);
     ui_mvwadd_wchnstr(sfc, BOX, y, x++, &cell_ho, 1);
     ui_mvwadd_wchnstr(sfc, BOX, y, x++, &cell_rt, 1);
@@ -649,14 +649,14 @@ int ui_border_ysplit_text(UiSurface *sfc, char *text_in, uint separator_line) {
   │ UI_BORDER_TITLE                                              │
   ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_border_title
-    @brief Draw a box with a title around the specified window
+    @brief Display a box with a title around the specified window
     @ingroup window_support
-    @param box Pointer to the window to draw the box around
+    @param box Pointer to the window to display the box around
     @param title Title text to display at the top of the box
-    @details This function draws a box around the specified window, similar to
-   border_draw(), but it also includes a title at the top of the box. The title
+    @details This function displays a box around the specified window, similar to
+   border_display(), but it also includes a title at the top of the box. The title
    is displayed in the center of the top edge of the box, and the horizontal line
-   is drawn on either side of the title. Use this function when you want to
+   is displayed on either side of the title. Use this function when you want to
    visually label a window with a title. */
 int ui_border_title(UiSurface *sfc, ss_t w, const char *title) {
     if (!title || !*title)
@@ -1150,10 +1150,10 @@ int ui_answer_yn(char *msg0, char *msg1, char *msg2, char *msg3) {
     ui_set_chyron_key(chyron, 3, _("Y - Yes"), 'y');
     ui_compile_chyron(chyron);
     UiEvent event;
-    ui_draw_text(sfc, WIN, 0, 1, msg0);
-    ui_draw_text(sfc, WIN, 1, 1, msg1);
-    ui_draw_text(sfc, WIN, 2, 1, msg2);
-    ui_draw_text(sfc, WIN, 3, 1, msg3);
+    ui_display_text(sfc, WIN, 0, 1, msg0);
+    ui_display_text(sfc, WIN, 1, 1, msg1);
+    ui_display_text(sfc, WIN, 2, 1, msg2);
+    ui_display_text(sfc, WIN, 3, 1, msg3);
     ui_display_chyron(sfc, WIN, chyron, 4, chyron->l + 1);
     do {
         ui_curs_set(1);
@@ -1208,10 +1208,10 @@ int ui_timeout_prompt(char *msg0, char *msg1, uint timeout_ms, uint timeout_secs
     ui_set_chyron_key(chyron, 10, _("F10 Continue"), UIKEY_F10);
     ui_compile_chyron(chyron);
     UiEvent event;
-    ui_draw_text(sfc, WIN, 0, 1, msg0);
-    ui_draw_text(sfc, WIN, 1, 1, msg1);
+    ui_display_text(sfc, WIN, 0, 1, msg0);
+    ui_display_text(sfc, WIN, 1, 1, msg1);
     ssnprintf(em3, MAXLEN - 1, _("Timeout in %d seconds"), timeout_ms / 1000);
-    ui_draw_text(sfc, WIN, 3, 1, em3);
+    ui_display_text(sfc, WIN, 3, 1, em3);
     ui_display_chyron(sfc, WIN, chyron, 4, chyron->l + 1);
     do {
         event.y = event.x = -1;
@@ -1249,7 +1249,7 @@ int ui_update_timeout_prompt(UiSurface *sfc, ss_t w, uint timeout_ms) {
         return 1;
     }
     ssnprintf(em3, MAXLEN - 1, _("%d seconds"), timeout_ms / 1000);
-    ui_draw_text(sfc, w, 3, 12, em3);
+    ui_display_text(sfc, w, 3, 12, em3);
     ui_wclrtoeol(sfc, w);
     ui_render();
     return 0;
@@ -1398,10 +1398,10 @@ int ui_display_error(char *msg0, char *msg1, char *msg2, char *msg3) {
     ui_compile_chyron(chyron);
     UiEvent event;
     ui_werase(sfc, WIN);
-    ui_draw_text(sfc, WIN, 0, 1, msg0);
-    ui_draw_text(sfc, WIN, 1, 1, msg1);
-    ui_draw_text(sfc, WIN, 2, 1, msg2);
-    ui_draw_text(sfc, WIN, 3, 1, msg3);
+    ui_display_text(sfc, WIN, 0, 1, msg0);
+    ui_display_text(sfc, WIN, 1, 1, msg1);
+    ui_display_text(sfc, WIN, 2, 1, msg2);
+    ui_display_text(sfc, WIN, 3, 1, msg3);
     ui_display_chyron(sfc, WIN, chyron, 4, chyron->l + 1);
     do {
         event.y = event.x = -1;
@@ -1459,7 +1459,7 @@ int ui_perror(char *emsg_str) {
     UiEvent event;
     ui_bkgd(sfc, WIN, &cell_nt);
     ui_werase(sfc, WIN);
-    ui_draw_text(sfc, WIN, 0, 1, emsg_str);
+    ui_display_text(sfc, WIN, 0, 1, emsg_str);
     ui_display_chyron(sfc, WIN, chyron, 1, chyron->l + 1);
     if (f_xwgetch) {
         event.y = event.x = -1;
@@ -1503,7 +1503,7 @@ bool ui_action_disposition(char *title, char *action_str) {
     ui_set_chyron_key(chyron, 10, _("F10 Continue"), UIKEY_F10);
     ui_compile_chyron(chyron);
     UiEvent event;
-    ui_draw_text(sfc, WIN, 0, 1, action_str);
+    ui_display_text(sfc, WIN, 0, 1, action_str);
     ui_display_chyron(sfc, WIN, chyron, 1, 0);
     event.y = event.x = -1;
     cmd_key = ui_get_event(sfc, WIN, chyron, &event, -1);
@@ -1536,13 +1536,18 @@ char *ui_iso8601_timestamp(char *buf, size_t n, bool local) {
     }
     return buf;
 }
-#define AS_STRING(NAME) #NAME,
-const char *subsfc_s[] = {
-    SUB_SURFACE_LIST(AS_STRING)};
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_SUB_SURFACE_STR                                           │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
+    @brief Get string representation of sub-surface type
+    @ingroup logging
+    @param w Sub-surface type (ss_t)
+    @return String representation of the sub-surface type */
 const char *ui_sub_surface_str(ss_t w) {
     if (w < BOX || w >= SUB_SFC_MAX)
         return _("unknown");
-    return subsfc_s[w];
+    return ss_n[w];
 }
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_OPEN_LOG                                                  │

@@ -334,7 +334,7 @@ UiSurface *ui_surface_box(UiSurface *parent, ss_t p, uint lines, uint cols, uint
     }
     ui_log(level, "ncplane_create(lines=%d, cols=%d, begy=%d, begx=%d) success", lines, cols, y, x);
     ncplane_set_channels(s->mplane[w], cell_box.channels);
-    ui_border_draw(s, w);
+    ui_border_display(s, w);
     ui_border_title(s, w, wtitle);
     ui_render();
     return s;

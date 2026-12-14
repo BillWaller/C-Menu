@@ -14,7 +14,7 @@
 /** @brief Create a framed surface (outer border + inner content area).
 
    The returned UiFramedSurface.outer is the frame panel; .inner is one row
-   and one column smaller on each side (the drawable content area).  The
+   and one column smaller on each side (the displayable content area).  The
    caller is responsible for destroying the framed surface with
    ui_framed_surface_destroy() when it is no longer needed.
 

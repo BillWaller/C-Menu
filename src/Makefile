@@ -81,11 +81,11 @@ OTHER:=CMenu.conf
 
 LIB_SRCS=futil.c scriou.c exec.c sig.c
 ifeq ($(UI), -DNCURSESL_UI)
-	LIB_SRCS+=ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c \
+	LIB_SRCS+=ui/ui_ncurses.c ui/ui_ncurses_display.c ui/ui_ncurses_input.c \
 		ui/ui_common.c ui/ui_layout.c
 endif
 ifeq ($(UI), -DNOTCURSES_UI)
-	LIB_SRCS+=ui/ui_notcurses.c ui/ui_notcurses_draw.c ui/ui_notcurses_input.c \
+	LIB_SRCS+=ui/ui_notcurses.c ui/ui_notcurses_display.c ui/ui_notcurses_input.c \
 		ui/ui_common.c ui/ui_layout.c
 endif
 LIB_OBJS = $(LIB_SRCS:.c=.o)
@@ -99,7 +99,7 @@ COMMON_SRCS:=menu_engine.c parse_menu_desc.c curskeys.c \
 ifeq ($(UI), -DNCURSES_UI)
 	NCURSES_HDRS+=include/ui_backend.h ui/ui_ncurses_internal.h \
 				 ui/ui_ncurses_compat.h
-	NCURSES_SRCS+=ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c \
+	NCURSES_SRCS+=ui/ui_ncurses.c ui/ui_ncurses_display.c ui/ui_ncurses_input.c \
 		ui/ui_common.c ui/ui_layout.c
 	COMMON_HDRS+=$(NCURSES_HDRS)
 	COMMON_SRCS+=$(NCURSES_SRCS)
@@ -108,7 +108,7 @@ endif
 ifeq ($(UI), -DNOTCURSES_UI)
 	NOTCURSES_HDRS+=include/ui_backend.h ui/ui_notcurses_internal.h \
 				 ui/ui_ncurses_compat.h
-	NOTCURSES_SRCS+=ui/ui_notcurses.c ui/ui_notcurses_draw.c \
+	NOTCURSES_SRCS+=ui/ui_notcurses.c ui/ui_notcurses_display.c \
 		ui/ui_notcurses_input.c ui/ui_common.c ui/ui_layout.c
 	COMMON_HDRS+=$(NOTCURSES_HDRS)
 	COMMON_SRCS+=$(NOTCURSES_SRCS)

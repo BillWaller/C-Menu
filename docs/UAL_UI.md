@@ -76,6 +76,7 @@ planes together into a single surface that can be created, moved by x, y, or z a
 
 Take, for instance, the following display. There is a menu consisting of two
 windows overlaid by a Pick foreground surface entitled, "Rustlings Source - Edit"., which is actually three windows, a box, a data window, and a split command line window.
+
 Another surface which displays an instance of View entitled,
 "rustlings/exercises/11_hashmaps/hashmap3.rs". The View popup is displayed for
 the the file highlighted by the selector bar. It is a full implementation of
@@ -89,31 +90,32 @@ And, did I mention Chyrons?
 
 ![UiSurface](../screenshots/surface.png)
 
-## Data Structures
+## Internal Data Structures
 
-## UiCaps
+The UAL_UI uses separate data structures for each underlying UI library. 
+
+NOTE: *The UAL_UI programmer should not access the members of these structures directly as that could break compatibility. Instead, the programmer should use the UAL_UI API.*
+
+### UiCaps
 
 ```c
 typedef struct {
-    bool truecolor;       /**< backend can display 24-bit RGB colors */
-    bool palette256;      /**< backend supports at least 256 palette entries */
-    bool mouse;           /**< backend can deliver mouse events */
-    bool unicode;         /**< backend handles full Unicode / UTF-8 correctly */
-    bool resize;          /**< backend emits UIKEY_RESIZE on terminal resize */
+    bool truecolor;       /**< can display 24-bit RGB colors */
+    bool palette256;      /**< supports at least 256 palette entries */
+    bool mouse;           /**< can deliver mouse events */
+    bool unicode;         /**< handles full Unicode / UTF-8 correctly */
+    bool resize;          /**< emits UIKEY_RESIZE on terminal resize */
     int color_pairs;      /**< max simultaneous color pairs; 0 = unlimited */
     bool pad_relative_yx; /**< pad coordinates relative to viewport */
 } UiCaps;
 ```
 
-
-
-## UiConfig
+### UiConfig
 
 ```c
 typedef struct {
     UiBorderStyle border_style;
     char *log_file;       // log_file name or NULL for no logging
-
     UiLogLevel log_level; // log_level FATAL, ERROR, WARN, INFO, VERBOSE, DEBUG, SILENT
     bool enable_mouse;
     bool enable_alt_screen;
@@ -122,10 +124,11 @@ typedef struct {
 } UiConfig;
 ```
 
-## UiRuntime
+### UiRuntime
+
+#### NCurses UiRuntime (Internal)
 
 ```c
-// NCurses
 struct UiRuntime {
     SCREEN *screen; // NCurses SCREEN created by newterm()
     FILE *tty_fp;   // TTY file handle opened by ui_init()
@@ -139,8 +142,11 @@ struct UiRuntime {
     SIO *sio;
     PANEL *panel_main;
 };
+```
 
-// Notcurses
+#### Notcurses UiRuntime (Internal)
+
+```c
 struct UiRuntime {
     struct notcurses *nc; // Notcurses context created by notcurses_init()
     FILE *tty_fp;         // TTY file handle opened by ui_init()
@@ -155,15 +161,16 @@ struct UiRuntime {
 };
 ```
 
-### UiSurfaceMeta
+### UiSurfaceMeta (Internal)
+
+UiSurfaceMeta contains metadata for a UI surface, including its position (y, x), size (lines, cols), background cell, visibility status, name, and title. This structure is used internally to store information about individual surfaces.
+
+Notice that the only difference between the following surfaces is the data type of bkgd_cell. The UAL_UI programmer need not worry about that because the UAL_UI provides
+doesn't need to worry about that because the UAL_UI provides a consistent interface for the backend UI libraries. The UAL_UI programmer uses UiCell instead of cchar_t or nccell as the data type for displayable cells.)
+
+#### NCurses UiSurfaceMeta Structure (Internal)
 
 ```c
-The UiSurfaceMeta structure contains metadata about a UI surface, including its position (y, x), size (lines, cols), background cell, visibility status, name, and title. This structure is used to store information about individual surfaces within the terminal UI library, allowing for easy management and manipulation of their properties.
-
-The only difference between the NCurses and Notcurses structures is the data type
-of the bkgd_cell member. However, the UAL_UI provides a consistent interface for
-both by creating the UiCell data type which is a typedef for cchar_t in NCurses and nccell in Notcurses. This allows developers to use the same code for both libraries without worrying about the underlying data types.
-
 struct UiSurfaceMeta {
     unsigned int y;
     unsigned int x;
@@ -174,7 +181,11 @@ struct UiSurfaceMeta {
     char name[MAXLEN];
     char title[MAXLEN];
 };
+```
 
+#### NotCurses UiSurfaceMeta STructure (Internal)
+
+```c
 struct UiSurfaceMeta {
     unsigned int y;
     unsigned int x;
@@ -187,19 +198,88 @@ struct UiSurfaceMeta {
 };
 ```
 
-### UiSurface
+### UiSurface (Internal)
+
+A UiSurface is a collection of windows, panels, pads, and planes, that are generally functionally related and displayed together as a composit. It contains pointers to the associated panels and windows, a pointer to the runtime state, metadata about the surface (position, size, background cell, visibility, name, title), a pointer to the parent surface (if any), an index indicating the type of surface, and a count of sub-surfaces.
+
+***Internally***, each UI library (such as NCurses and Notcurses), has its own specific data types. The the UAL_UI programmer should not access the members of the UiSurface structures directly, as doing so could lead to compatibility issues between the backend UI libraries. Instead, the UAL_UI should maintain compatibility with various backend UI libraries by using the UAL_UI functions provided. 
+
+Notice that the arrays of WINDOWs and ncplanes are unionized with individual variables for each sub-surface. The variable names are obviously application specific, and the UAL_UI programmer should not use them. The UAL_UI programmer
+wants to use access Instead, the UAL_UI
+programmer should use the sub-surface identifiers defined in the global enum ss_t.
 
 ```c
+#define INTERNAL_SUB_SURFACE_LIST(X) \
+    X(BOX)                  \
+    X(WIN)                  \
+    X(WIN2)                 \
+    X(LNNO)                 \
+    X(CMDLN)                \
+    X(PAD)                  \
+    X(VIEWPORT)
+#define AS_ENUM(NAME) NAME,
+typedef enum {
+    INTERNAL_SUB_SURFACE_LIST(AS_ENUM)
+    USER_DEFINED_SUB_SURFACE_LIST(AS_ENUM)
+    SUB_SFC_MAX
+} ss_t;
+#define AS_STRINGS(NAME) #NAME,
+static const char *ss_n[] = {
+    INTERNAL_SUB_SURFACE_LIST(AS_STRINGS)
+    USER_DEFINED_SUB_SURFACE_LIST(AS_STRINGS)};
 
-The UiSurface structure contains a collection of windows, panels, pads, and planes, that are related and generally displayed together.
-It contains pointers to the associated panels and windows, a pointer to the runtime state, metadata about the surface (position, size, background cell, visibility, name, title), a pointer to the parent surface (if any), an index indicating the type of surface, and a count of sub-surfaces. This structure is used to manage and manipulate individual surfaces within the terminal UI library.
+// The UAL_UI application programmer should not change these definitions.
+```
 
-// NCurses
+directly, but instead, use the UAL_UI API.
+A UAL_UI programmer may use sub-surfaces S[1-6] as defined in the USER_DEFINED_SUB_SURFACES_LIST macro in ui/ui_user_defined.h. The UAL_UI
+programmer may also edit the USER_DEFINED_SUB_SURFACE_LIST macro to define their
+own sub_surface identifiers. The identifiers must be unique within the list, and must not conflict with the existing SUB_SURFACE_LIST identifiers, BOX, WIN, WIN2, LNNO, CMDLN, PAD, and VIEWPORT. SUB_SFC_MAX is automatically updated to reflect the total number of sub-surfaces, including user-defined sub-surfaces.
 
+```c
+// ui_user_defined.h
+//
+/*╭──────────────────────────────────────────────────────────────╮
+  │ USER_DEFINED_SUB_SURFACE_LIST                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
+#ifndef USER_DEFINED_SUB_SURFACE_LIST_H
+#define USER_DEFINED_SUB_SURFACE_LIST_H
+#define USER_DEFINED_SUB_SURFACE_LIST(X) \
+    X(S1)        \
+    X(S2)        \
+    X(S3)        \
+    X(S4)        \
+    X(S5)        \
+    X(S6)
+#endif
+```
+
+The example USER_DEFINED_SUB_SURFACE_LIST above contains surfaces S[1-6] as placeholder examples. They may be left in place or replaced, or the entire list S[1-6] may be deleted and replaced with your own sub-surface identifiers.
+
+The UAL_UI, C-Menu, and View use INTERNAL_SUB_SURFACE_LIST, pre-defined sub-surface identifiers, BOX, WIN, WIN2, LNNO, CMDLN, and VIEWPORT, internally, and this list must not be disturbed. The UAL_UI programmer may use the sub-surfaces listed in INTERNAL_SUB_SURFACE_LIST and those defined in USER_DEFINED_SUB_SURFACE_LIST.
+
+For example:
+
+```c
+// ui_user_defined.h
+//
+/*╭──────────────────────────────────────────────────────────────╮
+  │ USER_DEFINED_SUB_SURFACE_LIST                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
+#ifndef USER_DEFINED_SUB_SURFACE_LIST_H
+#define USER_DEFINED_SUB_SURFACE_LIST_H
+#define USER_DEFINED_SUB_SURFACE_LIST(X) \
+    X(MY_APPLICTION_WINDOW)
+#endif
+```
+
+#### NCurses UiSurface Structure (Internal)
+
+```c
 struct UiSurface {
     union {
-        struct {    // DEPRECATED - will probably be removed
-                    // and replaced with user named sub-surface identifiers
+        struct {    // DEPRECATED - will be removed
+                    // replaced with sub-surface identifier enums
             PANEL *box_pan;
             PANEL *win_pan;
             PANEL *win2_pan;
@@ -215,7 +295,7 @@ struct UiSurface {
     };
     union {
         struct {    // DEPRECATED - will probably be removed
-                    // and replaced with user named sub-surface identifiers
+                    // replaced with sub-surface identifier enums
             WINDOW *box;
             WINDOW *win;
             WINDOW *win2;
@@ -235,13 +315,23 @@ struct UiSurface {
     int sfc_idx;
     int sub_cnt;
 };
+```
 
-// Notcurses
+#### Notcurses UiSurface Structure (Internal)
 
+NOTE: The Notcurses UiSurface structure is similar to the NCurses UiSurface structure, but it uses ncplane pointers instead of WINDOW pointers. 
+
+```
+According to the Notcurses documentation: An ncplane corresponds loosely to an NCURSES Panel, but is the primary display surface of notcurses—there is no object corresponding to a bare NCURSES WINDOW. 
+```
+
+With the UAL_UI, you need not worry about the differences between the NCurses and Notcurses UiSurface structures. The UAL_UI provides a consistent interface for both backend UI libraries, so you can use the same functions and data types regardless of which library you are using.
+
+```c
 struct UiSurface {
     union {
         struct {    // DEPRECATED - will probably be removed
-                    // and replaced with user named sub-surface identifiers
+                    // replaced with sub-surface identifier enums
             struct ncplane *box;
             struct ncplane *win;
             struct ncplane *win2;
@@ -261,10 +351,18 @@ struct UiSurface {
     int sfc_idx;
     int sub_cnt;
 };
-
 ```
 
 ### UiChyron
+
+The UiChyron is simply a string of text that is displayed in a surface window. It can be used to display messages, prompts, or other information to the user. The UiChyron structure contains an array of key bindings, a string for displaying messages, a buffer for wide character strings, a length for the chyron string, a pointer to the surface for the chyron, and coordinates for displaying the chyron in the window.
+
+If a pointer to the UiChyron structure is passed to ui_get_event(), the UAL_UI
+will automatically determine a keycode to return based on the position of the
+mouse click. It is up to the application code to act on the keycode returned by
+ui_get_event().
+
+#### UiChyronKey Structure (Internal)
 
 ```c
 typedef struct {
@@ -274,7 +372,11 @@ typedef struct {
     uint end_pos;                 /**< end position of the command text */
     UiCell cell_base;             /**< cell base for colors/attributes */
 } UiChyronKey;
+```
 
+#### UiChyron Structure (Internal)
+
+```c
 typedef struct {
     UiChyronKey *key[CHYRON_KEYS]; /**< array of key bindings for the chyron */
     char s[MAXLEN];                /**< the chyron string, for displaying messages in */
@@ -286,32 +388,30 @@ typedef struct {
 } UiChyron;
 ```
 
-## UiCell
+## UiCell Structure (Internal)
 
 The following structures define the UiCell data type, which is a typedef for cchar_t in NCurses and nccell in Notcurses. The UiCell structure contains a union of different representations of a character, including a Unicode code point, an extended grapheme cluster, and an array of bytes. It also contains attributes and color information for the character.
 
 NOTE: The Notcurses UiCell represents only part of the nccell structure. For
 multi-byte sequences longer than 4 bytes Notcurses stores the additional bytes
-into a linked memory pool of extensions. By 
+into a linked memory pool of extensions. This linkage is established by the gcluster_backstop member of the UiCell structure. The UAL_UI programmer need not worry about this, as the UAL_UI provides a consistent interface for both backend UI libraries.
+
+### NCurses UiCell Structure (Internal)
 
 ```c
-// NCurses
 struct UiCell {
-    union {
-        uint32_t gcluster;
-        uint32_t u32;
-        uint8_t u8[4];
-        char c[4];
-    };
-    attr_t attres;
+    uint32_t cc;
+    attr_t attrs;
     uint16_t pair;
 };
+```
 
-// Notcurses
+### Notcurses UiCell Structure (Internal)
+
+```c
 struct UiCell {
     union {
         uint32_t gcluster;
-        uint32_t u32;
         uint8_t u8[4];
         char c[4];
     };
@@ -340,7 +440,7 @@ struct UiCell {
 ```
 
 
-## Data Types
+## Displayable Data Types
 
 ```
     char  ascii character
@@ -354,17 +454,17 @@ gcluster  extended grapheme cluster
 ANSI SGR  ANSI SGR escape sequence
 ```
 
-## Functions
+## Display Functions
 
-### UI Drawing Functions - Taxonomy
+### UI Display Functions - Taxonomy
 
-We decided to use the NCurses naming convention for the UAL_UI drawing functions
+We decided to use the NCurses naming convention for the UAL_UI display functions
 because it is widely known and used by developers and the taxonomy of NCurses
-drawing functions is easy to understood and remember.
+display functions is easy to understood and remember.
 
-The NCurses library provides a some drawing functions that are not available in Notcurses, such as ui_add_wchstr() and ui_mvwadd_wchnstr(). These are useful functionss, so we have included them in the UAL_UI.
+The NCurses library provides a some display functions that are not available in Notcurses, such as ui_add_wchstr() and ui_mvwadd_wchnstr(). These are useful functionss, so we have included them in the UAL_UI.
 
-#### UI Drawing Functions Naming Convention
+#### UI Display Functions Naming Convention
 
 ```
 Examples:
@@ -377,11 +477,11 @@ Examples:
            str   string
 ```
 
-#### Decoding and Encoding UI Drawing Function Names
+#### Decoding and Encoding UI Display Function Names
 
 ```
     mvwadd_wchnstr()
-    mv.... .......   move the cursor to the specified position before drawing
+    mv.... .......   move the cursor to the specified position before display
     ..w... .......   destination window or plane
     ...add .......   action
     ...... wch....   wide character cchar_t
@@ -389,11 +489,11 @@ Examples:
     ...... ....str   string
 ```
 
-#### Parameterization of UI Drawing Functions
+#### Parameterization of UI Display Functions
 
 ```
-       s (UiSurface *) surfaceto draw on.
-       w (ss_t) sub-surface identifier to draw on.
+       s (UiSurface *) surfaceto display on.
+       w (ss_t) sub-surface identifier to display on.
        y (uint) vertical line or row
        x (uint) horizontal position or column
        c (char) character
@@ -405,11 +505,15 @@ Examples:
        m (int) at most characters
 ```
 
-## UI Drawing Functions
+## UI Display Functions
+
+### UI_WCLRTOBOT
 
 ```c
 int ui_wclrtobot(UiSurface *s, ss_t w) 
+```
 
+```
 Clear to the bottom of the window in a surface window
 
 s - surface to modify
@@ -418,9 +522,13 @@ w - window index within the surface
 Return 0 on success, -1 on error
 ```
 
+### UI_WCLRTOEOL
+
 ```c
 int ui_wclrtoeol(UiSurface *s, ss_t w)
+```
 
+```
 Clear to the end of the line in a surface window
 
 s - surface to modify.
@@ -429,287 +537,315 @@ w - window index within the surface.
 Return 0 on success, -1 on erro.
 ```
 
-## Text Character Drawing Function (char)
+## Text Character Display Function (char)
+
+
+### UI_DISPLAY_CH_YX (char)
 
 ```c
-int ui_draw_ch_yx(UiSurface *s, ss_t w, uint y, uint x, const char c) 
+int ui_display_ch_yx(UiSurface *s, ss_t w, uint y, uint x, const char c) 
+```
 
-Draw a character at a specific position in a surface window
+```
+Display a character at a specific position in a surface window
 
 s - surface to modify
 w - window index within the surface
-y - y-coordinate (row) to draw the character
-x - x-coordinate (column) to draw the character
-c - character to draw
+y - y-coordinate (row) to display the character
+x - x-coordinate (column) to display the character
+c - character to display
 
 Rreturn 0 on success, -1 on error
 ```
 
-## Text String Drawing Functions (char *)
+## Text String Display Functions (char *)
+
+### UI_DISPLAY_TEXT (char *)
 
 ```c
-int ui_draw_text(UiSurface *s, ss_t w, uint y, uint x, const char *text) 
+int ui_display_text(UiSurface *s, ss_t w, uint y, uint x, const char *text) 
+```
 
-Draw a text string in a surface window
+```
+Display a text string in a surface window
 
    s - surface to modify
    w - window index within the surface
-text - text string to draw
+text - text string to display
 
 Return 0 on success, -1 on err
 ```
 
-```c
-int ui_draw_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n) 
+### UI_DISPLAY_TEXT_N (char *)
 
-Draw a text string at a specific position in a surface window
+```c
+int ui_display_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n) 
+```
+
+```
+Display a text string at a specific position in a surface window
 
    s - surface to modify
    w - window index within the surface
-   y - y-coordinate (row) to draw the text
-   x - x-coordinate (column) to draw the text
-text - text string to draw
+   y - y-coordinate (row) to display the text
+   x - x-coordinate (column) to display the text
+text - text string to display
 
 Return 0 on success, -1 on error
 ```
 
-```c
-int ui_draw_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n)
+### UI_DISPLAY_TEXT_FILL (char *)
 
-Draw a text string at a specific position in a surface window, filling the remaining space with spaces if the string is shorter than n
+```c
+int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n)
+```
+
+```
+Display a text string at a specific position in a surface window, filling the remaining space with spaces if the string is shorter than n
 
    s - surface to modify
    w - window index within the surface
-   y - y-coordinate (row) to draw the text
-   x - x-coordinate (column) to draw the text
-text - text string to draw
-   n - number of characters to draw, padding with spaces if necessary
+   y - y-coordinate (row) to display the text
+   x - x-coordinate (column) to display the text
+text - text string to display
+   n - number of characters to display, padding with spaces if necessary
 
 Return 0 on success, -1 on error
 ```
 
-## Character Drawing Function
+## Character Display Function
+
+### UI_MVWADDCH (char)
 
 ```c
 int ui_mvwaddch(UiSurface *s, ss_t w, uint y, uint x, const char c)
+```
 
-Draw a character in a surface window
+```
+Display a character in a surface window
 
 s - surface to modify
 w - window index within the surface
-c - character to draw
+c - character to display
 
 Return 0 on success, -1 on error
 ```
 
-## ASCII Text Drawing Functions
+## ASCII Text Display Functions
+
+### UI_WADDSTR (char *)
 
 ```c
 int ui_waddstr(UiSurface *s, ss_t w, const char *text) {
+```
 
-Draw a text string in a surface window
+```
+Display a text string in a surface window
 
    s - surface to modify
    w - window index within the surface
-text - text string to draw
+text - text string to display
 
 Return 0 on success, -1 on error
 ```
+
+### UI_WADDNSTR (char *)
 
 ```c
 int ui_waddnstr(UiSurface *s, ss_t w, const char *text, int m)
+```
 
-Draw a text string in a surface window, with a maximum length
+```
+Display a text string in a surface window, with a maximum length
 
    s - surface to modify
    w - window index within the surface
-text - text string to draw
-   m - maximum number of characters to draw from the text string
+text - text string to display
+   m - maximum number of characters to display from the text string
 
 Return 0 on success, -1 on error
 ```
+
+### UI_MVWADDSTR (char *) 
 
 ```c
 int ui_mvwaddstr(UiSurface *s, ss_t w, uint y, uint x, const char *text) 
+```
 
-Draw a text string at a specific position in a surface window
+```
+Display a text string at a specific position in a surface window
 
    s - surface to modify
    w - window index within the surface
-   y - y-coordinate (row) to draw the text
-   x - x-coordinate (column) to draw the text
-text - text string to draw
+   y - y-coordinate (row) to display the text
+   x - x-coordinate (column) to display the text
+text - text string to display
 
 Return 0 on success, -1 on error
 ```
+
+### UI_MVWNADDSTR (char *)
 
 ```c
 int ui_mvwaddnstr(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m)
+```
 
-Draw a text string at a specific position in a surface window, with a maximum length
+```
+Display a text string at a specific position in a surface window, with a maximum length
 
    s - surface to modify
    w - window index within the surface
-   y - y-coordinate (row) to draw the text
-   x - x-coordinate (column) to draw the text
-text - text string to draw
-   m - maximum number of characters to draw from the text string
+   y - y-coordinate (row) to display the text
+   x - x-coordinate (column) to display the text
+text - text string to display
+   m - maximum number of characters to display from the text string
 
 Return 0 on success, -1 on error
 ```
+
+### UI_MVWADDSTR_FILL (char *)
 
 ```c
 int ui_mvwaddstr_fill(UiSurface *s, ss_t w, uint y, uint x, const char *str, int m)
+```
 
-Draw a text string at a specific position in a surface window, filling the remaining space with spaces if the string is shorter than m
+```
+Display a text string at a specific position in a surface window, filling the remaining space with spaces if the string is shorter than m
 
   s - surface to modify
   w - window index within the surface
-  y - y-coordinate (row) to draw the text
-  x - x-coordinate (column) to draw the text
-str - text string to draw
-  m - number of characters to draw, padding with spaces if necessary
+  y - y-coordinate (row) to display the text
+  x - x-coordinate (column) to display the text
+str - text string to display
+  m - number of characters to display, padding with spaces if necessary
 
 Return 0 on success, -1 on error
 ```
 
-## Wide Character Drawing Functions (wchar_t *)
+## Wide Character Display Functions (wchar_t *)
+
+### UI_WADDWSTR (wchar_t *)
 
 ```c
 int ui_waddwstr(UiSurface *s, ss_t w, const wchar_t *wstr)
 
-Draw a wide-character string in a surface window
+Display a wide-character string in a surface window
 
    s - surface to modify
    w - window index within the surface
-wstr - wide-character string to draw
+wstr - wide-character string to display
 
 Return 0 on success, -1 on error
 ```
+
+### UI_MVWADDWSTR (wchar_t *)
 
 ```c
 int ui_mvwaddwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr) 
-Draw a wide-character string at a specific position in a surface window
+```
+
+```
+Display a wide-character string at a specific position in a surface window
 
    s - surface to modify
    w - window index within the surface
-   y - y-coordinate (row) to draw the wide-character string
-   x - x-coordinate (column) to draw the wide-character string
-wstr - wide-character string to draw
+   y - y-coordinate (row) to display the wide-character string
+   x - x-coordinate (column) to display the wide-character string
+wstr - wide-character string to display
 
 Return 0 on success, -1 on error
 ```
+
+### UI_WADDNWSTR (wchar_t *)
 
 ```c
 int ui_waddnwstr(UiSurface *s, ss_t w, const wchar_t *wstr, int m)
+```
 
-Draw a wide-character string in a surface window, with a maximum length
+```
+Display a wide-character string in a surface window, with a maximum length
 
    s - surface to modify
    w - window index within the surface
-wstr - wide-character string to draw
-   m - maximum number of wide characters to draw from the wide-character string
+wstr - wide-character string to display
+   m - maximum number of wide characters to display from the wide-character string
 
 Return 0 on success, -1 on error
 ```
+
+### UI_MVWADDNWSTR (wchar_t *)
 
 ```c
 int ui_mvwaddnwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr, int m)
+```
 
-Draw a wide-character string at a specific position in a surface window, with a maximum length
+```
+Display a wide-character string at a specific position in a surface window, with a maximum length
 
    s - surface to modify
    w - window index within the surface
-   y - y-coordinate (row) to draw the wide-character string
-   x - x-coordinate (column) to draw the wide-character string
-wstr wide-character string to draw
-   m - maximum number of wide characters to draw from the wide-character string
+   y - y-coordinate (row) to display the wide-character string
+   x - x-coordinate (column) to display the wide-character string
+wstr wide-character string to display
+   m - maximum number of wide characters to display from the wide-character string
 
 Return 0 on success, -1 on error
 ```
 
-## UiCell Drawing Functions (cchar_t / nccell)
+## UiCell Display Functions (UiCell *)
+
+### UI_WADD_WCH (UiCell *)
 
 ```c
 int ui_wadd_wch(UiSurface *s, ss_t w, const UiCell *cell) 
+```
 
-Draw a complex character in a surface window
+```
+Display a complex character in a surface window
 
    s - surface to modify
    w - window index within the surface
-cell - complex character (UiCell) to draw
+cell - complex character (UiCell) to display
 
 Return 0 on success, -1 on error
-
-
 ```
 
 
+## Chyron Functions
 
 
-
-### ui_common.c
-
-```c
-void ui_abend(int ec, char *s)
-
-Abnormal termination of the program.
-
-ec - error code to pass to exit()
- s - string containing an error message
-
-This function is called when a fatal error occurs.
-It prints an error message to the standard error stream, does what it can to clean-up terminal IO states, and exits the program as gracefully as possible with the specified exit code.
-```
-
-
-```c
-bool ui_action_disposition(char *title, char *action_str)
-
-Notifies the user of how an action was disposed.
-
-     title - displayed on the top line of the window, interrupting the top border.
-action_str - what happened, for example: "Download complete", or "Network Connection Failed"
-```
+### UI_ACTIVATE_ALL_CHYRON_KEYS
 
 ```c
 void ui_activate_all_chyron_keys(UiChyron *chyron)
+```
 
+```
 Activate all keys in the chyron structure
 
 chyron - name of the chyron structure
 ```
 
+### UI_ACTIVATE_CHYRON_KEY
+
 ```c
 void ui_activate_chyron_key(UiChyron *chyron, uint k)
+```
 
+```
 Activate a single key in the chyron structure
 
 chyron - name of the chyron structure
      k - chyron key to activate
 ```
 
-```c
-int ui_answer_yn(char *msg0, char *msg1, char *msg2, char *msg3)
-
-Prompt the user for a Yes or No answer.
-
-msg[0-3] - message string to display in the dialog window.
-```
-
-```c
-void ui_apply_gamma(RGB *rgb)
-
-Applies gamma correction to the RGB color specified.
-
-rgb - pointer to the RGB color structure
-
-If the color components, red, green, and blue are equal, the GRAY_GAMMA number is applied to all three. Otherwise, the individual gamma numbers, RED_GAMMA, GREEN_GAMMA, and BLUE_GAMMA, stored in the rgb struct, are applied to red, green, and blue components respectively.
-```
+### UI_ASSIGN_CHYRON_WIN
 
 ```c
 int ui_assign_chyron_win(UiChyron *chyron, UiSurface *sfc, ss_t w, char *y)
+```
 
+```
 Assign surface and window to chyron structure
     chyron - pointer to UiChyron structure
        sfc - pointer to UiSurface structure
@@ -721,15 +857,179 @@ Returns 0 on success, -1 on error
 Assigns the specified surface and window to the chyron structure. It also sets the line number for displaying the chyron. If the input string y is "-", it sets the line number to the last line of the surface. Otherwise, it converts the string y to an integer and sets it as the line number, ensuring it does not exceed the maximum line number of the surface.
 ```
 
-```c
-int ui_border_draw(UiSurface *sfc)
+### UI_COMPILE_CHYRON
 
-Draw a border around the specified window
+```c
+void ui_compile_chyron(UiChyron *chyron)
+```
+
+```
+Construct the chyron string from the chyron structure
+
+chyron - the UiChyron structure to compile
+
+The chyron string is constructed by concatenating the labels of the set keys, separated by _(" | "). The end_pos values for each key are set to determine the zones for mouse clicks. When a mouse click occurs, the get_chyron_key function uses the end_pos values to determine which key was clicked based on the X position of the click.
+```
+
+### UI_DEACTIVATE_ALL_CHYRON_KEYS
+
+```c
+void ui_deactivate_all_chyron_keys(UiChyron *chyron)
+```
+
+```
+Deactivate all keys in the chyron structure
+
+chyron - pointer to the chyron structure
+```
+
+### UI_DEACTIVATE_CHYRON_KEY
+
+```c
+void ui_deactivate_chyron_key(UiChyron *chyron, uint k)
+```
+
+```
+Deactivate chyron key
+chyron - pointer to chyron structure
+     k - chyron_key index
+```
+
+### UI_DESTROY_CHYRON
+
+```c
+UiChyron *ui_destroy_chyron(UiChyron *chyron)
+```
+
+```
+Destroy the chyron structure
+
+chyron - pointer to chyron structure
+
+Return nullptr
+```
+
+### UI_DISPLAY_CHYRON
+
+```c
+void ui_display_chyron(UiSurface *sfc, ss_t w, UiChyron *chyron, uint line, uint col)
+```
+
+```
+Display chyron on the specified line and column of the surface
+
+   sfc - Pointer to the UiSurface structure
+     w - Window index (ex. WIN or BOX)
+chyron - Pointer to the UiChyron structure
+  line - Line number where the chyron should be displayed
+   col - Column number where the chyron should start
+
+This function displays the compiled chyron string on the specified line and column of the given surface. It first moves the cursor to the specified position, clears to the end of the line, and then writes the chyron string. Finally, it moves the cursor back to the specified column for user input.
+```
+
+### UI_GET_CHYRON_KEY
+
+```c
+int ui_get_chyron_key(UiChyron *chyron, uint x)
+```
+
+```
+Get chyron keycode from mouse click
+
+chyron - pointer to chyron structure
+     x - mouse X position
+
+Return Keycode
+
+This function is called by ui_get_event() to translate mouse click positions
+into key codes.
+```
+
+
+### UI_IS_SET_CHYRON_KEY
+
+```c
+bool ui_is_set_chyron_key(UiChyron *chyron, uint k)
+```
+
+```
+Check if a chyron key label is set
+
+chyron - structure
+     k - function key index (0-19)
+
+Return true if set, false if not set
+```
+
+## Miscellaneous Functions
+
+### UI_ABEND
+
+```c
+void ui_abend(int ec, char *s)
+```
+
+```
+Abnormal termination of the program.
+
+ec - error code to pass to exit()
+ s - string containing an error message
+
+This function is called when a fatal error occurs.
+It prints an error message to the standard error stream, does what it can to clean-up terminal IO states, and exits the program as gracefully as possible with the specified exit code.
+```
+
+### UI_ACTION_DISPOSITION
+
+```c
+bool ui_action_disposition(char *title, char *action_str)
+```
+
+```
+Notifies the user of how an action was disposed.
+
+     title - displayed on the top line of the window, interrupting the top border.
+action_str - what happened, for example: "Download complete", or "Network Connection Failed"
+```
+### UI_ANSWER_YN
+
+```c
+int ui_answer_yn(char *msg0, char *msg1, char *msg2, char *msg3)
+```
+
+```
+Prompt the user for a Yes or No answer.
+
+msg[0-3] - message string to display in the dialog window.
+```
+
+### UI_APPLY_GAMMA
+
+```c
+void ui_apply_gamma(RGB *rgb)
+```
+
+```
+Applies gamma correction to the RGB color specified.
+
+rgb - pointer to the RGB color structure
+
+If the color components, red, green, and blue are equal, the GRAY_GAMMA number is applied to all three. Otherwise, the individual gamma numbers, RED_GAMMA, GREEN_GAMMA, and BLUE_GAMMA, stored in the rgb struct, are applied to red, green, and blue components respectively.
+```
+
+### UI_BORDER_DISPLAY
+
+```c
+int ui_border_display(UiSurface *sfc)
+```
+
+```
+Display a border around the specified window
 
     sfc - pointer to the UiSurface structure
       w - window identity within the surface
 
-Draws a border around the specified window using the box drawing characters specified in the system internal objects structure, SIO, during UAL_UI initialization.
+Displays a border around the specified window using the box characters specified in the system internal objects structure, SIO, during UAL_UI initialization.
 
 The 
 The border styles are defined in the global enum, UiBorderStyle.
@@ -746,76 +1046,83 @@ image below:
 
 ![UI_BORDER](../screenshots/ui_border.png)
 
+### UI_BORDER_TITLE
+
 ```c
 int ui_border_title(UiSurface *sfc, const char *title)
+```
 
 ```
+Display a box with a title around the specified window
+
+  box - Pointer to the window to display the box around
+title - Title text to display at the top of the box
+
+This function is similar to border_display(), but it also includes a title at the top of the box. The title is displayed in the center of the top edge of the box, and the horizontal line is displayed on either side of the title. Use this function when you want to display a title.
+```
+
+### UI_BORDER_YSPLIT
 
 ```c
 int ui_border_ysplit(UiSurface *sfc, uint y)
+```
 
 ```
+Display a box with a separator line around the specified window
+
+box - Pointer to the window to display the box around
+  y - Line number where the separator line should be displayed
+
+This function displays a box around the specified window, similar to border_display(), but it also includes a horizontal separator line that divides the box into two sections. The separator line is displayed at a fixed position (line 00, page 00) and extends across the width of the box. Use this function when you want to visually separate two sections within a window, such as for a header and content area.
+```
+
+### UI_BORDER_YSPLIT_TEXT
 
 ```c
 int ui_border_ysplit_text(UiSurface *sfc, char *text, uint separator_line)
+```
 
 ```
+Display a box with a separator line and text around the specified window
+
+           box - Pointer to the window to display the box around
+          text - Text to display in the middle of the separator line
+separator_line - Line number where the separator line should be displayed
+
+This function displays a box around the specified window, similar to border_display(), but it also includes a horizontal separator line that divides the box into two sections. The separator line is displayed at the specified line number and extends across the width of the box, with the provided text displayed in the middle of the line. Use this function when you want to visually separate two sections within a window and label the separator with descriptive text.
+```
+
+### UI_CM_SURFACE_DESTROY
 
 ```c
 int ui_cm_surface_destroy(UiSurface *sfc)
-
 ```
 
-```c
-void ui_compile_chyron(UiChyron *chyron)
+```
+Destroy the most recently created surface
+
+Rreturn 0 on success, -1 if no surfaces exist
+
+This function destroys the most recently created surface and decrements the surface pointer. It should be called when a surface is no longer needed to free up resources. If there are no surfaces to destroy, it returns -1. @note The difference between this function and ui_surface_destroy() is that this function destroys the surface pointed to by the surface pointer (sfc_ptr) and decrements the surface pointer after destroying the surface.
 ```
 
-```c
-void ui_deactivate_all_chyron_keys(UiChyron *chyron)
-```
 
-```c
-void ui_deactivate_chyron_key(UiChyron *chyron, uint k)
-```
 
-```c
-UiChyron *ui_destroy_chyron(UiChyron *chyron)
-
-```
-
-```c
-void ui_display_chyron(UiSurface *sfc, ss_t w, UiChyron *chyron, uint line, uint col)
-
-```
 
 ```c
 int ui_display_error(char *msg0, char *msg1, char *msg2, char *msg3)
-
 ```
 
 ```c
 void ui_destroy_curses()
-
-```
-
-```c
-int ui_get_chyron_key(UiChyron *chyron, uint x)
-
 ```
 
 ```c
 bool ui_init_clr_palette(SIO *sio)
-
 ```
 
 ```c
 void ui_initialize_sio(SIO *sio)
-
-```
-
-```c
-bool ui_is_set_chyron_key(UiChyron *chyron, uint k)
-
 ```
 
 ```c
@@ -1057,18 +1364,18 @@ int ui_wnoutrefresh(UiSurface *s, ss_t w)
 
 ------------------------------------------------------
 
-### ui_ncurses_draw.c
+### ui_ncurses_display.c
 
 ```c
-int ui_draw_ch(UiSurface *s, ss_t w, const char c)
+int ui_display_ch(UiSurface *s, ss_t w, const char c)
 
-int ui_draw_ch_yx(UiSurface *s, ss_t w, uint y, uint x, const char c)
+int ui_display_ch_yx(UiSurface *s, ss_t w, uint y, uint x, const char c)
 
-int ui_draw_text(UiSurface *s, ss_t w, uint y, uint x, const char *text)
+int ui_display_text(UiSurface *s, ss_t w, uint y, uint x, const char *text)
 
-int ui_draw_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n)
+int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n)
 
-int ui_draw_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n)
+int ui_display_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n)
 
 int ui_mvwadd_wch(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell)
 
@@ -1242,7 +1549,7 @@ int ui_wscrl(UiSurface *s, ss_t w, int r)
 
 ------------------------------------------------------
 
-### ui_notcurses_draw.c
+### ui_notcurses_display.c
 
 ```c
 
@@ -1251,15 +1558,15 @@ int mk_chimera(UiCell *cell, char c)
 struct ncvisual *ui_display_image(struct notcurses *nc, UiMultiMedia *mm, const char *
                                   image_file, int y, int x, int begy, int begx)
 
-int ui_draw_ch(UiSurface *s, ss_t w, char c)
+int ui_display_ch(UiSurface *s, ss_t w, char c)
 
-int ui_draw_ch_yx(UiSurface *s, ss_t w, uint y, uint x, char c)
+int ui_display_ch_yx(UiSurface *s, ss_t w, uint y, uint x, char c)
 
-int ui_draw_text(UiSurface *s, ss_t w, uint y, uint x, const char *text)
+int ui_display_text(UiSurface *s, ss_t w, uint y, uint x, const char *text)
 
-int ui_draw_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m)
+int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m)
 
-int ui_draw_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m)
+int ui_display_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m)
 
 int ui_mvwadd_wch(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell)
 

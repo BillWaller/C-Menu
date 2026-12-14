@@ -13,13 +13,13 @@
 
    Build with the NCurses backend:
      gcc -std=c23 -I../include -I. \
-         ui_conformance_test.c ui_ncurses.c ui_ncurses_draw.c \
+         ui_conformance_test.c ui_ncurses.c ui_ncurses_display.c \
          ui_ncurses_input.c ../ual/ui_layout.c \
          $(pkg-config --cflags --libs panelw ncursesw) -o conformance_ncurses
 
    Build with the NotCurses backend:
      gcc -std=c23 -I../include -I. \
-         ui_conformance_test.c ui_notcurses.c ui_notcurses_draw.c \
+         ui_conformance_test.c ui_notcurses.c ui_notcurses_display.c \
          ui_notcurses_input.c ../ual/ui_layout.c \
          $(pkg-config --cflags --libs notcurses) -o conformance_notcurses
 */
