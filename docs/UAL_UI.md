@@ -20,6 +20,15 @@ Often, the hardest part of learning NCurses, and to a greater degree Notcurses, 
 You may be one of the many developers who have used NCurses for years and you
 have seen what Notcurses has to offer. You may have even tried to use Notcurses, but found it difficult to learn and use. The UAL_UI is designed to help you transition from NCurses to Notcurses without having to learn the intricacies of Notcurses. The UAL_UI provides a consistent and uniform API that allows you to write code that works with both NCurses and Notcurses, without having to worry about the differences between the two libraries. Just prepend "ui_" to your NCurses function calls, compile and link. Viola! You now have a program that works with both NCurses and Notcurses.
 
+## This Document
+
+This document is intended to be a technical reference for the UAL_UI API. Accordingly, it contains information about the internal data structures used by the UAL_UI. This is generally not information that the UAL_UI application programmer needs to know, but if you are a developer contributing to the UAL_UI, you will need to understand how the internal data structures are used.
+
+You may also find this document useful if you are a developer who is trying to understand how the UAL_UI works, or if you are trying to debug an issue with your application that uses the UAL_UI.
+
+In addition to information about the internal data structures used by the UAL_UI, this document contains information about the functions provided by the UAL_UI API, and the UAL_UI application developer will find it handy as a reference.
+
+Until this document is complete, you may find it useful to refer to the UAL_UI source, which is located in the ui directory of the source tree. The UAL_UI source code contains comments that will serve as comprehensive documentation, though it may not be organized as effectively as this document. Nevertheless, you may find it useful to read through the source code to understand how the UAL_UI works.
 
 ## How it Works
 
