@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-15T16:49:33-06:00* - DOCUMENTATION UPDATES 
+
+*2026-12-15T14:05:22-06:00* - Update CHANGELOG.md 
+
 *2026-12-15T14:04:41-06:00* - FIXES: Removed #ifdef NCURSES / NOTCURSES from several programs as they are not needed. 
 
 *2026-12-15T13:35:09-06:00* - Update CHANGELOG.md 
