@@ -24,6 +24,7 @@ The image below shows a screenshot of the C-Menu's UAL API in action, with auto-
 ![lf](screenshots/lf_banner.png)
 
 [Introduction to the lf File Finder](docs/lf.md)
+[lf Manual Page](docs/lf.1.md)
 
 ---
 
@@ -33,7 +34,8 @@ C-Menu has fully integrated the new Uniform Abstraction Layer (UAL) for UI Backe
 
 The core C-Menu components are visually and functionally identical across both NCurses and Notcurses backends, and the same code drives both backends through the UAL. This means that you can develop your application using the Notcurses backend, and then deploy it using the NCurses backend without any changes to your code. This is a powerful feature that allows you to take advantage of the advanced features of Notcurses during development, while still being able to deploy your application on systems that only support NCurses.
 
-See [UAL_UI Documentation](docs/UAL_UI.md) for more information on the UAL and its features.
+See [UAL_UI API Reference](docs/UAL_UI_API.md) for more information on the UAL and its features.
+See [UAL_UI User Guide](docs/UAL_UI_USER.md) for more information on the UAL and its features.
 
 ---
 
@@ -86,9 +88,6 @@ Below is a screenshot of the UAL logging feature, which provides a detailed view
 ![NEW! UAL Logging](screenshots/ui_log.png)
 
 ---
-
-[Sneak Preview of UAL_UI API Reference (in progress)](docs/UAL_UI_API.md)
-[Sneak Preview of UAL_UI USER Guide (in progress)](docs/UAL_UI_USER.md)
 
 [C-Menu Doxygen](https://decision-inc.com) | [C-Menu CHANGELOG](docs/CHANGELOG.md) | [C-Menu Installation](docs/INSTALL.md) | [Example Applications Menu Guided Tour](docs/menu.md)
 
