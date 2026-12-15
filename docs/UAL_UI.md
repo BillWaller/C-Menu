@@ -28,7 +28,7 @@ You may also find this document useful if you are a developer who is trying to u
 
 In addition to information about the internal data structures used by the UAL_UI, this document contains information about the functions provided by the UAL_UI API, and the UAL_UI application developer will find it handy as a reference.
 
-Until this document is complete, you may find it useful to refer to the UAL_UI source, which is located in the ui directory of the source tree. The UAL_UI source code contains comments that will serve as comprehensive documentation, though it may not be organized as effectively as this document. Nevertheless, you may find it useful to read through the source code to understand how the UAL_UI works.
+Until this document is complete, you may find it useful to refer to the UAL_UI source, which is located in the ui directory of the source tree. The UAL_UI source code contains comments that will serve as comprehensive documentation, though it may not be organized as effectively as this document. Nevertheless,  you may find it useful to read through the source code to understand how the UAL_UI works.
 
 ## How it Works
 
@@ -501,6 +501,8 @@ Examples:
 
 #### Parameterization of UI Display Functions
 
+Generally, the UAL_UI display functions take the following parameters:
+
 ```
        s (UiSurface *) surfaceto display on.
        w (ss_t) sub-surface identifier to display on.
@@ -509,10 +511,10 @@ Examples:
        c (char) character
       wc (wchar_t *) wide character
     text (char *)string
-    cell (cchar_t *) NCurses complex character
-    cell (NcCell *) NotCurses NcCell
-       n (int) number of characters
-       m (int) at most characters
+  UiCell (cchar_t *) NCurses complex character
+  UiCell (NcCell *) NotCurses NcCell
+       n (int) number of characters (space fill if necessary)
+       m (int) at most characters (truncate if necessary)
 ```
 
 ## UI Display Functions
@@ -817,7 +819,6 @@ Return 0 on success, -1 on error
 
 ## UiCell Display Functions (UiCell *)
 
-
 ### UI_WADD_WCH (UiCell *)
 
 ```c
@@ -837,7 +838,7 @@ Return 0 on success, -1 on error
 ### UI_MVWADD_WCH (UiCell *)
 
 ```c
-ui_mvwadd_wch(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell)
+int ui_mvwadd_wch(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell)
 ```
 
 ```
@@ -856,7 +857,7 @@ Return 0 on success, -1 on error
 ### UI_WADD_WCHNSTR (UiCell *)
 
 ```c
-ui_mvwadd_wchnstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell, uint m)
+int ui_mvwadd_wchnstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell, uint m)
 ```
 
 ```
@@ -873,7 +874,7 @@ Rreturn 0 on success, -1 on error
 ### UI_MVWADD_WCHSTR (UiCell *)
 
 ```c
-ui_mvwadd_wchstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell)
+int ui_mvwadd_wchstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell)
 ```
 
 ```
@@ -1176,7 +1177,6 @@ Display a border around the specified window
 
 Displays a border around the specified window using the box characters specified in the system internal objects structure, SIO, during UAL_UI initialization.
 
-The 
 The border styles are defined in the global enum, UiBorderStyle.
 
      UI_BORDER_SINGLE L"─│├┤┬┴┼┌┐└┘"
@@ -1309,7 +1309,13 @@ Initialize the SIO structure and set up color pairs and UiCells
 
 sio - pointer to the SIO structure containing color settings
 
-This function initializes the SIO structure, sets up gamma correction values, initializes the color palette, and creates standardized color pairs and UiCells for various UI elements. It ensures that the UI is ready for rendering with the specified color settings.
+The Shared Internal Objects (SIO) structure is a global structure that holds
+various objects and settings used throughout the UAL_UI library.
+
+This function initializes the SIO structure, sets up gamma correction values,
+initializes the color palette, and creates standardized color pairs and UiCells for
+various UI elements. It ensures that the UI is ready for rendering with the specified
+color settings.
 ```
 
 ### UI_ISO8601_TIMESTAMP
@@ -1425,7 +1431,7 @@ Return Key code of user command
 ### UI_PREFRESH
 
 ```c
-ui_prefresh(UiSurface *s, ss_t w, int pminrow, int pmincol, int sminrow, int smincol, int smaxrow, int smaxcol) 
+int ui_prefresh(UiSurface *s, ss_t w, int pminrow, int pmincol, int sminrow, int smincol, int smaxrow, int smaxcol) 
 ```
 
 ```
@@ -1462,7 +1468,7 @@ This function converts an RGB color to the nearest XTerm 256 color index. It fir
 ### UI_SURFACE_ADDPAD
 
 ```c
-ui_surface_addpad(UiSurface *s, ss_t pad, ss_t p, uint lines, uint cols, uint begy, uint begx, bool hidden)
+int ui_surface_addpad(UiSurface *s, ss_t pad, ss_t p, uint lines, uint cols, uint begy, uint begx, bool hidden)
 ```
 
 ```
@@ -1484,7 +1490,7 @@ Return 0 on success, or -1 on failure
 ### UI_SURFACE_ADDWIN
 
 ```c
-ui_surface_addwin(UiSurface *s, ss_t w, ss_t p, uint lines, uint cols, uint y, uint x)
+int ui_surface_addwin(UiSurface *s, ss_t w, ss_t p, uint lines, uint cols, uint y, uint x)
 ```
 
 ```
@@ -1506,7 +1512,7 @@ Return 0 on success, or -1 on failure
 ### UI_SURFACE_BOX
 
 ```c
-ui_surface_box(UiSurface *parent, ss_t p, uint lines, uint cols, uint y, uint x, const char *wtitle) 
+int ui_surface_box(UiSurface *parent, ss_t p, uint lines, uint cols, uint y, uint x, const char *wtitle) 
 ```
 
 ```
@@ -1617,7 +1623,7 @@ It need not be. Just remember, "Cursor down Scroll up", and "Cursor up Scroll do
 ### UI_UNICODE_TO_UTF8_GCLUSTER
 
 ```c
-ui_unicode_to_utf8_gcluster(uint32_t cp, GCluster *g)
+int ui_unicode_to_utf8_gcluster(uint32_t cp, GCluster *g)
 ```
 
 ```
@@ -1786,12 +1792,12 @@ int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text,
 
 int ui_display_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n)
 
-int ui_mvwadd_wch(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell)
+* int ui_mvwadd_wch(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell)
+* int ui_mvwadd_wchnstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cmplx_buf, uint n)
+* int ui_mvwadd_wchstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cmplx_buf)
+* int ui_wadd_wchnstr(UiSurface *s, ss_t w, const UiCell *cmplx_buf, uint n)
+* int ui_wadd_wchstr(UiSurface *s, ss_t w, const UiCell *cmplx_buf)
 
-int ui_mvwadd_wchnstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cmplx_buf, 
-                      uint n)
-
-int ui_mvwadd_wchstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cmplx_buf)
 
 int ui_mvwaddch(UiSurface *s, ss_t w, uint y, uint x, const char c)
 
@@ -1808,10 +1814,6 @@ int ui_mvwaddwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr)
 void ui_restore_wins()
 
 int ui_wadd_wch(UiSurface *s, ss_t w, const UiCell *cell)
-
-int ui_wadd_wchnstr(UiSurface *s, ss_t w, const UiCell *cmplx_buf, uint n)
-
-int ui_wadd_wchstr(UiSurface *s, ss_t w, const UiCell *cmplx_buf)
 
 int ui_waddnstr(UiSurface *s, ss_t w, const char *text, int m)
 
@@ -2003,7 +2005,7 @@ int ui_wadd_wchnstr(UiSurface *s, ss_t w, const UiCell *cell, uint m)
 
 int ui_wadd_wchstr(UiSurface *s, ss_t w, const UiCell *cell)
 
-int ui_waddch(UiSurface *s, ss_t w, const char c)
+# int ui_waddch(UiSurface *s, ss_t w, const char c)
 
 int ui_waddnstr(UiSurface *s, ss_t w, const char *text, int m)
 
