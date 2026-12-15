@@ -969,6 +969,7 @@ int ui_plane_cpy(NcPlane *dst, NcPlane *src, int dst_y, int dst_x, int src_y, in
 /*╭──────────────────────────────────────────────────────────────╮
   │ SCREEN NAVIGATION                                            │
   ╰──────────────────────────────────────────────────────────────╯*/
+int ui_display(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m);
 void ui_get_screen_size(uint *lines, uint *cols);
 void ui_getyx(UiSurface *s, ss_t w, uint *lines, uint *cols);
 void ui_getmaxyx(UiSurface *s, ss_t w, uint *lines, uint *cols);
@@ -976,17 +977,22 @@ int ui_getmaxx(UiSurface *s, ss_t w);
 int ui_getmaxy(UiSurface *s, ss_t w);
 const char *ui_sub_surface_str(ss_t w);
 /*╭──────────────────────────────────────────────────────────────╮
-  │ DRAWING                                                      │
+  │ DISPLAY                                                      │
   ╰──────────────────────────────────────────────────────────────╯*/
 int ui_display_ch(UiSurface *s, ss_t w, const char c);
 int ui_display_ch_yx(UiSurface *s, ss_t w, uint y, uint x, const char c);
 int ui_display_text(UiSurface *s, ss_t w, uint y, uint x, const char *text);
 int ui_display_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m);
+int ui_display(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m);
 int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m);
+int ui_display(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m);
 int ui_display_hline(UiSurface *s, ss_t w, uint y, uint x, uint len, const UiStyle *style);
+uint ui_mbstr_to_cellstr(UiSurface *sfc, ss_t w, UiCell *cmplx_buf, const char *str, const UiCell *cell_base, uint *pos, const uint atmost);
+void *ui_display_image(UiMultiMedia *mm, const char *image_file, int y, int x, int begy, int begx);
+void ui_visual_destroy(UiMultiMedia *mm);
 
 /*╭──────────────────────────────────────────────────────────────╮
-  │ LEGEND FOR DRAWING FUNCTIONS                                 │
+  │ LEGEND FOR DISPLAY FUNCTIONS                                 │
   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Legend for display functions
  *  @verbatim
@@ -1111,8 +1117,6 @@ int ui_pair_content(uint16_t pair, uint *fg, uint *bg);
 int ui_wch_to_utf8(const wchar_t fill_ch);
 uint ui_get_plane_idx(UiSurface *s, NcPlane *n);
 NcPlane *ui_ncplane_clicked(UiSurface *s, ss_t w, NcInput *ni);
-struct ncvisual *ui_display_image(struct notcurses *nc, UiMultiMedia *mm, const char *image_file, int y, int x, int begy, int begx);
-uint ui_mbstr_to_cellstr(UiSurface *sfc, ss_t w, UiCell *cmplx_buf, const char *str, const UiCell *cell_base, uint *pos, const uint atmost);
 
 int ui_get_nccell(
     UiSurface *sfc,

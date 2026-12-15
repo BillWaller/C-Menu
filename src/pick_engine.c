@@ -1600,7 +1600,7 @@ void new_view_file(Init *init, char *file) {
             munmap(view->buf, view->file_size);
             view->buf = nullptr;
         }
-        ui_display_image(ui->nc, &ui_mm, file, -1, -1, 35, 0);
+        ui_display_image(&ui_mm, file, -1, -1, 35, 0);
         if (ui_mm.sfc == nullptr) {
             ui_log(ERROR, _("ui_display_image() failed in new_view_file"));
             return;
@@ -1620,7 +1620,7 @@ void new_view_file(Init *init, char *file) {
             munmap(view->buf, view->file_size);
             view->buf = nullptr;
         }
-        ui_display_image(ui->nc, &ui_mm, file, -1, -1, 35, 0);
+        ui_display_image(&ui_mm, file, -1, -1, 35, 0);
         if (ui_mm.sfc == nullptr) {
             ui_log(ERROR, _("ui_display_image() failed in new_view_file"));
             return;

@@ -70,9 +70,9 @@ BINEXES:=menu form pick view ckeys whence rsh rsh_static rsh_pam \
 		 iloan amort enterchr enterstr lf stripansi detach
 
 ifeq ($(UI), -DNOTCURSES_UI)
- 	BINEXES+=ui_hello ui_visual ui_conformance_notcurses
+ 	BINEXES+=ui_hello ui_visual ui/ui_conformance_notcurses
 else
- 	BINEXES+=ui_hello ui_conformance_ncurses
+ 	BINEXES+=ui_hello ui/ui_conformance_ncurses
 endif
 
 MANPAGES:=cmenu.1.gz form.1.gz pick.1.gz view.1.gz lf.1.gz rsh.1.gz whence.1.gz
@@ -124,7 +124,7 @@ SHARED_LDFLAGS:=-Wl,-ffunction-sections \
 		-Wl,--gc-sections
 # -Wl,-Map=output.map
 
-.PHONY: all config help install man install_man clean uninstall helgrind valgrind ui_conformance_ncurses ui_conformance_notcurses
+.PHONY: all config help install man install_man clean uninstall helgrind valgrind
 
 all:	$(LIB_SHARED) $(LIB_STATIC) $(BINEXES) man CMenu.conf
 	@echo Make Complete
@@ -174,14 +174,14 @@ help:
 menu:	menu.c $(COMMON_OBJS) $(COMMON_HDRS) $(LIB_SHARED)
 	$(CC) $(COMMON_OBJS) menu.c -o $@ $(LDFLAGS)
 
-ui_conformance_notcurses: ui/ui_conformance_test.c
+ui/ui_conformance_notcurses:
 	$(CC) ui/ui_conformance_test.c $(NOTCURSES_SRCS) \
-	   	init.o mem.o curskeys.o $(LDFLAGS) -lcm -o ui_conformance_notcurses
+	   	init.o mem.o curskeys.o $(LDFLAGS) -lcm -o ui/ui_conformance_notcurses
 	@echo "Run ./ui_conformance_notcurses from a terminal to execute the test"
 
-ui_conformance_ncurses: ui/ui_conformance_test.c
+ui/ui_conformance_ncurses:
 	$(CC) ui/ui_conformance_test.c $(NCURSES_SRCS) \
-	   	init.o	mem.o curskeys.o $(LDFLAGS) -lcm -o ui_conformance_ncurses
+	   	init.o	mem.o curskeys.o $(LDFLAGS) -lcm -o ui/ui_conformance_ncurses
 	@echo "Run ./ui_conformance_ncurses from a terminal to execute the test"
 
 form:	menu
@@ -294,7 +294,7 @@ clean:
 	CMenu.conf manifest.txt manifest.ls perf.* x xx* *.[aeos] *.diff *.so \
 	*.cflow *.gc.. *.out *.1 *.1.gz CMakeFiles cmake_install.cmake \
 	   	CMakeCache.txt CMakefile CMAKE_BUILD_TYPE=Debug gdb.log ui/*.o \
-	ui_conformance_notcurses ui_conformance_ncurses ui_hello ui_visual
+	ui/ui_conformance_notcurses ui/ui_conformance_ncurses ui_hello ui_visual
 
 helgrind: lf
 	valgrind --tool=helgrind --log-file=helgrind/helgrind.out -s \

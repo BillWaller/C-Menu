@@ -609,6 +609,22 @@ text - text string to display
 Return 0 on success, -1 on error
 ```
 
+### UI_DISPLAY_TEXT (char *)
+
+```c
+Display a text string at a specific position in a surface window,
+filling the remaining space with spaces if the string is shorter than m
+
+  s - surface to modify
+  w - window index within the surface
+  y - y-coordinate (row) to display the text
+  x - x-coordinate (column) to display the text
+  str - text string to display
+m number of characters to display, padding with spaces if necessary
+
+ 0 on success, -1 on error
+```
+
 ### UI_DISPLAY_TEXT_FILL (char *)
 
 ```c
@@ -628,7 +644,22 @@ text - text string to display
 Return 0 on success, -1 on error
 ```
 
----
+```c
+int ui_display(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n)
+```
+
+```
+Display a text string at a specific position in a surface window, filling the remaining space with spaces if the string is shorter than n
+
+   s - surface to modify
+   w - window index within the surface
+   y - y-coordinate (row) to display the text
+   x - x-coordinate (column) to display the text
+text - text string to display
+   n - number of characters to display, padding with spaces if necessary
+
+Return 0 on success, -1 on error
+```
 
 ## Character Display Function
 
@@ -723,6 +754,9 @@ Return 0 on success, -1 on error
 ```
 
 ### UI_MVWADDSTR_FILL (char *)
+
+```c
+int ui_mvwaddstr_fill(UiSurface *s, ss_t w, uint y, uint x, const char *str, int m)
 
 ```c
 int ui_mvwaddstr_fill(UiSurface *s, ss_t w, uint y, uint x, const char *str, int m)

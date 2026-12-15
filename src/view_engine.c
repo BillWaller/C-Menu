@@ -302,7 +302,10 @@ int view_cmd_processor(Init *init) {
                 else
                     n_cmd = 1;
             }
-            shift = (uint)n_cmd;
+            if (view->pmincol < (uint)n_cmd)
+                shift = view->pmincol;
+            else
+                shift = (uint)n_cmd;
             if (view->pmincol - shift > 0)
                 view->pmincol -= shift;
             else

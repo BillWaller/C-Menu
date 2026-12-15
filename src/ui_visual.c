@@ -11,11 +11,10 @@ int main(int argc, char **argv) {
     mapp_initialization(init, argc, argv);
     UiConfig ui_config = {.border_style = UI_BORDER_HEAVY};
     ui_init(&ui_config, init->sio);
-    ui_display_image(ui->nc, &mm, image_file, -1, -1, 30, 0);
+    ui_display_image(&mm, image_file, -1, -1, 30, 0);
     UiEvent ev;
     ui_get_event(mm.sfc, WIN, NULL, &ev, -1);
-    ncvisual_destroy(mm.ncv);
-    ui_surface_destroy(mm.sfc);
+    ui_visual_destroy(&mm);
     ui_render();
     ui_shutdown();
     exit(EXIT_SUCCESS);

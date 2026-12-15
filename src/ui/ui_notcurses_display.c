@@ -143,9 +143,27 @@ int ui_display_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, in
     return 0;
 }
 /*╭──────────────────────────────────────────────────────────────╮
+  │ UI_DDISPLAY (char *)                                         │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Display a text string at a specific position in a surface window,
+    filling   the remaining space with spaces if the string is shorter than m.
+s - surface to modify.
+w - window index within the surface.
+y - y-coordinate (row) to display the text.
+x - x-coordinate (column) to display the text.
+str - text string to display.
+m number of characters to display, padding with spaces if necessary.
+ 0 on success, -1 on error.
+*/
+int ui_display(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m) {
+    ui_display_text_fill(s, w, y, x, text, m);
+    return 0;
+}
+/*╭──────────────────────────────────────────────────────────────╮
   │ UI_DRAW_TEXT_FILL (char *)                                   │
   ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief on specified window, move to y, x, add string, at most m columns, fill with spaces if text is shorter than m
+/** @brief on specified window, move to y, x, add string, at most m columns,
+ * fill with spaces if text is shorter than m
  * @param s surface
  * @param w window
  * @param y row
@@ -525,7 +543,8 @@ void ui_restore_wins() {
  * @param begx starting column for the image display area (or -1 for left)
  * @return pointer to the ncvisual structure on success, nullptr on error
  */
-struct ncvisual *ui_display_image(struct notcurses *nc, UiMultiMedia *mm, const char *image_file, int y, int x, int begy, int begx) {
+void *ui_display_image(UiMultiMedia *mm, const char *image_file, int y, int x, int begy, int begx) {
+    NotCurses *nc = ui->nc;
     struct ncplane *stdn = notcurses_stdplane(nc);
     unsigned term_rows, term_cols;
     ncplane_dim_yx(stdn, &term_rows, &term_cols);
@@ -592,4 +611,14 @@ struct ncvisual *ui_display_image(struct notcurses *nc, UiMultiMedia *mm, const 
     ncvisual_blit(nc, mm->ncv, &vopts);
     notcurses_render(nc);
     return mm->ncv;
+}
+void ui_visual_destroy(UiMultiMedia *mm) {
+    if (mm->ncv) {
+        ncvisual_destroy(mm->ncv);
+        mm->ncv = nullptr;
+    }
+    if (mm->sfc) {
+        ui_surface_destroy(mm->sfc);
+        mm->sfc = nullptr;
+    }
 }
