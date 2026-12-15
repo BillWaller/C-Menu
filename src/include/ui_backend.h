@@ -753,7 +753,7 @@ extern UiCell cell_white_bg;
 #endif
 
 /*╭──────────────────────────────────────────────────────────────╮
-  │ UNICODE_TO_UTF8_GCLUSTER                                     │
+  │ UI_UNICODE_TO_UTF8_GCLUSTER                                  │
   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Convert a Unicode code point to a UTF-8 encoded GCluster.
     @param cp The Unicode code point to convert.
@@ -761,7 +761,7 @@ extern UiCell cell_white_bg;
     @return The number of bytes used in the UTF-8 encoding, or 0 if the code point is invalid.
     @details This function takes a Unicode code point (cp) and converts it into its corresponding UTF-8 representation, storing the result in the provided GCluster structure (g). The function handles different ranges of Unicode code points and encodes them according to the UTF-8 specification. It returns the number of bytes used in the UTF-8 encoding, which can be 1, 2, 3, or 4 bytes, depending on the value of the code point. If the code point is invalid (greater than 0x10FFFF), the function returns 0.
 */
-static inline int unicode_to_utf8_gcluster(uint32_t cp, GCluster *g) {
+static inline int ui_unicode_to_utf8_gcluster(uint32_t cp, GCluster *g) {
     if (cp <= 0x7F) {
         g->c[0] = (char)cp;
         g->c[1] = '\0';

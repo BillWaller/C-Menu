@@ -1433,7 +1433,7 @@ int ui_set_nccell(
     uint32_t fg, bg;
     nccell_init(cell);
     GCluster gc;
-    unicode_to_utf8_gcluster(*wstr, &gc);
+    ui_unicode_to_utf8_gcluster(*wstr, &gc);
     nccell_set_styles(cell, style);
     UiChannels *chan = (UiChannels *)&cell->channels;
     ui_get_pair(pair, &fg, &bg);
@@ -1466,8 +1466,8 @@ UiCell ui_cell_from_ucp(const wchar_t *ucp, const uint32_t *fg, const uint32_t *
     wchar_t wstr[2] = {ucp[0], L'\0'};
     // wcwidth expects Unicode codepoints, not UTF-8 encoded bytes
     cell.width = wcwidth(wstr[0]);
-    // unicode_to_utf8_gcluster converts Unicode codepoints to UTF-8
-    unicode_to_utf8_gcluster(wstr[0], gc);
+    // ui_unicode_to_utf8_gcluster converts Unicode codepoints to UTF-8
+    ui_unicode_to_utf8_gcluster(wstr[0], gc);
     nccell_set_styles(&cell, WA_NORMAL);
     UiChannels *chan = (UiChannels *)&cell.channels;
     chan->bargb = *bg;

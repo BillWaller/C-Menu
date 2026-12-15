@@ -439,6 +439,7 @@ struct UiCell {
 };
 ```
 
+---
 
 ## Displayable Data Types
 
@@ -537,8 +538,9 @@ w - window index within the surface.
 Return 0 on success, -1 on erro.
 ```
 
-## Text Character Display Function (char)
+---
 
+## Text Character Display Function (char)
 
 ### UI_DISPLAY_CH_YX (char)
 
@@ -557,6 +559,8 @@ c - character to display
 
 Rreturn 0 on success, -1 on error
 ```
+
+---
 
 ## Text String Display Functions (char *)
 
@@ -613,6 +617,8 @@ text - text string to display
 Return 0 on success, -1 on error
 ```
 
+---
+
 ## Character Display Function
 
 ### UI_MVWADDCH (char)
@@ -630,6 +636,8 @@ c - character to display
 
 Return 0 on success, -1 on error
 ```
+
+---
 
 ## ASCII Text Display Functions
 
@@ -722,13 +730,17 @@ str - text string to display
 Return 0 on success, -1 on error
 ```
 
+---
+
 ## Wide Character Display Functions (wchar_t *)
 
 ### UI_WADDWSTR (wchar_t *)
 
 ```c
 int ui_waddwstr(UiSurface *s, ss_t w, const wchar_t *wstr)
+```
 
+```
 Display a wide-character string in a surface window
 
    s - surface to modify
@@ -792,7 +804,10 @@ wstr wide-character string to display
 Return 0 on success, -1 on error
 ```
 
+---
+
 ## UiCell Display Functions (UiCell *)
+
 
 ### UI_WADD_WCH (UiCell *)
 
@@ -810,9 +825,66 @@ cell - complex character (UiCell) to display
 Return 0 on success, -1 on error
 ```
 
+### UI_MVWADD_WCH (UiCell *)
+
+```c
+ui_mvwadd_wch(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell)
+```
+
+```
+Display a complex character at a specific position in a surface window.
+
+   s - surface to modify
+   w - window index within the surface
+   y - y-coordinate (row) to display the complex character
+   x - x-coordinate (column) to display the complex character
+cell - complex character (UiCell) to display
+
+Return 0 on success, -1 on error
+```
+
+
+### UI_WADD_WCHNSTR (UiCell *)
+
+```c
+ui_mvwadd_wchnstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell, uint m)
+```
+
+```
+Display a complex character string in a surface window, with a maximum length
+
+        s - surface to modify
+        w - window index within the surface
+cmplx_buf - complex character string (array of UiCell) to display
+        n - maximum number of complex characters to display from the complex character string
+
+Rreturn 0 on success, -1 on error
+```
+
+### UI_MVWADD_WCHSTR (UiCell *)
+
+```c
+ui_mvwadd_wchstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell)
+```
+
+```
+Display a complex character string at a specific position in a surface window
+        s - surface to modify
+        w - window index within the surface
+        y - y-coordinate (row) to display the complex character string
+        x - x-coordinate (column) to display the complex character string
+cmplx_buf - complex character string (array of UiCell) to display
+
+Return 0 on success, -1 on error
+```
+
+---
 
 ## Chyron Functions
 
+The chyron is a string of text that is displayed on a line in a surface window. The string is composed of labels, associated with key codes. In ui_get_event(), mouse clicks are translated into key codes based on the position of the click relative to the labels in the chyron string. The key codes are returned to the application, which can then take appropriate action.
+
+The chyron is a convenient way to provide mouse click functionality. Just give the chyron a list of labels and corresponding key codes, and the UAL_UI will take care of the rest.
 
 ### UI_ACTIVATE_ALL_CHYRON_KEYS
 
@@ -961,6 +1033,70 @@ chyron - structure
 Return true if set, false if not set
 ```
 
+### UI_NEW_CHYRON
+
+```c
+UiChyron *ui_new_chyron(UiSurface *sfc, ss_t w)
+```
+
+```
+Create new chyron structure
+
+Return pointer to new chyron structure
+
+This function allocates memory for a new chyron structure and its associated keys. It initializes the structure to zero and returns a pointer to the newly created chyron. If memory allocation fails, it calls ui_abend() to terminate the program with an error message.
+```
+
+### UI_SET_CHYRON_KEY
+
+```c
+void ui_set_chyron_key(UiChyron *chyron, uint k, char *s, uint kc)
+```
+
+```
+Set chyron key using default color pair (cp_nt_rev)
+
+chyron - pointer to chyron structure
+     k - chyron key index (0-19)
+     s - chyron key label
+    kc - chyron key code
+
+This function sets the label and keycode for a function key in the chyron structure. It uses the default color pair cp_nt_rev for the key label. If the input string s is not empty, it copies the string into the chyron key's text field. If the input string is empty, it sets the first character of the text field to '\0' to indicate that the key is not set. The keycode is stored in the chyron key's keycode field, and the color pair index is set to cp_nt_rev.
+```
+
+### UI_SET_CHYRON_KEY_CB
+
+```c
+void ui_set_chyron_key_cb(UiChyron *chyron, uint k, char *s, uint kc, UiCell cell_base)
+```
+
+```
+Set chyron key with color pair (cp)
+
+   chyron - pointer to chyron structure
+        k - chyron key index (0-19)
+        s - chyron key label
+       kc - chyron key code
+cell_base - color pair for chyron key label
+
+This function is like set_chyron_key, except it includes a color pair
+```
+
+### UI_UNSET_CHYRON_KEY
+
+```c
+void ui_unset_chyron_key(UiChyron *chyron, uint k)
+```
+
+```
+Unset a chyron key label
+
+chyron - pointer to chyron structure
+     k - chyron key index
+```
+
+---
+
 ## Miscellaneous Functions
 
 ### UI_ABEND
@@ -1106,111 +1242,358 @@ Rreturn 0 on success, -1 if no surfaces exist
 This function destroys the most recently created surface and decrements the surface pointer. It should be called when a surface is no longer needed to free up resources. If there are no surfaces to destroy, it returns -1. @note The difference between this function and ui_surface_destroy() is that this function destroys the surface pointed to by the surface pointer (sfc_ptr) and decrements the surface pointer after destroying the surface.
 ```
 
-
-
+### UI_DISPLAY_ERROR
 
 ```c
 int ui_display_error(char *msg0, char *msg1, char *msg2, char *msg3)
 ```
 
+```
+Display an error message window or print to stderr
+
+msg0 - first error message line
+msg1 - second error message line
+msg2 - third error message line
+msg3 - fourth error message line
+
+Return Key code of user command
+```
+
+### UI_DESTROY_CURSES
+
 ```c
 void ui_destroy_curses()
 ```
+
+```
+Destroy the curses UI and restore the terminal to its original state.
+
+This function checks if either ncurses or notcurses is open. If so, it shuts down the UI, restores the terminal settings, and resets signal handling to default.
+```
+
+
+### UI_INIT_CLR_PALETTE
 
 ```c
 bool ui_init_clr_palette(SIO *sio)
 ```
 
+```
+ Initialize the color palette for the UI
+
+sio - pointer to the SIO structure containing color settings
+
+Return true on success, false on failure
+
+This function initializes the color palette for the UI by setting up standard colors and their corresponding RGB values. It uses the ui_chg_color function to set each color in the SIO structure. The function returns true if all colors are successfully initialized, and false if any errors occur during the process.
+
+```
+
+### UI_INITIALIZE_SIO
+
 ```c
 void ui_initialize_sio(SIO *sio)
 ```
 
+```
+Initialize the SIO structure and set up color pairs and UiCells
+
+sio - pointer to the SIO structure containing color settings
+
+This function initializes the SIO structure, sets up gamma correction values, initializes the color palette, and creates standardized color pairs and UiCells for various UI elements. It ensures that the UI is ready for rendering with the specified color settings.
+```
+
+### UI_ISO8601_TIMESTAMP
+
 ```c
 char *ui_iso8601_timestamp(char *buf, size_t n, bool local)
+```
 
 ```
+Generate an ISO 8601 timestamp string
+
+  buf - buffer to store the timestamp string
+    n - size of the buffer
+local - true to use local time or false for UTC
+
+Return Pointer to the buffer containing the timestamp string */
+```
+
+### UI_MBC_TO_WC
 
 ```c
 void ui_mbc_to_wc(wchar_t wc[2], const char mbc)
+```
 
 ```
+Convert a multibyte character to a wide character
+
+ wc - output array for wide characters (size 2)
+mbc - input multibyte character
+
+This function converts a single multibyte character to a wide character. It uses the mbrtowc function to perform the conversion and handles any errors by setting the output to a question mark ('?') if the conversion fails. The output array is null-terminated.
+```
+
+
+### UI_MBSTR_TO_CELLSTR
 
 ```c
 uint ui_mbstr_to_cellstr(UiSurface *sfc, ss_t w, UiCell *cmplx_buf, const char *str, 
                          const UiCell *cell_base, uint *p, const uint atmost)
+```
 
 ```
+Convert a multibyte string to an array of UiCell structures
+
+cmplx_buf - pointer to an array of UiCell structures where the converted characters 
+            will be stored
+      str - pointer to the multibyte string to be converted
+cell_base - pointer to a UiCell structure that serves as the base for attributes and
+            color pair
+        p - pointer to a uint variable that will hold the number of converted 
+            characters If NULL, a local variable is used.
+   atmost - maximum number of characters to convert (including the null terminator)
+
+Return The number of converted characters (excluding the null terminator)
+```
+
+
+### UI_MBSTR_TO_WCSTR
 
 ```c
 wchar_t *ui_mbstr_to_wcstr(const char *mb_str)
-
 ```
 
-```c
-UiChyron *ui_new_chyron(UiSurface *sfc, ss_t w)
-
 ```
+Convert a multibyte string to a wide character string
+mb_str - multibyte string to convert
+
+Return Pointer to the newly allocated wide character string, or nullptr on error
+
+This function converts a null-terminated multibyte string to a wide character string. It first calculates the required length for the wide character string, allocates memory for it, and then performs the conversion. The caller is responsible for freeing the allocated memory. If an error occurs during conversion, the function returns nullptr.
+```
+
+### UI_OPEN_LOG
 
 ```c
 FILE *ui_open_log()
+```
 
 ```
+Open the log file for writing
+Return FILE pointer to the opened log file
+```
+
+### UI_PARSE_ANSI
 
 ```c
 void ui_parse_ansi(char *ansi_str, attr_t *attr, uint *cpx)
+```
 
 ```
+Parse ANSI escape sequences for color and attributes
+
+ansi_str - ANSI escape sequence string
+    attr - pointer to attribute variable to be updated
+     cpx - pointer to color pair index to be updated
+
+This function parses an ANSI escape sequence string (e.g., _("\033[31;1m")) and updates the provided attribute and color pair index accordingly. It handles standard colors, extended colors, and text attributes like bold, underline, etc.
+```
+
+### UI_PERROR
 
 ```c
 int ui_perror(char *emsg_str)
+```
 
 ```
+Display a simple error message window or print to stderr
+emsg_str - error message string
+
+Return Key code of user command
+```
+
+### UI_PREFRESH
+
+```c
+ui_prefresh(UiSurface *s, ss_t w, int pminrow, int pmincol, int sminrow, int smincol, int smaxrow, int smaxcol) 
+```
+
+```
+Refresh a specific window within a UiSurface, updating the display
+      s - pointer to the UiSurface containing the window to be refreshed
+      w - index of the window within the surface to be refreshed
+pminrow - minimum row of the pad to be displayed
+pmincol - minimum column of the pad to be displayed
+sminrow - minimum row of the screen where the pad will be displayed
+smincol - minimum column of the screen where the pad will be displayed
+smaxrow - maximum row of the screen where the pad will be displayed
+smaxcol - maximum column of the screen where the pad will be displayed
+
+Return 0 on success, or -1 on failure
+```
+
+NOTE: The UAL_UI  creates the equivalent of an NCurses PAD with ui_surface_addpad(), and this function works exactly like NCurses prefresh. 
+
+### UI_RGB_TO_XTERM256_IDX
 
 ```c
 uint ui_rgb_to_xterm256_idx(RGB *rgb)
+```
 
 ```
+Convert RGB color to XTerm 256 color index
+rgb - RGB color structure containing red, green, and blue components
+
+Return XTerm 256 color index
+
+This function converts an RGB color to the nearest XTerm 256 color index. It first checks if the color is a shade of gray, and if so, it uses the gray ramp. Otherwise, it calculates the nearest color in the 6x6x6 color cube.
+```
+
+### UI_SURFACE_ADDPAD
 
 ```c
-void ui_set_chyron_key(UiChyron *chyron, uint k, char *s, uint kc)
+ui_surface_addpad(UiSurface *s, ss_t pad, ss_t p, uint lines, uint cols, uint begy, uint begx, bool hidden)
+```
 
 ```
+Add a new pad to the specified UiSurface
+
+       s - pointer to the UiSurface to which the pad will be added
+       w - index of the window within the surface where the pad will be created
+view_win - index of the window that will be used to view the pad
+   lines - number of lines (rows) for the new pad
+    cols - number of columns for the new pad
+    begy - y-coordinate (row) for the new pad's position (ignored in this
+           implementation)
+    begx - x-coordinate (column) for the new pad's position (ignored in this
+           implementation)
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_SURFACE_ADDWIN
 
 ```c
-void ui_set_chyron_key_cb(UiChyron *chyron, uint k, char *s, uint kc, UiCell cell_base)
+ui_surface_addwin(UiSurface *s, ss_t w, ss_t p, uint lines, uint cols, uint y, uint x)
+```
 
 ```
+Add a new window to the specified UiSurface
+
+    s - pointer to the UiSurface to which the window will be added
+    w - index of the window within the surface where the new window will be created
+    p - index of the parent window from which the new window will be derived
+        lines number of lines (rows) for the new window
+ cols - number of columns for the new window
+    y - y-coordinate (row) for the new window's position relative to the parent
+        window
+    x - x-coordinate (column) for the new window's position relative to the parent
+        window
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_SURFACE_BOX
+
+```c
+ui_surface_box(UiSurface *parent, ss_t p, uint lines, uint cols, uint y, uint x, const char *wtitle) 
+```
+
+```
+Create a new UI surface with a border box and optional title
+parent - pointer to the parent UiSurface, or NULL for a top-level surface
+     p - index of the parent window to derive from, if applicable
+ lines - number of lines (rows) for the new surface
+  cols - number of columns for the new surface
+     y - y-coordinate (row) for the new surface's position
+     x - x-coordinate (column) for the new surface's position
+wtitle - title string to display in the border box, or NULL for no title
+
+Return A pointer to the newly created UiSurface with a border box, or NULL on failure.
+```
+
+### UI_SUB_SURFACE_STR
 
 ```c
 const char *ui_sub_surface_str(ss_t w)
+```
 
 ```
+Get string representation of a sub-surface
+
+w - sub-surface index (ss_t)
+
+Return String representation of the sub-surface type 
+```
+
+### UI_TRACKED_SFC_BOX
 
 ```c
 int ui_tracked_sfc_box(uint wlines, uint wcols, uint wbegy, uint wbegx, const char *
                        wtitle)
+```
 
 ```
+Create a new surface with a bordered window
+
+wlines - number of lines for the window
+ wcols - number of columns for the window
+ wbegy - starting Y position for the window
+ wbegx - starting X position for the window
+wtitle - title for the window
+
+Return 0 on success, -1 on error
+
+This function creates a new surface and adds a box window to it. It checks if the maximum number of surfaces has been exceeded and adjusts the window size based on the screen size. The new surface is stored in the global ui_surface array, and the surface pointer (sfc_ptr) is incremented. The window is then rendered on the screen.
+```
+
+### UI_TRACKED_SFC_SPLIT_BOX
 
 ```c
-int ui_tracked_sfc_split_box(uint wlines, uint wcols, uint split_y, uint split_x, uint 
-                             wbegy, uint wbegx, const char *wtitle)
+int ui_tracked_sfc_split_box(uint wlines, uint wcols, uint split_y, uint split_x, uint wbegy, uint wbegx, const char *wtitle)
+```
+
+```
+Create a new surface with a split box window
+
+ wlines - number of lines for the main window
+  wcols - number of columns for the main window
+split_y - Y position for the split line
+split_x - X position for the split line (not implemented yet)
+  wbegy - Starting Y position for the window
+  wbegx - Starting X position for the window
+ wtitle - Title for the window
+
+Return 0 on success, -1 on error
+
+This function creates a new surface and adds a split box window to it. It checks if the maximum number of surfaces has been exceeded and adjusts the window size based on the screen size. The new surface is stored in the global ui_surface array, and the surface pointer (sfc_ptr) is incremented. The main window and the split window are then rendered on the screen, with a separator line displayed at the specified Y position.
 
 ```
 
-```c
-void ui_unset_chyron_key(UiChyron *chyron, uint k)
-
-```
+### UI_XTERM256_IDX_TO_RGB
 
 ```c
 RGB ui_xterm256_idx_to_rgb(uint idx)
 ```
 
+```
+Convert XTerm 256 color index to RGB
+
+idx - XTerm 256 color index
+
+Return RGB color
+
+This function converts an XTerm 256 color index to an RGB color. It first checks if the index is in the standard 16 colors, then checks if it's in the 6x6x6 color cube, and finally checks if it's in the gray ramp. 
+```
+
+### UI_WSCRL
 
 ```c
 int ui_wscrl(UiSurface *s, ss_t w, int n)
+```
 
+```
 Scrolls the page up or down by n or -n lines respectively.
 
 Returns 0 on success or a negative error code on failure.
@@ -1220,6 +1603,23 @@ as ncplane_scrollup() does not allow negative numbers. Notcurses has no equivale
 
 NOTE2: Scrolling direction can be confusing, especially for students.
 It need not be. Just remember, "Cursor down Scroll up", and "Cursor up Scroll down".
+```
+
+### UI_UNICODE_TO_UTF8_GCLUSTER
+
+```c
+ui_unicode_to_utf8_gcluster(uint32_t cp, GCluster *g)
+```
+
+```
+Convert a Unicode code point to a UTF-8 encoded GCluster.
+
+cp - Unicode code point to convert
+ g - pointer to a GCluster structure where the UTF-8 encoded result will be stored
+
+Return The number of bytes used in the UTF-8 encoding, or 0 if the code point is invalid
+
+This function takes a Unicode code point (cp) and converts it into its corresponding UTF-8 representation, storing the result in the provided GCluster structure (g). The function handles different ranges of Unicode code points and encodes them according to the UTF-8 specification. It returns the number of bytes used in the UTF-8 encoding, which can be 1, 2, 3, or 4 bytes, depending on the value of the code point. If the code point is invalid (greater than 0x10FFFF), the function returns 0
 ```
 
 ------------------------------------------------------
