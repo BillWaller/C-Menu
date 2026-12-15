@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-15T14:04:41-06:00* - FIXES: Removed #ifdef NCURSES / NOTCURSES from several programs as they are not needed. 
+
+*2026-12-15T13:35:09-06:00* - Update CHANGELOG.md 
+
 *2026-12-15T13:31:50-06:00* - FIXES: After horizontal scrolling to the right edge and then scrolling back to the left edge, the right arrow key would go all the way to the right edge again, instead of scrolling by the default increment. Fixed that. 
 
 *2026-12-14T21:09:38-06:00* - Update CHANGELOG.md 
