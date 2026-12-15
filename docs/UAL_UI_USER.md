@@ -1,4 +1,4 @@
-![UAL_UI](../screenshots/UAL_UI.png)
+![UAL_UI](../screenshots/UAL_UI_header.png)
 <!-- mtoc-start -->
 
 * [Uniform Abstraction Layer for User Interfaces (UAL_UI)](#uniform-abstraction-layer-for-user-interfaces-ual_ui)

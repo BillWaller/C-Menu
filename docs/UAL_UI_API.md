@@ -1,4 +1,4 @@
-![UAL_UI](../screenshots/UAL_UI.png)
+![UAL_UI](../screenshots/UAL_UI_header.png)
 
 # UAL_UI API REFERENCE
 
@@ -42,6 +42,7 @@
   * [UI_DISPLAY_TEXT (char *)](#ui_display_text-char-)
   * [UI_DISPLAY_TEXT_N (char *)](#ui_display_text_n-char-)
   * [UI_DISPLAY_TEXT_FILL (char *)](#ui_display_text_fill-char-)
+* [UI_DISPLAY (char *)](#ui_display-char-)
 * [Character Display Functions](#character-display-functions)
   * [UI_ADDCH (chtype)](#ui_addch-chtype)
   * [UI_WADDCH (chtype)](#ui_waddch-chtype)
@@ -52,6 +53,74 @@
   * [UI_MVWADDSTR (char *) ](#ui_mvwaddstr-char--)
   * [UI_MVWNADDSTR (char *)](#ui_mvwnaddstr-char-)
   * [UI_MVWADDSTR_FILL (char *)](#ui_mvwaddstr_fill-char-)
+* [Display Functions - Wide Character](#display-functions---wide-character)
+  * [UI_WADDWSTR (wchar_t *)](#ui_waddwstr-wchar_t-)
+  * [UI_MVWADDWSTR (wchar_t *)](#ui_mvwaddwstr-wchar_t-)
+  * [UI_WADDNWSTR (wchar_t *)](#ui_waddnwstr-wchar_t-)
+  * [UI_MVWADDNWSTR (wchar_t *)](#ui_mvwaddnwstr-wchar_t-)
+* [Display Functions - Cells](#display-functions---cells)
+  * [UI_WADD_WCH (UiCell *)](#ui_wadd_wch-uicell-)
+  * [UI_MVWADD_WCH (UiCell *)](#ui_mvwadd_wch-uicell-)
+  * [UI_WADD_WCHSTR (UiCell *)](#ui_wadd_wchstr-uicell-)
+  * [UI_WADD_WCHNSTR (UiCell *)](#ui_wadd_wchnstr-uicell-)
+  * [UI_MVWADD_WCHSTR (UiCell *)](#ui_mvwadd_wchstr-uicell-)
+  * [UI_MVWADD_WCNHSTR (UiCell *)](#ui_mvwadd_wcnhstr-uicell-)
+* [UI Functions - Borders](#ui-functions---borders)
+  * [UI_BORDER_DISPLAY](#ui_border_display)
+  * [UI_BORDER_TITLE](#ui_border_title)
+  * [UI_BORDER_YSPLIT](#ui_border_ysplit)
+  * [UI_BORDER_YSPLIT_TEXT](#ui_border_ysplit_text)
+* [Chyron Functions](#chyron-functions)
+  * [UI_ACTIVATE_ALL_CHYRON_KEYS](#ui_activate_all_chyron_keys)
+  * [UI_ACTIVATE_CHYRON_KEY](#ui_activate_chyron_key)
+  * [UI_ASSIGN_CHYRON_WIN](#ui_assign_chyron_win)
+  * [UI_COMPILE_CHYRON](#ui_compile_chyron)
+  * [UI_DEACTIVATE_ALL_CHYRON_KEYS](#ui_deactivate_all_chyron_keys)
+  * [UI_DEACTIVATE_CHYRON_KEY](#ui_deactivate_chyron_key)
+  * [UI_DESTROY_CHYRON](#ui_destroy_chyron)
+  * [UI_DISPLAY_CHYRON](#ui_display_chyron)
+  * [UI_GET_CHYRON_KEY](#ui_get_chyron_key)
+  * [UI_IS_SET_CHYRON_KEY](#ui_is_set_chyron_key)
+  * [UI_NEW_CHYRON](#ui_new_chyron)
+  * [UI_SET_CHYRON_KEY](#ui_set_chyron_key)
+  * [UI_SET_CHYRON_KEY_CB](#ui_set_chyron_key_cb)
+  * [UI_UNSET_CHYRON_KEY](#ui_unset_chyron_key)
+* [UI_Functions - Lifetime](#ui_functions---lifetime)
+  * [UI_CM_SURFACE_DESTROY](#ui_cm_surface_destroy)
+  * [UI_DESTROY_CURSES](#ui_destroy_curses)
+  * [UI_INIT](#ui_init)
+  * [UI_INITIALIZE_SIO](#ui_initialize_sio)
+  * [UI_INIT_CLR_PALETTE](#ui_init_clr_palette)
+  * [UI_SURFACE_ADDPAD](#ui_surface_addpad)
+  * [UI_SURFACE_ADDWIN](#ui_surface_addwin)
+  * [UI_SURFACE_BOX](#ui_surface_box)
+  * [UI_TRACKED_SFC_BOX](#ui_tracked_sfc_box)
+  * [UI_TRACKED_SFC_SPLIT_BOX](#ui_tracked_sfc_split_box)
+* [UI Functions - State](#ui-functions---state)
+  * [UI_SUB_SURFACE_STR](#ui_sub_surface_str)
+* [UI Functions - Rendering](#ui-functions---rendering)
+  * [UI_PREFRESH](#ui_prefresh)
+* [UI Functions - Input](#ui-functions---input)
+* [UI Functions - Complex Characters](#ui-functions---complex-characters)
+* [UI Functions - Conversion](#ui-functions---conversion)
+  * [UI_MBC_TO_WC](#ui_mbc_to_wc)
+  * [UI_MBSTR_TO_CELLSTR](#ui_mbstr_to_cellstr)
+  * [UI_MBSTR_TO_WCSTR](#ui_mbstr_to_wcstr)
+  * [UI_RGB_TO_XTERM256_IDX](#ui_rgb_to_xterm256_idx)
+  * [UI_UNICODE_TO_UTF8_GCLUSTER](#ui_unicode_to_utf8_gcluster)
+  * [UI_XTERM256_IDX_TO_RGB](#ui_xterm256_idx_to_rgb)
+* [UI Functions - Color and Cell Management](#ui-functions---color-and-cell-management)
+  * [UI_APPLY_GAMMA](#ui_apply_gamma)
+* [UI Functions - Miscelaneous](#ui-functions---miscelaneous)
+  * [UI_ABEND](#ui_abend)
+  * [UI_ACTION_DISPOSITION](#ui_action_disposition)
+  * [UI_ANSWER_YN](#ui_answer_yn)
+  * [UI_DISPLAY_ERROR](#ui_display_error)
+  * [UI_ISO8601_TIMESTAMP](#ui_iso8601_timestamp)
+  * [UI_OPEN_LOG](#ui_open_log)
+  * [UI_PARSE_ANSI](#ui_parse_ansi)
+  * [UI_PERROR](#ui_perror)
+  * [UI_WSCRL](#ui_wscrl)
 
 <!-- mtoc-end -->
 
@@ -606,6 +675,8 @@ text - text string to display
 Return 0 on success, -1 on error
 ```
 
+## UI_DISPLAY (char *)
+
 ```c
 int ui_display(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n)
 ```
@@ -709,9 +780,6 @@ Return 0 on success, -1 on error
 
 ```c
 int ui_mvwaddstr_fill(UiSurface *s, ss_t w, uint y, uint x, const char *str, int m)
-
-```c
-int ui_mvwaddstr_fill(UiSurface *s, ss_t w, uint y, uint x, const char *str, int m)
 ```
 
 ```
@@ -804,6 +872,8 @@ Return 0 on success, -1 on error
 ---
 
 ## Display Functions - Cells
+
+### UI_WADD_WCH (UiCell *)
 
 ```c
 int ui_wadd_wch(UiSurface *s, ss_t w, const UiCell *cell) 
@@ -1256,10 +1326,10 @@ void ui_initialize_sio(SIO *sio)
 ```
 Initialize the SIO structure and set up color pairs and UiCells
 
-sio - pointer to the SIO structure containing color settings
+sio - pointer to the Shared Internal Objects structure containing color settings
+and other shared objects
 
-The Shared Internal Objects (SIO) structure is a global structure that holds
-various objects and settings used throughout the UAL_UI library.
+The SIO is a global structure that holds various objects and settings used throughout the UAL_UI library.
 
 This function initializes the SIO structure, sets up gamma correction values,
 initializes the color palette, and creates standardized color pairs and UiCells for
