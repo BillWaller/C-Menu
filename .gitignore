@@ -51,9 +51,10 @@ src/fixes
 src/FlameGraph
 src/ui_hello
 src/ui_visual
+src/view_engine_hl.c
 src/.clang-tidy
-src/ui_conformance_ncurses
-src/ui_conformance_notcurses
+src/ui/ui_conformance_ncurses
+src/ui/ui_conformance_notcurses
 build/.cmake
 .gitignore
 x

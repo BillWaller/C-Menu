@@ -10,14 +10,14 @@
 #include "common.h"
 #include <string.h>
 
-#ifdef NCURSES_UI
-#define NCURSES_WIDECHAR 1
-#include <ncursesw/ncurses.h>
-#include <ncursesw/panel.h>
-#endif
-#ifdef NOTCURSES_UI
-#include <notcurses/notcurses.h>
-#endif
+// #ifdef NCURSES_UI
+// #define NCURSES_WIDECHAR 1
+// #include <ncursesw/ncurses.h>
+// #include <ncursesw/panel.h>
+// #endif
+// #ifdef NOTCURSES_UI
+// #include <notcurses/notcurses.h>
+// #endif
 
 #include <fcntl.h>
 /** @brief This function is responsible for cleaning up the terminal state and

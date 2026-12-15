@@ -180,16 +180,16 @@ int init_pick(Init *init, int argc, char **argv, uint by, uint bx) {
             destroy_pick_view(init);
             init->view = nullptr;
         }
-#ifdef NOTCURSES_UI
+        // #ifdef NOTCURSES_UI
         if (ui_mm.ncv != nullptr) {
-            ncvisual_destroy(ui_mm.ncv);
+            ui_visual_destroy(&ui_mm);
             ui_mm.ncv = nullptr;
         }
         if (ui_mm.sfc != nullptr) {
             ui_surface_destroy(ui_mm.sfc);
             ui_mm.sfc = nullptr;
         }
-#endif
+        // #endif
         ui_render();
     }
     return 0;
@@ -957,11 +957,11 @@ int picker(Init *init, char *field) {
     ptr = str_end;
     char tmp_str[MAXLEN];
 
-#ifdef NCURSES_UI
-    ui_mousemask(BUTTON1_CLICKED);
-#else
-    ui_mice_enable(NCMICE_BUTTON_EVENT);
-#endif
+    // #ifdef NCURSES_UI
+    ui_mousemask(UIKEY_BUTTON1_CLICKED);
+    // #else
+    // ui_mice_enable(NCMICE_BUTTON_EVENT);
+    // #endif
     f_insert = false;
 
     ui_keypad(sfc, WIN, true);
@@ -1580,19 +1580,19 @@ void new_view_file(Init *init, char *file) {
         munmap(view->buf, view->file_size);
         view->buf = nullptr;
     }
-#ifdef NOTCURSES_UI
+    // #ifdef NOTCURSES_UI
     if (ui_mm.ncv != nullptr) {
-        ncvisual_destroy(ui_mm.ncv);
+        ui_visual_destroy(&ui_mm);
         ui_mm.ncv = nullptr;
         ui_surface_destroy(ui_mm.sfc);
         ui_mm.sfc = nullptr;
         ui_render();
     }
-#endif
+    // #endif
     FileType ft = file_type(file);
     switch (ft) {
     case FT_IMAGE:
-#ifdef NOTCURSES_UI
+        // #ifdef NOTCURSES_UI
         if (init->view != nullptr) {
             destroy_pick_view(init);
             init->view = nullptr;
@@ -1609,10 +1609,10 @@ void new_view_file(Init *init, char *file) {
             ui_log(ERROR, _("ui_display_image() failed in new_view_file"));
             return;
         }
-#endif
+        // #endif
         break;
     case FT_VIDEO:
-#ifdef NOTCURSES_UI
+        // #ifdef NOTCURSES_UI
         if (init->view != nullptr) {
             destroy_pick_view(init);
             init->view = nullptr;
@@ -1629,7 +1629,7 @@ void new_view_file(Init *init, char *file) {
             ui_log(ERROR, _("ui_display_image() failed in new_view_file"));
             return;
         }
-#endif
+        // #endif
         break;
     case FT_AUDIO:
         break;

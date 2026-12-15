@@ -20,6 +20,12 @@ int popup_ckeys();
     description.
     @return 0 on success, non-zero on failure
  */
+
+/* NOTE:
+ * The following functions are defined in the respective UI backend files.
+ * They handle input events specific to the chosen UI backend (ncurses or notcurses).
+ */
+
 #ifdef NCURSES_UI
 #include "ui_ncurses_internal.h"
 int ncurses_input(UiSurface *s, uint w);

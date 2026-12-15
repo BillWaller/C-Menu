@@ -12,12 +12,6 @@
    @brief File mapping, user input, command processing, and display logic
  */
 
-#ifdef NCURSES_UI
-#include "../ui/ui_ncurses_internal.h"
-#include "ui_backend.h"
-#include <ncursesw/ncurses.h>
-#include <ncursesw/panel.h>
-#endif
 #include <common.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -1154,11 +1148,11 @@ bool search(View *view, int search_cmd, char *regex_pattern) {
     uint match_len;
     mbstate_t mbstate;
     memset(&mbstate, 0, sizeof(mbstate));
-#ifdef NCURSES_UI
+    // #ifdef NCURSES_UI
     wchar_t wstr[2] = {L'\0', L'\0'};
     attr_t attrs;
     short cpx;
-#endif
+    // #endif
     UiCell cc = {};
     off_t prev_ln_no;
     bool f_page = false;
@@ -1267,13 +1261,13 @@ bool search(View *view, int search_cmd, char *regex_pattern) {
             match_len = pmatch[0].rm_eo - pmatch[0].rm_so;
             for (uint i = match_idx; i < match_idx + match_len; i++) {
                 cc = view->cmplx_buf[i];
-#ifdef NCURSES_UI
+                // #ifdef NCURSES_UI
                 ui_get_cell(view->sfc, PAD, &cc, wstr, &attrs, &cpx, nullptr);
                 cpx = cp_nt_rev;
                 ui_set_cell(view->sfc, PAD, &cc, wstr, attrs, cpx, nullptr);
-#else
-                cc.channels = cell_nt_rev.channels;
-#endif
+                // #else
+                //                 cc.channels = cell_nt_rev.channels;
+                // #endif
                 view->cmplx_buf[i] = cc;
             }
             if (f_first_match) {
@@ -1494,11 +1488,12 @@ void display_line(View *view) {
     }
     ui_cursor_move(sfc, PAD, view->cury, 0);
     ui_wclrtoeol(sfc, PAD);
-#ifdef NCURSES_UI
+    // #ifdef NCURSES_UI
     ui_mvwadd_wchstr(sfc, PAD, view->cury, 0, view->cmplx_buf);
-#else
-    ui_mvwadd_wchstr(sfc, PAD, view->cury, 0, (struct nccell *)view->cmplx_buf);
-#endif
+    // #else
+    //     ui_mvwadd_wchstr(sfc, PAD, view->cury, 0, (struct nccell
+    //     *)view->cmplx_buf);
+    // #endif
     if (view->cury == 0)
         view->page_top_ln_no = view->ln_no;
     if (view->cury == view->scroll_lines - 1)

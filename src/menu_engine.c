@@ -139,11 +139,11 @@ unsigned int menu_cmd_processor(Init *init) {
     Menu *menu = init->menu;
     ui_keypad(sfc, WIN, true);
     ui_scrollok(sfc, WIN, false);
-#ifdef NCURSES_UI
-    ui_mousemask(BUTTON1_CLICKED);
-#else
-    ui_mice_enable(NCMICE_BUTTON_EVENT);
-#endif
+    // #ifdef NCURSES_UI
+    ui_mousemask(UIKEY_BUTTON1_CLICKED);
+    // #else
+    //     ui_mice_enable(NCMICE_BUTTON_EVENT);
+    // #endif
     UiEvent event;
     // Highlight the currently selected menu choice
 
