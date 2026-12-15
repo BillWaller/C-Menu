@@ -187,39 +187,10 @@ int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text,
     return 0;
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADDCH (char)                                             │
+  │ UI_ADDCH (chtype) - DEPRECATED - Not Supported               │
+  │ UI_WADDCH (chtype) - DEPRECATED - Not Supported              │
+  │ UI_MVWADDCH (chtype) - DEPRECATED - Not Supported            │
   ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief on specified window, at current location, add character
- * @param s surface
- * @param w window
- * @param c character
- * @return 0 on success, -1 on error
- */
-int ui_waddch(UiSurface *s, ss_t w, const char c) {
-    if (!s || !c)
-        return -1;
-    nccell cell = CELL_INITIALIZER(c, s->meta[w].bkgd_cell.stylemask, s->meta[w].bkgd_cell.channels);
-    ncplane_putc_yx(s->mplane[w], -1, -1, &cell);
-    return 0;
-}
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADDCH (char)                                           │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief on specified window, move to y, x, add character
- * @param s surface
- * @param w window
- * @param y row
- * @param x column
- * @param c character
- * @return 0 on success, -1 on error
- */
-int ui_mvwaddch(UiSurface *s, ss_t w, uint y, uint x, const char c) {
-    if (!s || !c)
-        return -1;
-    nccell cell = CELL_INITIALIZER(c, s->meta[w].bkgd_cell.stylemask, s->meta[w].bkgd_cell.channels);
-    ncplane_putc_yx(s->mplane[w], y, x, &cell);
-    return 0;
-}
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_WADDSTR (char *)                                          │
   ╰──────────────────────────────────────────────────────────────╯*/

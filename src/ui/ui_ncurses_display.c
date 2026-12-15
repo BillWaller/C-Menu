@@ -159,20 +159,10 @@ int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text,
     return 0;
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADDCH (char)                                           │
+  │ UI_ADDCH (chtype) - DEPRECATED - Not Supported               │
+  │ UI_WADDCH (chtype) - DEPRECATED - Not Supported              │
+  │ UI_MVWADDCH (chtype) - DEPRECATED - Not Supported            │
   ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Display a character in a surface window.
-    @param s The surface to modify.
-    @param w The window index within the surface.
-    @param c The character to display.
-    @return 0 on success, -1 on error.
-*/
-int ui_mvwaddch(UiSurface *s, ss_t w, uint y, uint x, const char c) {
-    if (!s)
-        return -1;
-    mvwaddch(s->mwin[w], y, x, c);
-    return 0;
-}
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_WADDSTR (char *)                                          │
   ╰──────────────────────────────────────────────────────────────╯*/
