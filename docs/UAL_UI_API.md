@@ -28,23 +28,21 @@
   * [UiCell Structure (Internal)](#uicell-structure-internal)
     * [NCurses UiCell Structure (Internal)](#ncurses-uicell-structure-internal)
     * [Notcurses UiCell Structure (Internal)](#notcurses-uicell-structure-internal)
-* [Display Functions - About](#display-functions---about)
+* [Display Functions](#display-functions)
   * [Displayable Data Types](#displayable-data-types)
   * [UI Display Functions - Naming Convention](#ui-display-functions---naming-convention)
-  * [UI Display Function - Naming Convention](#ui-display-function---naming-convention)
   * [UI Display Function Names - Decoding](#ui-display-function-names---decoding)
-  * [UI Display Function - Parameterization](#ui-display-function---parameterization)
-* [UI Display Function List](#ui-display-function-list)
+  * [UI Display Functions - Parameterization](#ui-display-functions---parameterization)
   * [UI_WCLRTOBOT](#ui_wclrtobot)
   * [UI_WCLRTOEOL](#ui_wclrtoeol)
-* [Text Character Display Function (char)](#text-character-display-function-char)
+* [Display Functions (char)](#display-functions-char)
   * [UI_DISPLAY_CH_YX (char)](#ui_display_ch_yx-char)
 * [Display Functions - Text String](#display-functions---text-string)
   * [UI_DISPLAY_TEXT (char *)](#ui_display_text-char-)
   * [UI_DISPLAY_TEXT_N (char *)](#ui_display_text_n-char-)
   * [UI_DISPLAY_TEXT_FILL (char *)](#ui_display_text_fill-char-)
 * [UI_DISPLAY (char *)](#ui_display-char-)
-* [Character Display Functions](#character-display-functions)
+* [Display Functions (chtype)](#display-functions-chtype)
   * [UI_ADDCH (chtype)](#ui_addch-chtype)
   * [UI_WADDCH (chtype)](#ui_waddch-chtype)
   * [UI_MVWADDCH (chtype)](#ui_mvwaddch-chtype)
@@ -89,6 +87,7 @@
 * [UI_Functions - Lifetime](#ui_functions---lifetime)
   * [UI_CM_SURFACE_DESTROY](#ui_cm_surface_destroy)
   * [UI_DESTROY_CURSES](#ui_destroy_curses)
+  * [UI_ENDWIN](#ui_endwin)
   * [UI_INIT](#ui_init)
   * [UI_INITIALIZE_SIO](#ui_initialize_sio)
   * [UI_INIT_CLR_PALETTE](#ui_init_clr_palette)
@@ -113,14 +112,33 @@
   * [UI_NCURSES_GET_SCREEN](#ui_ncurses_get_screen)
   * [UI_NCURSES_GET_PANEL](#ui_ncurses_get_panel)
   * [UI_NCURSES_SURFACE_GET_WIN](#ui_ncurses_surface_get_win)
-* [UI Functions - DEPRECATED END](#ui-functions---deprecated-end)
+* [UI Functions - DEPRECATIONS END](#ui-functions---deprecations-end)
 * [UI Functions - State](#ui-functions---state)
   * [UI_SUB_SURFACE_STR](#ui_sub_surface_str)
 * [UI Functions - Capabilities](#ui-functions---capabilities)
-* [UI Functions - Rendering](#ui-functions---rendering)
+  * [UI_GET_BACKEND](#ui_get_backend)
+  * [UI_GET_CAPS](#ui_get_caps)
+  * [UI_BKGD](#ui_bkgd)
+  * [UI_BKGRND](#ui_bkgrnd)
+  * [UI_BKGDSET](#ui_bkgdset)
+  * [UI_BKGRNDSET](#ui_bkgrndset)
+  * [UI_CLEAR](#ui_clear)
+  * [UI_ERASE](#ui_erase)
+  * [UI_WCLEAR](#ui_wclear)
+  * [UI_WERASE](#ui_werase)
+* [UI Functions - Display Management](#ui-functions---display-management)
+  * [UI_DO_UPDATE](#ui_do_update)
   * [UI_PREFRESH](#ui_prefresh)
+  * [UI_RENDER](#ui_render)
+  * [UI_WNOUTREFRESH](#ui_wnoutrefresh)
+  * [UI_WSCRL](#ui_wscrl)
 * [UI Functions - Input](#ui-functions---input)
+  * [UI_GETCH](#ui_getch)
+  * [UI_GETEVENT](#ui_getevent)
+  * [UI_GET_EVENT_NO_MOUSE](#ui_get_event_no_mouse)
 * [UI Functions - Complex Characters](#ui-functions---complex-characters)
+  * [UI_GETCCHAR](#ui_getcchar)
+  * [UI_SETCCHAR](#ui_setcchar)
 * [UI Functions - Conversion](#ui-functions---conversion)
   * [UI_MBC_TO_WC](#ui_mbc_to_wc)
   * [UI_MBSTR_TO_CELLSTR](#ui_mbstr_to_cellstr)
@@ -128,17 +146,32 @@
   * [UI_RGB_TO_XTERM256_IDX](#ui_rgb_to_xterm256_idx)
   * [UI_UNICODE_TO_UTF8_GCLUSTER](#ui_unicode_to_utf8_gcluster)
   * [UI_XTERM256_IDX_TO_RGB](#ui_xterm256_idx_to_rgb)
-* [UI Functions - Color and Cell Management](#ui-functions---color-and-cell-management)
+* [UI Functions - Colors and Glyphs](#ui-functions---colors-and-glyphs)
+  * [UI_ADD_PAIR](#ui_add_pair)
   * [UI_APPLY_GAMMA](#ui_apply_gamma)
+  * [UI_CELL_FROM_UCP](#ui_cell_from_ucp)
+  * [UI_CHG_PAIR](#ui_chg_pair)
+  * [UI_CHG_COLOR](#ui_chg_color)
+  * [UI_COLOR_CONTENT](#ui_color_content)
+  * [UI_COLOR_FROM_RGB](#ui_color_from_rgb)
+  * [UI_GET_COLOR](#ui_get_color)
+  * [UI_HEX_TO_RGB](#ui_hex_to_rgb)
+  * [UI_INIT_COLOR](#ui_init_color)
+  * [UI_INIT_PAIR](#ui_init_pair)
+  * [UI_PAIR_CONTENT](#ui_pair_content)
+  * [UI_PAIR_FROM_HEX](#ui_pair_from_hex)
 * [UI Functions - Miscelaneous](#ui-functions---miscelaneous)
   * [UI_ACTION_DISPOSITION](#ui_action_disposition)
   * [UI_ANSWER_YN](#ui_answer_yn)
+  * [MK_CHIMERA](#mk_chimera)
   * [UI_DISPLAY_ERROR](#ui_display_error)
+  * [UI_DISPLAY_IMAGE](#ui_display_image)
+  * [UI_FAST_EXIT](#ui_fast_exit)
   * [UI_ISO8601_TIMESTAMP](#ui_iso8601_timestamp)
   * [UI_OPEN_LOG](#ui_open_log)
   * [UI_PARSE_ANSI](#ui_parse_ansi)
   * [UI_PERROR](#ui_perror)
-  * [UI_WSCRL](#ui_wscrl)
+  * [UI_VISUAL_DESTROY](#ui_visual_destroy)
 
 <!-- mtoc-end -->
 
@@ -517,7 +550,7 @@ struct UiCell {
 
 ---
 
-## Display Functions - About
+## Display Functions
 
 ### Displayable Data Types
 
@@ -540,8 +573,6 @@ NOTE: The NCurses chtype is deprecated and not supported by the UAL_UI. The UAL_
 The UAL_UI uses the NCurses naming convention for display functions because it is widely known and used by developers. The taxonomy of NCurses display functions is easy to understood and remember.
 
 The NCurses library provides a some display functions that are not available in Notcurses, such as ui_add_wchstr() and ui_mvwadd_wchnstr(). These are useful functionss, so we have implemented Notcurses versions in the UAL_UI.
-
-### UI Display Function - Naming Convention
 
 ```
 Examples:
@@ -566,7 +597,7 @@ Examples:
     ...... ....str   string
 ```
 
-### UI Display Function - Parameterization
+### UI Display Functions - Parameterization
 
 Generally, the UAL_UI display functions take the following parameters:
 
@@ -584,7 +615,7 @@ Generally, the UAL_UI display functions take the following parameters:
        m (int) at most characters (truncate if necessary)
 ```
 
-## UI Display Function List
+---
 
 ### UI_WCLRTOBOT
 
@@ -618,7 +649,7 @@ Return 0 on success, -1 on erro.
 
 ---
 
-## Text Character Display Function (char)
+## Display Functions (char)
 
 ### UI_DISPLAY_CH_YX (char)
 
@@ -695,6 +726,8 @@ text - text string to display
 Return 0 on success, -1 on error
 ```
 
+---
+
 ## UI_DISPLAY (char *)
 
 ```c
@@ -714,7 +747,9 @@ text - text string to display
 Return 0 on success, -1 on error
 ```
 
-## Character Display Functions
+---
+
+## Display Functions (chtype)
 
 ### UI_ADDCH (chtype)
 ### UI_WADDCH (chtype)
@@ -998,6 +1033,8 @@ cmplx_buf - complex character string (array of UiCell) to display
 
 Return 0 on success, -1 on error
 ```
+
+---
 
 ## UI Functions - Borders
 
@@ -1320,6 +1357,12 @@ void ui_destroy_curses()
 Destroy the curses UI and restore the terminal to its original state.
 
 This function checks if either ncurses or notcurses is open. If so, it shuts down the UI, restores the terminal settings, and resets signal handling to default.
+```
+
+### UI_ENDWIN
+
+```c
+void ui_endwin() 
 ```
 
 ### UI_INIT
@@ -1653,6 +1696,8 @@ void ui_def_prog_mode()
 Define the program mode for the UI, saving the current terminal state
 ```
 
+---
+
 ## UI Functions - DEPRECATED
 
 WARNING: These legacy functions are deprecated and may be removed in future
@@ -1696,7 +1741,9 @@ Get the current FILE pointer for the TTY used by the UI
 Return The FILE pointer for the TTY if the UI is initialized, or NULL if the UI is not initialized
 ```
 
-## UI Functions - DEPRECATED END
+## UI Functions - DEPRECATIONS END
+
+---
 
 ## UI Functions - State
 
@@ -1714,19 +1761,230 @@ w - sub-surface index (ss_t)
 Return String representation of the sub-surface type 
 ```
 
+---
+
 ## UI Functions - Capabilities
 
->ui_get_backend
+### UI_GET_BACKEND
+
+```c
+UiBackend ui_get_backend() 
+```
+
+```
+Get the UI backend type
+
+Return The UI backend type, which may be UI_BACKEND_NCURSES, UI_BACKEND_NOTCURSES, or some other back-end type
+```
+
+### UI_GET_CAPS
+
+```c
+void ui_get_caps(UiCaps *caps) 
+```
+
+```
+Get the UI backend capabilities
+
+caps - pointer to a UiCaps structure to be filled with the backend capabilities
+```
+
+---
+
+>## UI Functions - Mice
+
+>ui_mice_enable
+>ui_mousemask
+>ui_ncplane_clicked
+
+---
+
+>## UI Functions - Cursor
+
+>ui_cursor_enable
+>ui_cursor_enable_yx
+>ui_cursor_move
+>ui_cursor_yx
+>ui_curs_set
+
+---
+>## UI Functions - Navigation
+
+>ui_get_plane_idx
+>ui_getmaxx
+>ui_getmaxy
+>ui_getmaxyx
+>ui_get_screen_size
+>ui_getyx
+>ui_wmove
+
+---
+
+>## UI Functions - Window State
+
+>ui_idcok
+>ui_idlok
+>ui_keypad
+>ui_scrollok
+>ui_setscrreg
+
+---
+
+>## UI Functions - Window Manipulation
+
+### UI_BKGD
+
+```c
+int ui_bkgd(UiSurface *s, ss_t w, const UiCell *cell) 
+```
+
+```
+Set the background of a specific window within a UiSurface
+
+   s - pointer to the UiSurface containing the window
+   w - index of the window within the surface for which to set the background
+cell -  pointer to a UiCell structure representing the desired background attributes
+
+Return 0 on success, or -1 on failure
+
+Same as ui_bkgrnd(), but this function is deprecated and may be removed in future versions of the UAL_UI library. Use ui_bkgrnd() instead.
+```
 
 
->ui_get_caps
+### UI_BKGRND
+
+```c
+int ui_bkgrnd(UiSurface *s, ss_t w, const UiCell *cell) 
+```
+
+```
+Set the background of a specific window within a UiSurface
+
+   s - pointer to the UiSurface containing the window
+   w - index of the window within the surface for which to set the background
+cell -  pointer to a UiCell structure representing the desired background attributes
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_BKGDSET
+
+```c
+int ui_bkgdset(UiSurface *s, ss_t w, const UiCell *cell)
+```
+
+```
+Set the background for new content to be written to a specific window within a UiSurface
+
+   s - pointer to the UiSurface containing the window
+   w - The index of the window within the surface for which to set the background
+       for new content
+cell - pointer to a UiCell structure representing the desired background attributes for new content
+
+Return 0 on success, or -1 on failure
+
+Same as ui_bkgrndset(), but this function is deprecated and may be removed in future versions of the UAL_UI library. Use ui_bkgrndset() instead.
+```
+
+### UI_BKGRNDSET
+
+```c
+int ui_bkgrndset(UiSurface *s, ss_t w, const UiCell *cell)
+```
+
+```
+Set the background for new content to be written to a specific window within a UiSurface
+
+   s - pointer to the UiSurface containing the window
+   w - The index of the window within the surface for which to set the background
+       for new content
+cell - pointer to a UiCell structure representing the desired background attributes for new content
+
+Return 0 on success, or -1 on failure
+```
 
 
-## UI Functions - Rendering
+### UI_CLEAR
 
->ui_doupdate
->ui_endwin
->ui_erase
+```c
+int ui_clear()
+```
+
+```
+Clear the entire screen
+
+Return 0 on success, or -1 on failure
+
+CAUTION: May cause flickering. Use sparingly.
+This function may send a clear_screen command to the terminal, which will result in an anoying flickering in your application. It is better to use ui_wclear to clear a specific window or ui_erase().
+```
+
+### UI_ERASE
+
+```c
+int ui_erase()
+```
+
+```
+Fill the screen with spaces, but leave the styles / attributes and colors in place.
+
+Return 0 on success, or -1 on failure.
+```
+
+### UI_WCLEAR
+
+```c
+int ui_wclear(UiSurface *s, ss_t w) 
+```
+
+```
+Clear the contents of a specific window within a UiSurface
+
+s - pointer to the UiSurface containing the window to be cleared
+w - index of the window within the surface to be cleared
+
+Return 0 on success, or -1 on failure
+
+CAUTION: May cause flickering. Use sparingly.
+This function forces clearing the specified window of all content, which may
+result in flickering.
+In most instances, it is better to use ui_werase().
+```
+
+### UI_WERASE
+
+```c
+int ui_werase(UiSurface *s, ss_t w)
+```
+
+```
+Fill the window with spaces, but leave the styles / attributes and colors in place.
+
+s - pointer to the UiSurface to be erased, or NULL to erase all surfaces
+w - index of the window within the surface to be erased, or ALLWINS to erase all 
+windows
+
+Return 0 on success, or -1 on failure
+```
+
+---
+
+## UI Functions - Display Management
+
+### UI_DO_UPDATE
+
+```c
+int ui_doupdate() 
+```
+
+```
+Refresh the display by updating the screen
+```
+
+
+```
+End the window session and restore the terminal to its original state
+```
 
 ### UI_PREFRESH
 
@@ -1750,23 +2008,145 @@ Return 0 on success, or -1 on failure
 
 NOTE: The UAL_UI  creates the equivalent of an NCurses PAD with ui_surface_addpad(), and this function works exactly like NCurses prefresh. 
 
->ui_render
->ui_wnoutrefresh
->ui_update_panels
+### UI_RENDER
+
+```c
+void ui_render()
+```
+
+```
+Render the UI, updating panels or planes and refreshing the disdplay as needed
+```
+
+### UI_WNOUTREFRESH
+
+```c
+int ui_wnoutrefresh(UiSurface *s, ss_t w)
+```
+
+```
+Refresh a specific window within a UiSurface
+
+s - pointer to the UiSurface containing the window to be refreshed
+w - index of the window within the surface to be refreshed
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_WSCRL
+
+```c
+int ui_wscrl(UiSurface *s, ss_t w, int n)
+```
+
+```
+Scrolls the page up or down by n or -n lines respectively.
+
+Returns 0 on success or a negative error code on failure.
+
+NOTE1: The function ui_wscrl(sfc, sst, -n) has no equivalent in Notcurses
+as ncplane_scrollup() does not allow negative numbers. Notcurses has no equivalent of a function to scroll down, and having to implement that capability on the fly is enough to distract you from your application. No problem, the UAL_UI implements the functionality for you.
+
+NOTE2: Scrolling direction can be confusing, especially for students.
+It need not be. Just remember, "Cursor down Scroll up", and "Cursor up Scroll down".
+```
+
+---
 
 ## UI Functions - Input
 
->ui_getcchar
->ui_getch
->ui_get_event
->ui_get_event_no_mouse
+### UI_GETCH
+
+```c
+int ui_getch()
+```
+
+```
+Wait for a single input character
+
+Return The UAL_UI key code
+```
+
+### UI_GETEVENT
+
+```c
+ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeout_ms) 
+```
+
+```
+Wait for an input event on the specified surface and window
+
+         s - surface to read from
+         w - window index within the surface
+    chyron - optional chyron for handling mouse clicks on it
+        ev - output UiEvent structure
+timeout_ms Timeout in milliseconds (-1 for blocking)
+
+Return the UAL_UI key code, or -1 on error, or UIKEY_TIMEOUT on timeout
+
+This function waits for an input event on the specified surface and window. It can handle keyboard input, mouse clicks, and other events. If a chyron is provided, it will also handle mouse clicks on the chyron labels. The function returns the UAL_UI key code corresponding to the event, or -1 on error, or UIKEY_TIMEOUT if the timeout is reached without any input.
+```
+
+### UI_GET_EVENT_NO_MOUSE
+
+```c
+int ui_get_event_no_mouse(UiSurface *s, ss_t w, UiEvent *ev) {
+```
+
+```
+Wait for an input event on @p target (or stdscr if NULL) without mouse support
+
+    ui - UI runtime context (unused — event comes from the window)
+target - surface to read from, or NULL for stdscr
+    ev - output UiEvent structure
+
+Return 0 on success, -1 if @p ev is NULL
+```
+
+---
 
 ## UI Functions - Complex Characters
 
->ui_getcchar
->ui_setcchar
+### UI_GETCCHAR
+
+```c
+int ui_getcchar(const UiCell *cell, wchar_t *wstr, attr_t *attrs, short *pair, const void *opts) {
+```
+
+```
+Get the character and attributes from a UiCell
+
+ cell - pointer to the UiCell from which to retrieve the character and attributes
+ wstr - pointer to a wchar_t array where the retrieved character will be stored
+attrs - pointer to an attr_t variable where the retrieved attributes will be stored
+ pair - pointer to a short variable where the retrieved color pair will be stored
+ opts - pointer to additional options (not used in this implementation)
+
+Return 0 on success, or -1 on failure.
+```
+
+### UI_SETCCHAR
+
+```c
+int ui_setcchar(UiCell *cell, const wchar_t *wstr, const attr_t attrs, short pair, const void *opts) 
+```
+
+```
+Set the character and attributes of a UiCell
+
+ cell - pointer to the UiCell to be modified
+ wstr - pointer to a wchar_t array containing the character to be set
+attrs - attributes to be applied to the cell
+ pair - color pair to be applied to the cell
+ opts - pointer to additional options (not used in this implementation)
+
+Return 0 on success, or -1 on failure
+```
+
 >ui_set_nccell
 >ui_get_nccell
+
+---
 
 ## UI Functions - Conversion
 
@@ -1874,51 +2254,22 @@ This function converts an XTerm 256 color index to an RGB color. It first checks
 
 ------------------------------------------------------
 
+## UI Functions - Colors and Glyphs
 
+### UI_ADD_PAIR
 
+```c
+int ui_add_pair(uint fg, uint bg) 
+```
 
->## UI Functions - Navigation
->ui_get_plane_idx
->ui_getmaxx
->ui_getmaxy
->ui_getmaxyx
->ui_get_screen_size
->ui_getyx
->ui_wmove
+```
+Add a new color pair to the UI, or retrieve the index of an existing pair
 
->## UI Functions - Mice
+fg - foreground color index for the new color pair
+bg - background color index for the new color pair
 
->ui_mice_enable
->ui_mousemask
->ui_ncplane_clicked
-
->## UI Functions - Cursor
-
->ui_cursor_enable
->ui_cursor_enable_yx
->ui_cursor_move
->ui_cursor_yx
->ui_curs_set
-
-
->## UI Functions - Window Manipulation
-
->ui_clear
->ui_wclear
->ui_werase
->ui_bkgrnd
->ui_bkgrndset
-
->## UI Functions - Window State
->ui_bkgd
->ui_bkgdset
->ui_idcok
->ui_idlok
->ui_keypad
->ui_scrollok
->ui_setscrreg
-
-## UI Functions - Color and Cell Management
+Return The index of the new or existing color pair, or EXIT_FAILURE on failure
+```
 
 ### UI_APPLY_GAMMA
 
@@ -1934,27 +2285,182 @@ rgb - pointer to the RGB color structure
 If the color components, red, green, and blue are equal, the GRAY_GAMMA number is applied to all three. Otherwise, the individual gamma numbers, RED_GAMMA, GREEN_GAMMA, and BLUE_GAMMA, stored in the rgb struct, are applied to red, green, and blue components respectively.
 ```
 
->ui_color_from_rgb
->ui_cell_from_ucp
->ui_hex_to_rgb
->ui_color_content
->ui_get_color
->ui_add_pair
->ui_chg_pair
->ui_chg_color
+### UI_CELL_FROM_UCP
 
->ui_init_color
->ui_init_pair
->ui_pair_content
->ui_pair_from_hex
+```c
+UiCell ui_cell_from_ucp(const wchar_t *ucp, const uint32_t *fg, const uint32_t *bg) 
+```
 
+```
+Convert a Unicode code point to a curses UiCell with specified foreground and background colors
+
+ucp - pointer to a wide character string containing the Unicode code point
+ fg - pointer to a 32-bit integer representing the foreground color in hex format
+ bg - pointer to a 32-bit integer representing the background color in hex format
+      (eg., 0xRRGGBB)
+
+Rreturn A UiCell structure representing the Unicode character with the specified colors
+```
+
+### UI_CHG_PAIR
+
+```c
+int ui_chg_pair(uint pair, uint fg, uint bg)
+```
+
+```
+ Change the foreground and background colors of an existing color pair
+
+pair - index of the color pair to be modified
+  fg - new foreground color index for the color pair
+  bg - new background color index for the color pair
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_CHG_COLOR
+
+```c
+int ui_chg_color(uint16_t color_idx, uint32_t *color) 
+```
+
+```
+Change the RGB color value for a given color index
+
+color_idx - index of the color in the curses color table to be changed
+    color - pointer to a 32-bit unsigned integer representing the new RGB color
+            value (0xRRGGBB)
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_COLOR_CONTENT
+
+```c
+int ui_color_content(uint color, uint *r, uint *g, uint *b)
+```
+
+```
+Get the RGB color components for a given color index
+
+color - index of the color in the curses color table
+    r - pointer to a uint variable where the red component will be stored
+    g - pointer to a uint variable where the green component will be stored
+    b - pointer to a uint variable where the blue component will be stored
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_COLOR_FROM_RGB
+
+```c
+int ui_color_from_rgb(RGB *rgb)
+```
+
+```
+Convert RGB to curses color index, adding new color if necessary
+
+rgb - pointer to RGB struct with r, g, b values (0-255)
+
+Return Color index in curses color table, or 0 on failure
+```
+
+### UI_GET_COLOR
+
+```c
+uint32_t ui_get_color(uint16_t color_idx)
+```
+
+```
+Convert RGB to curses color index, adding new color if necessary
+
+rgb - pointer to RGB struct with r, g, b values (0-255)
+
+Return Color index in curses color table, or 0 on failure
+```
+
+### UI_HEX_TO_RGB
+
+```c
+RGB ui_hex_to_rgb(char *s)
+```
+
+```
+Convert a hexadecimal color string to an RGB struct
+
+s - string representing the color in hexadecimal format (eg., "#RRGGBB")
+
+Return An RGB struct containing the red, green, and blue components
+```
+
+### UI_INIT_COLOR
+
+```c
+int ui_init_color(uint color, uint r, uint g, uint b) 
+```
+
+```
+Initialize a color in the curses color table with specified RGB values
+
+color The index of the color to be initialized
+    r The red component of the color (0-255)
+    g The green component of the color (0-255)
+    b The blue component of the color (0-255)
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_INIT_PAIR
+
+```c
+int ui_init_pair(uint pair, uint fg, uint bg)
+```
+
+```
+Get the foreground and background colors of a specified color pair
+
+pair - index of the color pair to be queried
+  fg - pointer to a uint variable where the foreground color index will be stored
+  bg - pointer to a uint variable where the background color index will be stored
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_PAIR_CONTENT
+
+```c
+int ui_pair_content(uint pair, uint *fg, uint *bg) 
+```
+
+```
+Get the foreground and background colors of a specified color pair
+
+pair - index of the color pair to be queried
+  fg - pointer to a uint variable where the foreground color index will be stored
+  bg - pointer to a uint variable where the background color index will be stored
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_PAIR_FROM_HEX
+
+```c
+int ui_pair_from_hex(const char *fg, const char *bg) 
+```
+
+```
+Convert HTML-style hex color strings to a curses color pair index
+
+fg - foreground color in hex format (eg., "#RRGGBB")
+bg - background color in hex format (eg., "#RRGGBB")
+
+Return The curses color pair index corresponding to the given foreground and background colors
+```
+
+---
 
 ## UI Functions - Miscelaneous
 
-
-ui_ncvisual
-fast_exit
-mk_chimera
 
 
 ### UI_ACTION_DISPOSITION
@@ -1982,6 +2488,25 @@ Prompt the user for a Yes or No answer.
 msg[0-3] - message string to display in the dialog window.
 ```
 
+### MK_CHIMERA
+
+```c
+int mk_chimera(UiCell *cell, char c)
+```
+
+```
+Create a cell with specified character, using background cell style
+and channels
+
+cell - pointer to UiCell
+   c - character
+
+Return 0 on success, -1 on error
+
+NOTE: This is not a UAL_UI function and it only works with Noturses.
+It is of little use, but it solved a problem for me once, so I put it in here. 
+You probably will not need it, but if you do, use #ifdef NOTCURSES_UI to prevent compilation errors.
+```
 
 ### UI_DISPLAY_ERROR
 
@@ -2000,6 +2525,38 @@ msg3 - fourth error message line
 Return Key code of user command
 ```
 
+### UI_DISPLAY_IMAGE
+
+```c
+void *ui_display_image(UiMultiMedia *mm, const char *image_file, int y, int x, int begy, int begx) 
+```
+
+```
+Display an image in the UI
+
+        mm - multimedia context
+image_file - path to the image file to display
+         y - y-coordinate (row) to display the image
+         x - x-coordinate (column) to display the image
+      begy - beginning y-coordinate for the image display area
+      begx - beginning x-coordinate for the image display area
+
+Return A pointer to the displayed image object, or NULL if not implemented
+```
+
+### UI_FAST_EXIT
+
+```c
+void ui_fast_exit(int ec)
+```
+
+```
+Shutdown as quickly as possible and exit the program with the specified exit code
+
+ec - exit code to pass to exit()
+
+This function is handy for Valgrind and other memory leak detection tools. Useful in situations where the state of the program is such that the normal shutdown process would not succeed.
+```
 
 ### UI_ISO8601_TIMESTAMP
 
@@ -2016,7 +2573,6 @@ local - true to use local time or false for UTC
 
 Return Pointer to the buffer containing the timestamp string */
 ```
-
 
 ### UI_OPEN_LOG
 
@@ -2058,21 +2614,16 @@ emsg_str - error message string
 Return Key code of user command
 ```
 
-### UI_WSCRL
+### UI_VISUAL_DESTROY
 
 ```c
-int ui_wscrl(UiSurface *s, ss_t w, int n)
+void ui_visual_destroy(UiMultiMedia *mm)
 ```
 
 ```
-Scrolls the page up or down by n or -n lines respectively.
+Destroy the multimedia context
 
-Returns 0 on success or a negative error code on failure.
-
-NOTE1: The function ui_wscrl(sfc, sst, -n) has no equivalent in Notcurses
-as ncplane_scrollup() does not allow negative numbers. Notcurses has no equivalent of a function to scroll down, and having to implement that capability on the fly is enough to distract you from your application. No problem, the UAL_UI implements the functionality for you.
-
-NOTE2: Scrolling direction can be confusing, especially for students.
-It need not be. Just remember, "Cursor down Scroll up", and "Cursor up Scroll down".
+mm - multimedia context to destroy
 ```
 
+---

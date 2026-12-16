@@ -340,6 +340,32 @@ UiSurface *ui_surface_box(UiSurface *parent, ss_t p, uint lines, uint cols, uint
     return s;
 }
 /*╭──────────────────────────────────────────────────────────────╮
+  │ FAST_EXIT                                                    │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/**
+ * @brief Exit the UI application quickly, cleaning up resources.
+ * @param s Pointer to the UiSurface to be cleaned up before exiting.
+ */
+void fast_exit(UiSurface *s) {
+    render();
+    for (int i = SUB_SFC_MAX; i >= 0; i--) {
+        if (s->mpan[i]) {
+            hide_panel(s->mpan[i]);
+            del_panel(s->mpan[i]);
+            s->mpan[i] = NULL;
+        }
+    }
+    for (int i = SUB_SFC_MAX; i >= 0; i--) {
+        if (s->mwin[i]) {
+            delwin(s->mwin[i]);
+            s->mwin[i] = NULL;
+        }
+    }
+    ui_shutdown();
+    exit(EXIT_SUCCESS);
+}
+/*╭──────────────────────────────────────────────────────────────╮
+/*╭──────────────────────────────────────────────────────────────╮
   │ UI_SURFACE_ADDPAD                                            │
   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Add padding to an existing UI surface.

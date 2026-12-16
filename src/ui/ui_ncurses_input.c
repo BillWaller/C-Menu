@@ -111,13 +111,14 @@ void ui_flush_input() {
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_GET_EVENT                                                 │
   ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Read input events
-   @param s          Surface - may contain multiple widgets (planes/panels)
-   @param w          Widget index (A surface may contain multilple widgets)
-   @param chyron     A zoned group of Actions or Commands
-   @param ev         Event data structure
-   @param timeout_ms Timeout in milliseconds (0 for no wait, -1 for infinite wait).
-   @return 0 on success, -1 if @p ev is NULL.
+
+/** @brief Wait for an input event on the specified surface and window.
+   @param s         Surface to read from.
+   @param w         Window index within the surface.
+   @param chyron    Optional chyron for handling mouse clicks on it.
+   @param ev        Output UiEvent structure.
+   @param timeout_ms Timeout in milliseconds (-1 for blocking).
+   @return The UAL_UI key code, or -1 on error, or UIKEY_TIMEOUT on timeout.
 */
 int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeout_ms) {
     if (!ev)
@@ -226,6 +227,27 @@ int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeou
                     return 0;
             }
         }
+    } while (ch == ERR);
+    curs_set(0);
+    return ch;
+}
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_GETCH                                                     │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Wait for a single input character
+   @return The UAL_UI key code
+*/
+int ui_getch() {
+    int ch;
+    mousemask(0, NULL);
+    curs_set(2);
+    ui_flush_input();
+    cbreak();
+    do {
+        curs_set(2);
+        ch = getch();
+        curs_set(0);
+        ch = translate_key(ch);
     } while (ch == ERR);
     curs_set(0);
     return ch;

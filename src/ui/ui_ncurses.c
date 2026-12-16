@@ -1083,9 +1083,10 @@ void ui_render() {
   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Update the panels in the UI.
  */
-void ui_update_panels() {
-    update_panels();
-}
+// DEPRECATED: Use ui_render() instead.
+// void ui_update_panels() {
+//     update_panels();
+// }
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_DOUPDATE                                                  │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1449,7 +1450,10 @@ SCREEN *ui_ncurses_get_screen() {
   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get the current FILE pointer for the TTY used by the UI.
  *
- * @return The FILE pointer for the TTY if the UI is initialized, or NULL if the UI is not initialized.
+ * @param s Pointer to the UiSurface containing the window.
+ * @param w The index of the window
+ * @return The FILE pointer for the TTY if the UI is initialized, or NULL if the
+ * UI is not initialized.
  */
 WINDOW *ui_ncurses_surface_get_win(const UiSurface *s, ss_t w) {
     if (!s)

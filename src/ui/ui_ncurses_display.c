@@ -430,6 +430,18 @@ int ui_mvwadd_wchnstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cmplx_
     mvwadd_wchnstr(s->mwin[w], y, x, cmplx_buf, n);
     return 0;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_DISPLAY_IMAGE                                             │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Display an image in the UI.
+    @param mm The multimedia context.
+    @param image_file The path to the image file to display.
+    @param y The y-coordinate (row) to display the image.
+    @param x The x-coordinate (column) to display the image.
+    @param begy The beginning y-coordinate for the image display area.
+    @param begx The beginning x-coordinate for the image display area.
+    @return A pointer to the displayed image object, or NULL if not implemented.
+*/
 void *ui_display_image(UiMultiMedia *mm, const char *image_file, int y, int x, int begy, int begx) {
     (void)mm;
     (void)image_file;
@@ -441,6 +453,12 @@ void *ui_display_image(UiMultiMedia *mm, const char *image_file, int y, int x, i
     ui_display_error(msg, NULL, NULL, NULL);
     return NULL;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UI_DESTROY_VISUAL                                            │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Destroy the multimedia context.
+    @param mm The multimedia context to destroy.
+*/
 void ui_visual_destroy(UiMultiMedia *mm) {
     (void)mm;
 }
