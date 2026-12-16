@@ -19,6 +19,7 @@
   * [INTERNAL_SUB_SURFACE_LIST (Internal)](#internal_sub_surface_list-internal)
   * [USER_DEFINED_SUB_SURFACE_LIST (External)](#user_defined_sub_surface_list-external)
   * [MODIFIED USER_DEFINED_SUB_SURFACE_LIST (External)](#modified-user_defined_sub_surface_list-external)
+  * [UiSurface Structure (Internal)](#uisurface-structure-internal)
     * [NCurses UiSurface Structure (Internal)](#ncurses-uisurface-structure-internal)
     * [Notcurses UiSurface Structure (Internal)](#notcurses-uisurface-structure-internal)
   * [UiChyron](#uichyron)
@@ -328,6 +329,8 @@ For example:
     X(MY_APPLICTION_WINDOW)
 #endif
 ```
+
+### UiSurface Structure (Internal)
 
 #### NCurses UiSurface Structure (Internal)
 
