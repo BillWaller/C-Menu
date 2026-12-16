@@ -9,6 +9,9 @@
   * [UAL_UI Example 2](#ual_ui-example-2)
   * [Concepts](#concepts)
   * [UAL_UI Sequence of Operations](#ual_ui-sequence-of-operations)
+  * [CONFIGURATION INFORMATION](#configuration-information)
+    * [Init and Shared Internal Objects (SIO) Structures](#init-and-shared-internal-objects-sio-structures)
+    * [Configuration File](#configuration-file)
 
 <!-- mtoc-end -->
 
@@ -107,6 +110,10 @@ int main(int argc, char **argv) {
 }
 ```
 
+
+
+
+
 ## Concepts
 
 The value of the UAL_UI is that consolidates many tedious, repetitive, and error-prone tasks into uniform and easy-to-use, but powerful high-level functions.
@@ -140,45 +147,89 @@ The above image shows two surfaces. Each has an instance of C-Menu Pick in the f
 
 By following the sequence of operations below, you can create a working program with the UAL_UI.
 
-1. Initialize the application with new_init() and mapp_initialization(). These functions are included with the UAL_UI, but are not specific to the UAL_UI. That is, they can be used in any application, regardless of whether or not it uses the UAL_UI. They are included in the UAL_UI code to simplify the example program by reading a user configuration file and populating the Init structure with configuration information.
+```c
+int main(int argc, char **argv) {
 
-Because the Init structure is used throughout the UAL_UI, it is important to understand its contents. The Init structure contains configuration information that is read from a user configuration file. The configuration file is located in the user's home directory, and is named ".ualuirc". The configuration file contains key-value pairs that specify various settings for the UAL_UI. The Init structure is populated with these settings when the application is initialized.
+    // Application Initialization
+ 1) Init *init = new_init(argc, argv);
+    mapp_initialization(init, argc, argv);
 
-The map_initialization() function processes key value pairs in reading order from its main configuraiton file, ~/.ualuirc, and any other configuration files sourced with include statements such as the following:
+    // UAL_UI Code Begins Here
+
+ 2) UiConfig ui_config = {.border_style = UI_BORDER_ROUNDED};
+ 3) ui_init(&ui_config, init->sio);
+ 4) ui_tracked_sfc_box(12, 50, 5, 5, "Test UI Application");
+ 5) UiSurface *sfc = ui_surface[sfc_ptr];
+ 6) ui_bkgdset(sfc, WIN, &cell_nt);
+ 7) ui_mvwaddstr(sfc, WIN, 1, 4, _("Hello!"));
+    ui_mvwaddstr(sfc, WIN, 3, 4, _("Press a key or activate the mouse:"));
+ 8) ui_render();
+ 9) UiEvent ev;
+10) ui_get_event(sfc, WIN, NULL, &ev, -1);
+11) ui_shutdown();
+
+    // UAL_UI Code Ends Here
+
+    // Application Cleanup
+12) destroy_init(init);
+```
+
+1. Initialize the application with new_init() and mapp_initialization() using the same arguments as provided in main, argc and argv. These functions read a user provided configuration file and populate the Init structure.
+1. Create a UiConfig structure and add any values you want to override the
+   kdefault configuration.
+1. Initialize the backend library with ui_init() using the UiConfig structure.
+   ui_init() will also use configuration data from mapp_initialization().
+1. Create a surface with ui_tracked_sfc_box(rows, columns, y, x, title).
+1. Create a pointer to the surface with UiSurface *sfc = ui_surface[sfc_ptr].
+1. Set the background of the surface with ui_bkgdset(sfc, WIN, &cell_nt).
+1. Add text to the surface with ui_mvwaddstr(sfc, WIN, y, x, text).
+1. Render the surface with ui_render().
+1. Create a UiEvent structure to hold event information.
+1. wait for input with ui_get_event(sfc, WIN, NULL, &ev, -1).
+1. Shutdown the backend library with ui_shutdown().
+1. Cleanup the application with destroy_init(init).
+
+## CONFIGURATION INFORMATION
+
+```c
+    Init *init = new_init(argc, argv);
+    mapp_initialization(init, argc, argv);
+```
+
+These functions are included with the UAL_UI, but are not specific to the UAL_UI. That is, they can be used in any application, regardless of whether or not it uses the UAL_UI. These functions are included in the UAL_UI to allow consolidation of the configuration structure and the code for processing it.
+
+#### Init and Shared Internal Objects (SIO) Structures
+
+From the perspective of the UAL_UI, the Init structure is a data structure that contains information about the application and its subordinate, the Shared Internal Objects (SIO) structure contains configuration information for the UAL_UI.
+
+
+### Configuration File
+
+A configuration file is usually located in the user's home directory. The UAL_UI
+imposes no naming convention on the configuration file, but the default name is
+".ualuirc". The configuration file consists of key-value pairs that specify various settings for the user application and the UAL_UI.
+
+Each record in the configuration file consists of a label, an equal sign "=",
+and a value in that order. Spaces are ignored as are comments delineated by the sequence " # ". (Notice that the "#" character preceded by a space will be recognized as a comment.)
+
+Labels but must be unique, and should be the same as the variable names used in
+the Init and SIO structures. 
+
+You can include additional configuration files with the "include" directive. For
+example, if you have a global default configuration file, you could include a
+per-user configuration file that overrides the global defaults as follows:
 
 ```
 include = ~/theme/default
 ```
 
-Key value pairs included from configuration files are # processed in reading order as they are included. This is significant in the event that a key is included more than once in the configuration file and / or included files. Only the last value read for a key will be used by UAL_UI. If you want to override key values in the UAL_UI configuration file, you can do so by inserting an include statement for a supplemental configuration file below the keys you want to override in the UAL_UI configuration file. Conversely, if you want to use a supplemental configuration as the default, include it first.
+Key value pairs included from configuration files are # processed in reading order as they are included. This is significant in the event that a key is included more than once in the configuration file and / or included files. Only the last value read for a key will be used by UAL_UI. If you want to override key values in the UAL_UI configuration file, you can do so by inserting an include statement for a supplemental configuration file below the keys you want to override in the UAL_UI configuration file. Conversely, if you want to use a supplemental configuration as a default that may be overridden, include it first.
 
-Parsing: Lines beginning with # are comments and are ignored. Lines containing key=value pairs are parsed and the key and value are extracted. Lines without an '=' are ignored. Values are stripped of leading and trailing whitespace and quotes. Values can be enclosed in single or double quotes to preserve leading and trailing whitespace. Values can also be specified as hex color codes such as #ff0000 for red. If a value is specified as a hex color code, it is parsed and stored as a hex color code in the configuration. An unquoted '#' that is not part of a six digit hex color code and after key values have been extracted is the beginning of a comment.
+Values can be enclosed in single or double quotes to preserve leading and trailing whitespace.
 
-![UALUIRC Configuration File](../screenshots/ualuirc.png)
+Values can also be specified as HTML-style hex color codes, such as #ff0000 for red. If a value is specified as a hex color code, it is parsed and stored as a hex color code in the configuration.
+
+![Example Configuration File](../screenshots/ualuirc.png)
 
 
 
-```
-    // Application Initialization
-    Init *init = new_init(argc, argv);
-    mapp_initialization(init, argc, argv);
-
-    // UAL_UI Code Begins Here
-
-    UiConfig ui_config = {.border_style = UI_BORDER_ROUNDED};
-    ui_init(&ui_config, init->sio);
-    ui_tracked_sfc_box(12, 50, 5, 5, "Test UI Application");
-    UiSurface *sfc = ui_surface[sfc_ptr];
-    ui_bkgdset(sfc, WIN, &cell_nt);
-    ui_mvwaddstr(sfc, WIN, 1, 4, _("Hello!"));
-    ui_mvwaddstr(sfc, WIN, 3, 4, _("Press a key or activate the mouse:"));
-    ui_render();
-    UiEvent ev;
-    ui_get_event(sfc, WIN, NULL, &ev, -1);
-    ui_shutdown();
-
-    // UAL_UI Code Ends Here
-
-    // Application Cleanup
-    destroy_init(init);
-```
