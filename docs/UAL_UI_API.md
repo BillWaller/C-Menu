@@ -92,6 +92,7 @@
   * [UI_INIT](#ui_init)
   * [UI_INITIALIZE_SIO](#ui_initialize_sio)
   * [UI_INIT_CLR_PALETTE](#ui_init_clr_palette)
+  * [UI_SURFACE_NEW](#ui_surface_new)
   * [UI_SURFACE_ADDPAD](#ui_surface_addpad)
   * [UI_SURFACE_ADDWIN](#ui_surface_addwin)
   * [UI_SURFACE_BOX](#ui_surface_box)
@@ -108,8 +109,14 @@
   * [UI_SHUTDOWN](#ui_shutdown)
   * [UI_ABEND](#ui_abend)
   * [UI_DEF_PROG_MODE](#ui_def_prog_mode)
+* [UI Functions - DEPRECATED](#ui-functions---deprecated)
+  * [UI_NCURSES_GET_SCREEN](#ui_ncurses_get_screen)
+  * [UI_NCURSES_GET_PANEL](#ui_ncurses_get_panel)
+  * [UI_NCURSES_SURFACE_GET_WIN](#ui_ncurses_surface_get_win)
+* [UI Functions - DEPRECATED END](#ui-functions---deprecated-end)
 * [UI Functions - State](#ui-functions---state)
   * [UI_SUB_SURFACE_STR](#ui_sub_surface_str)
+* [UI Functions - Capabilities](#ui-functions---capabilities)
 * [UI Functions - Rendering](#ui-functions---rendering)
   * [UI_PREFRESH](#ui_prefresh)
 * [UI Functions - Input](#ui-functions---input)
@@ -1367,7 +1374,7 @@ Return true on success, false on failure
 This function initializes the color palette for the UI by setting up standard colors and their corresponding RGB values. It uses the ui_chg_color function to set each color in the SIO structure. The function returns true if all colors are successfully initialized, and false if any errors occur during the process.
 ```
 
->### UI_SURFACE_NEW
+### UI_SURFACE_NEW
 
 ```c
 UiSurface *ui_surface_new(ss_t w, UiSurface *parent, ss_t p, uint lines, uint cols, uint y, uint x) 
@@ -1647,11 +1654,52 @@ void ui_def_prog_mode()
 Define the program mode for the UI, saving the current terminal state
 ```
 
-## UI Functions - State
+## UI Functions - DEPRECATED
 
->ui_ncurses_get_screen
->ui_ncurses_surface_get_panel
->ui_ncurses_surface_get_win
+WARNING: These legacy functions are deprecated and may be removed in future
+versions of the UAL_UI library. Using these functions is not recommended, as
+they are only compatible with the NCurses back-end.
+
+### UI_NCURSES_GET_SCREEN
+
+```c
+SCREEN *ui_ncurses_get_screen()
+```
+
+```
+Get the current SCREEN pointer used by the UAL_UI
+```
+
+### UI_NCURSES_GET_PANEL
+
+```c
+PANEL *ui_ncurses_surface_get_panel()
+```
+
+```
+Get the current PANEL pointer for a specific window within a UiSurface
+
+s - pointer to the UiSurface containing the window
+w - index of the window within the surface for which to retrieve the PANEL pointer
+
+Return The PANEL pointer for the specified window, or NULL if the UiSurface is NULL
+```
+
+### UI_NCURSES_SURFACE_GET_WIN
+
+```c
+WINDOW *ui_ncurses_surface_get_win(const UiSurface *s, ss_t w)
+```
+
+```
+Get the current FILE pointer for the TTY used by the UI
+
+Return The FILE pointer for the TTY if the UI is initialized, or NULL if the UI is not initialized
+```
+
+## UI Functions - DEPRECATED END
+
+## UI Functions - State
 
 ### UI_SUB_SURFACE_STR
 
@@ -1667,8 +1715,11 @@ w - sub-surface index (ss_t)
 Return String representation of the sub-surface type 
 ```
 
->## UI Functions - Capabilities
+## UI Functions - Capabilities
+
 >ui_get_backend
+
+
 >ui_get_caps
 
 
