@@ -97,6 +97,17 @@
   * [UI_SURFACE_BOX](#ui_surface_box)
   * [UI_TRACKED_SFC_BOX](#ui_tracked_sfc_box)
   * [UI_TRACKED_SFC_SPLIT_BOX](#ui_tracked_sfc_split_box)
+  * [UI_SURFACE_RESIZE](#ui_surface_resize)
+  * [UI_SURFACE_HIDE](#ui_surface_hide)
+  * [UI_SURFACE_MOVE](#ui_surface_move)
+  * [UI_SURFACE_SHOW](#ui_surface_show)
+  * [UI_TOP_SURFACE](#ui_top_surface)
+  * [UI_RESTORE_WINS](#ui_restore_wins)
+  * [UI_RESUME](#ui_resume)
+  * [UI_SUSPEND](#ui_suspend)
+  * [UI_SHUTDOWN](#ui_shutdown)
+  * [UI_ABEND](#ui_abend)
+  * [UI_DEF_PROG_MODE](#ui_def_prog_mode)
 * [UI Functions - State](#ui-functions---state)
   * [UI_SUB_SURFACE_STR](#ui_sub_surface_str)
 * [UI Functions - Rendering](#ui-functions---rendering)
@@ -113,7 +124,6 @@
 * [UI Functions - Color and Cell Management](#ui-functions---color-and-cell-management)
   * [UI_APPLY_GAMMA](#ui_apply_gamma)
 * [UI Functions - Miscelaneous](#ui-functions---miscelaneous)
-  * [UI_ABEND](#ui_abend)
   * [UI_ACTION_DISPOSITION](#ui_action_disposition)
   * [UI_ANSWER_YN](#ui_answer_yn)
   * [UI_DISPLAY_ERROR](#ui_display_error)
@@ -516,6 +526,8 @@ gcluster  extended grapheme cluster
 ANSI SGR  ANSI SGR escape sequence
 ```
 
+NOTE: The NCurses chtype is deprecated and not supported by the UAL_UI. The UAL_UI programmer should use the UiCell data type instead. The UAL_UI provides functions for displaying complex characters using the UiCell data type, which is compatible with both NCurses and Notcurses.
+
 ### UI Display Function - Taxonomy
 
 The UAL_UI uses the NCurses naming convention for display functions because it is widely known and used by developers. The taxonomy of NCurses display functions is easy to understood and remember.
@@ -546,7 +558,6 @@ Examples:
     ...... ...n...   at most n characters
     ...... ....str   string
 
-NOTE: The NCurses chtype is deprecated and not supported by the UAL_UI. The UAL_UI programmer should use the UiCell data type instead. The UAL_UI provides functions for displaying complex characters using the UiCell data type, which is compatible with both NCurses and Notcurses.
 ```
 
 ### UI Display Function - Parameterization
@@ -1347,7 +1358,7 @@ bool ui_init_clr_palette(SIO *sio)
 ```
 
 ```
- Initialize the color palette for the UI
+Initialize the color palette for the UI
 
 sio - pointer to the SIO structure containing color settings
 
@@ -1357,6 +1368,24 @@ This function initializes the color palette for the UI by setting up standard co
 ```
 
 >### UI_SURFACE_NEW
+
+```c
+UiSurface *ui_surface_new(ss_t w, UiSurface *parent, ss_t p, uint lines, uint cols, uint y, uint x) 
+```
+
+```
+Create a new UI surface with the specified parameters
+
+     w - index of the window within the surface
+parent - pointer to the parent UiSurface, or NULL for a top-level surface
+     p - index of the parent window to derive from, if applicable
+ lines - number of lines (rows) for the new surface
+  cols - number of columns for the new surface
+     y - y-coordinate (row) for the new surface's position
+     x - x-coordinate (column) for the new surface's position
+
+Return A pointer to the newly created UiSurface, or NULL on failure
+```
 
 
 ### UI_SURFACE_ADDPAD
@@ -1466,27 +1495,157 @@ This function creates a new surface and adds a split box window to it. It checks
 
 ```
 
->### UI_SURFACE_RESIZE
+### UI_SURFACE_RESIZE
 
->### UI_SURFACE_HIDE
+```c
+int ui_surface_resize(UiSurface *s, ss_t w, uint lines, uint cols)
+```
 
->### UI_SURFACE_MOVE
+```
+Resize a UiSurface to new dimensions
 
->### UI_SURFACE_SHOW
+    s - pointer to the UiSurface to be resized
+    w - index of the window within the surface to be resized
+lines - new number of lines (rows) for the surface
+ cols - new number of columns for the surface
 
->### UI_TOP_SURFACE
+Rreturn 0 on success, or -1 on failure
+```
 
->### UI_RESTORE_WINS
+### UI_SURFACE_HIDE
 
->### UI_RESUME
+```c
+int ui_surface_hide(UiSurface *s, ss_t w) 
+```
 
->### UI_SUSPEND
+```
+Hide a UiSurface, making it invisible on the screen
 
->### UI_SHUTDOWN
+s - pointer to the UiSurface to be hidden
+w - index of the window within the surface to be hidden
 
->### UI_ABEND
+Return 0 on success, or -1 on failure
+```
 
->### UI_DEF_PROG_MODE
+### UI_SURFACE_MOVE
+
+```c
+int ui_surface_move(UiSurface *s, ss_t w, uint y, uint x) 
+```
+
+```
+Move a UiSurface to a new position on the screen.
+
+s - pointer to the UiSurface to be moved
+w - index of the window within the surface to be moved
+y - new y-coordinate (row) for the surface's position
+x - new x-coordinate (column) for the surface's position
+
+Rreturn 0 on success, or -1 on failure
+```
+
+### UI_SURFACE_SHOW
+
+```c
+int ui_surface_show(UiSurface *s, ss_t w) 
+```
+
+```
+Show a UiSurface, making it visible on the screen
+
+s - pointer to the UiSurface to be shown
+w - index of the window within the surface to be shown
+
+Rreturn 0 on success, or -1 on failure
+```
+
+### UI_TOP_SURFACE
+
+```c
+int ui_top_surface(UiSurface *s, ss_t w) 
+```
+
+```
+Bring a UiSurface to the top of the surface stack, making it the active surface
+
+s - pointer to the UiSurface to be brought to the top.
+w - index of the window within the surface to be brought to the top.
+
+Return 0 on success, or -1 on failure.
+```
+
+### UI_RESTORE_WINS
+
+```c
+void ui_restore_wins() 
+```
+
+```
+Restore the state of all windows in the UI
+
+This function refreshes the standard screen and all surface windows, ensuring that their contents are displayed correctly.
+```
+
+### UI_RESUME
+
+```c
+int ui_resume() 
+```
+
+```
+Resume the UI, restoring the previous program state and updating the
+display
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_SUSPEND
+
+```c
+int ui_suspend() 
+```
+
+```
+Suspend the UI, saving the current program state and ending the
+window session
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_SHUTDOWN
+```c
+void ui_shutdown() 
+```
+
+```
+Shutdown the UI runtime, cleaning up resources and freeing memory
+```
+
+### UI_ABEND
+
+```c
+void ui_abend(int ec, char *s)
+```
+
+```
+Abnormal termination of the program.
+
+ec - error code to pass to exit()
+ s - string containing an error message
+
+This function is called when a fatal error occurs.
+It prints an error message to the standard error stream, does what it can to clean-up terminal IO states, and exits the program as gracefully as possible with the specified exit code.
+```
+
+### UI_DEF_PROG_MODE
+
+```c
+void ui_def_prog_mode()
+```
+
+```
+Define the program mode for the UI, saving the current terminal state
+```
 
 ## UI Functions - State
 
@@ -1742,21 +1901,6 @@ If the color components, red, green, and blue are equal, the GRAY_GAMMA number i
 
 ## UI Functions - Miscelaneous
 
-### UI_ABEND
-
-```c
-void ui_abend(int ec, char *s)
-```
-
-```
-Abnormal termination of the program.
-
-ec - error code to pass to exit()
- s - string containing an error message
-
-This function is called when a fatal error occurs.
-It prints an error message to the standard error stream, does what it can to clean-up terminal IO states, and exits the program as gracefully as possible with the specified exit code.
-```
 
 ui_ncvisual
 fast_exit
