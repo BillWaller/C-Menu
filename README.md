@@ -28,7 +28,7 @@ The image below shows a screenshot of the C-Menu's UAL API in action, with auto-
 
 ---
 
-## Uniform Abstraction Layer User Interface
+## Uniform Abstraction Layer for User Interfaces
 
 ![lf](screenshots/UAL_UI_header.png)
 
