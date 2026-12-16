@@ -30,7 +30,7 @@
     * [Notcurses UiCell Structure (Internal)](#notcurses-uicell-structure-internal)
 * [Display Functions - About](#display-functions---about)
   * [Displayable Data Types](#displayable-data-types)
-  * [UI Display Function - Taxonomy](#ui-display-function---taxonomy)
+  * [UI Display Functions - Naming Convention](#ui-display-functions---naming-convention)
   * [UI Display Function - Naming Convention](#ui-display-function---naming-convention)
   * [UI Display Function Names - Decoding](#ui-display-function-names---decoding)
   * [UI Display Function - Parameterization](#ui-display-function---parameterization)
@@ -354,7 +354,7 @@ For example:
 ```c
 struct UiSurface {
     union {
-        struct {    // DEPRECATED - will be removed
+        struct {    // DEPRECATED - will probably be removed
                     // replaced with sub-surface identifier enums
             PANEL *box_pan;
             PANEL *win_pan;
@@ -535,7 +535,7 @@ ANSI SGR  ANSI SGR escape sequence
 
 NOTE: The NCurses chtype is deprecated and not supported by the UAL_UI. The UAL_UI programmer should use the UiCell data type instead. The UAL_UI provides functions for displaying complex characters using the UiCell data type, which is compatible with both NCurses and Notcurses.
 
-### UI Display Function - Taxonomy
+### UI Display Functions - Naming Convention
 
 The UAL_UI uses the NCurses naming convention for display functions because it is widely known and used by developers. The taxonomy of NCurses display functions is easy to understood and remember.
 
@@ -564,7 +564,6 @@ Examples:
     ...... wch....   wide character cchar_t
     ...... ...n...   at most n characters
     ...... ....str   string
-
 ```
 
 ### UI Display Function - Parameterization

@@ -1,21 +1,24 @@
 ![C-Menu Introduction](screenshots/C-Menu-Introduction.png)
 
-C-Menu is a fast, modular toolkit for building terminal-based user interfaces on Linux. Its components can be combined to create responsive menus, forms, pick lists, viewers, file-finding workflows, and administrative tools without the overhead of a heavyweight GUI stack.
+# C-Menu - User Interface Toolkit
 
-Written in C and designed for speed, C-Menu works well for developer tools, system administration workflows, kiosk-style interfaces, and resource-constrained environments.
+## Introduction - The Basics
 
-With C-Menu, you can leverage the raw speed and power of a terminal interface without the bloated dead weight of a full GUI framework. C-Menu is a toolkit that provides a framework for composing polished applications from small, focused components. Even previously unwieldy tools, such as awk, grep, sed, find, and shell scripts can be encapsulated in simple, menu-driven workflows that are easy to use and easy to maintain.
+C-Menu is a fast, modular toolkit for building terminal-based user interfaces on Linux. Its components can be combined to create responsive menus, forms, pick lists, viewers, file-finding workflows, and administrative tools without the overhead of a heavyweight GUI stack. And, with C-Menu, you can build applications without ever touching a single line of C code. The C-Menu components are designed to be combined with shell scripts, external commands, and other utilities to create powerful workflows that are easy to use and easy to maintain. And, C-Menu's learning curve is gentle enough that even hobbyists with no programming background can be completing menu driven front-ends in an afternoon.
 
-There is simply no better way to build terminal-based applications than with
-C-Menu. The learning curve is gentle enough that even hobbyists with no programming background can be completing menu driven front-ends in an afternoon.
+You can take a group of programs or scripts and turn them into a menu-driven
+application in minutes, with no C code. You can let users pick from lists or
+fill out forms, and then dispatch the results to other programs or scripts. You can even use C-Menu to build a complete application with multiple menus, forms, pick lists, and viewers, all without writing a single line of C code.
 
-For more sophisticated developers, complex applications can be be built using the C-Menu API that is fully integrated with modern editors and IDEs. As you type C-Menu API function names, you have auto-completion and inline documentation, making it easy to learn and use. That's why C-Menu is an indispensable tool for skill levels ranging from shell script hobbyists to professional developers and system administrators.
+C-Menu is written in C and designed for speed. It just snaps. It works well for developer tools, system administration workflows, kiosk-style interfaces, and resource-constrained environments. There is simply no easier or faster way to build useful, powerful, portable, and efficient TUI applications.
 
-C-Menu is also a great way to learn how to build applications that are useful, powerful, and efficient. You can choose between the battle-tested NCurses backend or the more modern and feature-rich Notcurses backend. And, the C-Menu API is designed to be easy to use and understand, abstracting away the arcane nuances of the backend library so you can focus on building your application rather than worrying about the underlying implementation details. C-Menu is full of practical examples and documentation to help you get started quickly.
+Because C-Menu uses the Uniform Abstraction Layer for User Interfaces (UAL_UI), you don't have to choose between the battle-tested NCurses backend or the more modern and feature-rich Notcurses backend. You get both.
 
-The image below shows a screenshot of the C-Menu's UAL API in action, with auto-completion and inline documentation integrated into your favorite editor or IDE. The screen below shows the Hover-K function in Neovim. Simply move the cursor over the function name, press K, and the documentation for that function will be displayed in a pop-up window. This makes it easy to learn and use the C-Menu API, and to create terminal-based applications that are both powerful and user-friendly.
+## For More Advanced Developers
 
-![UAL API Screenshot](screenshots/UAL_API.png)
+For more sophisticated developers, complex applications can be be built using the C-Menu API and UAL_UI APIs. These APIs are fully integrated with modern editors and IDEs. As you type C-Menu and UAL_UI function names, you automatically get auto-completion and inline documentation, making it easy to learn and use. That's why C-Menu is an indispensable tool for skill levels ranging from shell script hobbyists to professional developers and system administrators.
+
+The UAL_UI abstracts away the arcane nuances of back-end user interface libraries and gives you access to high-level capabilities, so you can focus on building your application rather than the underlying implementation. C-Menu is full of practical examples and documentation to jump-start your trek into building high performance, user friendly applications.
 
 ---
 
@@ -24,6 +27,7 @@ The image below shows a screenshot of the C-Menu's UAL API in action, with auto-
 ![lf](screenshots/lf_banner.png)
 
 [Introduction to the lf File Finder](docs/lf.md)
+
 [lf Manual Page](docs/lf.1.md)
 
 ---
@@ -36,62 +40,22 @@ C-Menu has fully integrated the new Uniform Abstraction Layer (UAL) for UI Backe
 
 The core C-Menu components are visually and functionally identical across both NCurses and Notcurses backends, and the same code drives both backends through the UAL. This means that you can develop your application using the Notcurses backend, and then deploy it using the NCurses backend without any changes to your code. This is a powerful feature that allows you to take advantage of the advanced features of Notcurses during development, while still being able to deploy your application on systems that only support NCurses.
 
-See [UAL_UI API Reference](docs/UAL_UI_API.md) for more information on the UAL and its features.
-See [UAL_UI User Guide](docs/UAL_UI_USER.md) for more information on the UAL and its features.
+For more in-depth information:
+
+[UAL_UI User Guide](docs/UAL_UI_USER.md)
+
+[UAL_UI API Reference](docs/UAL_UI_API.md)
 
 ---
 
-## Uniform Abstraction Layer (UAL) API
+## Preview Screenshots
 
-The Uniform Abstraction Layer (UAL) API is a new feature in C-Menu that provides a
-consistent interface for terminal-based applications across different UI backends. The UAL allows developers to write applications that can run on multiple terminal environments without modification, while still taking advantage of advanced features such as mouse support, color management, and improved performance.
+The screenshot below uses the C-Menu components, Menu, lf, Pick, and View to show off the new UAL_UI.
 
-Currently, the UAL API supports two backends: NCurses and Notcurses. The NCurses backend provides a traditional terminal interface, while the Notcurses backend provides a more modern interface with advanced features such as true color support, high-performance rendering, and multimedia capabilities.
-
-The UAL API is fully integrated with the C-Menu components, and developer tools
-such as Vim and Neovim provide auto-completion and inline documentation for the UAL functions. This makes it easy for developers to learn and use the UAL API, and to create terminal-based applications that are both powerful and user-friendly.
-
-The following snippet is actually a complete program that opens a bordered
-window and displays some text. It shows just how easy it is to use the UAL_UI.
-
-![ui_hello.c](screenshots/hello.png)
-
----
-
-Below is a screenshot of the UAL view feature, which allows you to view not only
-text files, but multi-media files as well. We will be adding viewers for video
-and audio. 
-
-As you move the selector bar, you get a preview of the file. On the left, is the
-source code for lf, the C-Menu file finder. From the selector window, you can
-press F11 to move your focus to the text window. Then you can navigate with
-view, search the file, and even edit it with your favorite editor. On the right,
-view has detected an image file, and displays a preview. You can edit the image
-by pressing the spacebar.
-
-![UAL New View Feature - Photos](screenshots/View_Photos.png)
-
----
-
-![UAL View Feature - View Text Files in Pick](screenshots/rustlings-a2.png)
-
----
-
-The program below displays the same image as Pick above in only 22 lines of code! That demonstrates how simple it is to use the UAL to create terminal-based applications with advanced features. The UAL provides a set of high-level functions that make it easy to create windows, menus, forms, and other UI elements, as well as handle input events and manage the terminal display.
+![Menu, lf, Pick, and View in Acation](screenshots/View_Photos.png)
 
 
-![NEW! Example Program Using UAL](screenshots/ui_hello.png)
-
----
-
-Below is a screenshot of the UAL logging feature, which provides a detailed view of the internal workings of the UAL and can be used for debugging and performance analysis. The logging feature is available in both NCurses and Notcurses backends, and can be enabled or disabled at runtime.
-
-
-![NEW! UAL Logging](screenshots/ui_log.png)
-
----
-
-[C-Menu Doxygen](https://decision-inc.com) | [C-Menu CHANGELOG](docs/CHANGELOG.md) | [C-Menu Installation](docs/INSTALL.md) | [Example Applications Menu Guided Tour](docs/menu.md)
+See: [C-Menu Web Page](https://decision-inc.com)
 
 ---
 
