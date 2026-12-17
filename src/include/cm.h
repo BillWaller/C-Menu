@@ -61,7 +61,7 @@ extern FILE *tty_fp;
 #define MAXARGS 64    /**< maximum number of arguments */
 #define SCR_COLS 1024 /**< maximum number of columns in the terminal screen */
 #define SCREEN_MAX_LINES 100
-#define Ctrl(c) ((c) & 0x1f)
+// #define Ctrl(c) ((c) & 0x1f)
 #include <stdio.h>
 
 typedef struct {

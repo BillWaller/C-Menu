@@ -98,6 +98,9 @@ int ncurses_input(UiSurface *sfc, uint w) {
                 continue;
             }
         } while (c == ERR);
+        if (ev.key == UIKEY_CHAR)
+            c = ev.ch;
+        ui_curs_set(0);
         switch (c) {
         case '\0':
             break;
@@ -632,6 +635,8 @@ int notcurses_input(UiSurface *sfc, uint w) {
                 continue;
             }
         } while (c == -1);
+        if (ev.key == UIKEY_CHAR)
+            c = ev.ch;
         switch (c) {
         case NCKEY_INVALID:
             strcpy(kstr, "NCKEY_INVALID");

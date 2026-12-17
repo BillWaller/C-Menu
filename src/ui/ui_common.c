@@ -1159,6 +1159,9 @@ int ui_answer_yn(char *msg0, char *msg1, char *msg2, char *msg3) {
         ui_curs_set(1);
         event.y = event.x = -1;
         cmd_key = ui_get_event(sfc, WIN, chyron, &event, -1);
+        if (event.key == UIKEY_CHAR)
+            cmd_key = event.ch;
+        ui_curs_set(0);
         if (cmd_key == UIKEY_F01 || cmd_key == 'N' || cmd_key == 'n' || cmd_key == 'Y' || cmd_key == 'y')
             break;
     } while (1);
@@ -1216,6 +1219,8 @@ int ui_timeout_prompt(char *msg0, char *msg1, uint timeout_ms, uint timeout_secs
     do {
         event.y = event.x = -1;
         cmd_key = ui_get_event(sfc, WIN, chyron, &event, 1000);
+        if (event.key == UIKEY_CHAR)
+            cmd_key = event.ch;
         if (cmd_key == UIKEY_F09 || cmd_key == 'q' || cmd_key == 'Q' || cmd_key == UIKEY_STREAM_DATA)
             break;
         if (cmd_key == UIKEY_F10)
@@ -1406,6 +1411,8 @@ int ui_display_error(char *msg0, char *msg1, char *msg2, char *msg3) {
     do {
         event.y = event.x = -1;
         cmd_key = ui_get_event(sfc, WIN, chyron, &event, -1);
+        if (event.key == UIKEY_CHAR)
+            cmd_key = event.ch;
         if (cmd_key == UIKEY_F09 || cmd_key == UIKEY_F10 || cmd_key == 'q' || cmd_key == 'Q')
             break;
     } while (1);
@@ -1464,6 +1471,8 @@ int ui_perror(char *emsg_str) {
     if (f_xwgetch) {
         event.y = event.x = -1;
         in_key = ui_get_event(sfc, WIN, chyron, &event, -1);
+        if (event.key == UIKEY_CHAR)
+            cmd_key = event.ch;
     } else {
         in_key = UIKEY_F10;
     }
@@ -1507,6 +1516,8 @@ bool ui_action_disposition(char *title, char *action_str) {
     ui_display_chyron(sfc, WIN, chyron, 1, 0);
     event.y = event.x = -1;
     cmd_key = ui_get_event(sfc, WIN, chyron, &event, -1);
+    if (event.key == UIKEY_CHAR)
+        cmd_key = event.ch;
     ui_cm_surface_destroy(sfc);
     ui_destroy_chyron(chyron);
     return true;

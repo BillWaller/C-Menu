@@ -58,6 +58,12 @@ int cf_accept(UiSurface *sfc, ss_t w, char *accept_s, uint flin, uint fcol, uint
             ui_render();
             in_key = ui_get_event(sfc, w, NULL, &event, -1);
         }
+        if (event.key == UIKEY_CHAR) {
+            in_key = event.ch;
+        } else if (event.key == UIKEY_MOUSE) {
+            in_key = UIKEY_MOUSE;
+            return in_key;
+        }
         ui_curs_set(0);
         switch (in_key) {
         case UIKEY_F09:

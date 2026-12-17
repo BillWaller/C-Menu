@@ -48,6 +48,10 @@ extern "C" {
 #endif
 #endif
 /*╭──────────────────────────────────────────────────────────────╮
+  │ MACROS                                                       │
+  ╰──────────────────────────────────────────────────────────────╯*/
+#define Ctrl(x) ((x) & 0x1f)
+/*╭──────────────────────────────────────────────────────────────╮
   │ LINUS' POSITION ON TYPEDEFS                                  │
   │                                                              │
   │ Linus doesn't consider typedefs for inclusion into the linux │
@@ -147,7 +151,7 @@ typedef enum {
   ╰──────────────────────────────────────────────────────────────╯*/
 typedef struct {
     UiKey key;
-    uint32_t ch; /* Unicode codepoint when key == UIKEY_CHAR */
+    uint32_t ch;
     bool alt;
     bool ctrl;
     bool shift;
@@ -1020,7 +1024,8 @@ void ui_visual_destroy(UiMultiMedia *mm);
  *  @param m maximum number of characters
  *  @return 0 on success, or a negative error code on failure.
  */
-int ui_mvwaddc(UiSurface *s, ss_t w, uint y, uint x, const char c);
+// int ui_mvwaddc(UiSurface *s, ss_t w, uint y, uint x, const char c);
+// int ui_wadd_ch(UiSurface *s, ss_t w, const char c);
 int ui_waddstr(UiSurface *s, ss_t w, const char *text);
 int ui_mvaddstr(UiSurface *s, ss_t w, uint y, uint x, const char *text);
 int ui_mvwaddstr(UiSurface *s, ss_t w, uint y, uint x, const char *text);
@@ -1032,7 +1037,6 @@ int ui_waddwstr(UiSurface *s, ss_t w, const wchar_t *wstr);
 int ui_mvwaddwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr);
 int ui_waddnwstr(UiSurface *s, ss_t w, const wchar_t *wstr, int m);
 int ui_mvwaddnwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr, int m);
-int ui_wadd_ch(UiSurface *s, ss_t w, const char c);
 int ui_wadd_wch(UiSurface *s, ss_t w, const UiCell *cell);
 int ui_mvwaddch(UiSurface *s, ss_t w, uint y, uint x, const char c);
 int ui_waddch(UiSurface *s, ss_t w, const char c);

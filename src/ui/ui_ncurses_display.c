@@ -159,6 +159,21 @@ int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text,
     return 0;
 }
 /*╭──────────────────────────────────────────────────────────────╮
+  │ UI_WADDCH (chtype)                                           │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Draw a character in a surface window.
+    @param s The surface to modify.
+    @param w The window index within the surface.
+    @param c The character to draw.
+    @return 0 on success, -1 on error.
+*/
+int ui_waddch(UiSurface *s, ss_t w, const char c) {
+    if (!s)
+        return -1;
+    waddch(s->mwin[w], c);
+    return 0;
+}
+/*╭──────────────────────────────────────────────────────────────╮
   │ UI_MVWADDCH (chtype)                                         │
   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a character in a surface window.

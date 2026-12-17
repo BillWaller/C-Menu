@@ -995,6 +995,9 @@ int picker(Init *init, char *field) {
                 ui_cursor_enable_yx(sfc, WIN, pick->y, pick->x, true);
                 ui_render();
                 in_key = ui_get_event(sfc, WIN, pick->chyron, &event, -1);
+                if (event.key == UIKEY_CHAR)
+                    in_key = event.ch;
+                ui_curs_set(0);
                 ui_cursor_enable_yx(sfc, WIN, pick->y, pick->x, false);
                 if (event.mouse_action != UI_MOUSE_NONE) {
                     ui_getmaxyx(sfc, WIN2, &maxy, &maxx);

@@ -257,6 +257,9 @@ int form_post(Init *init) {
         if (rc == -1) {
             ui_display_chyron(sfc, WIN, form->chyron, form->lines - 1, form->chyron->l);
             c = ui_get_event(sfc, WIN, form->chyron, &event, -1);
+            if (event.key == UIKEY_CHAR)
+                c = event.ch;
+            ui_curs_set(0);
             ui_getmaxyx(sfc, WIN, &maxy, &maxx);
             if (event.in_win == 1 && event.y == maxy - 1)
                 c = ui_get_chyron_key(form->chyron, event.x);

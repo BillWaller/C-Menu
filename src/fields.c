@@ -85,6 +85,10 @@ int field_editor(Form *form) {
             ui_cursor_enable_yx(sfc, WIN, flin, x, true);
             ui_render();
             in_key = ui_get_event(sfc, WIN, form->chyron, &event, -1);
+            if (event.key == UIKEY_CHAR) {
+                in_key = event.ch;
+            }
+            ui_curs_set(0);
             ui_cursor_enable_yx(sfc, WIN, flin, x, false);
 
             maxy = ui_getmaxy(sfc, WIN);

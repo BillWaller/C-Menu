@@ -14,6 +14,8 @@
 #include <string.h>
 #include <termios.h>
 
+static inline bool is_standalone_modifier(uint32_t id);
+
 /*╭──────────────────────────────────────────────────────────────╮
   │ TRANSLATE_NCKEY                                              │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -22,14 +24,38 @@
    @param ni  NotCurses input event (for context).
    @return    Corresponding UiKey value.
 */
+static inline bool is_nckey_modifier(uint32_t id) {
+    return (id >= NCKEY_CAPS_LOCK && id <= NCKEY_RMETA);
+}
+/** @brief Translate a NotCurses key code into a UiKey.
+   @param id  NotCurses key code.
+   @param ni  NotCurses input event (for context).
+   @return    Corresponding UiKey value.
+*/
 static UiKey translate_nckey(uint32_t id, const ncinput *ni) {
-    if (id == NCKEY_INVALID || id == (uint32_t)NCKEY_EOF)
+    if (id == 0 || id == NCKEY_INVALID || id == (uint32_t)NCKEY_EOF)
         return UIKEY_NONE;
-
+    if (ni && ni->evtype == NCTYPE_RELEASE)
+        return UIKEY_NONE;
+    if (is_nckey_modifier(id))
+        return UIKEY_NONE;
     /* Mouse buttons — handled separately in ui_get_event(). */
     if (nckey_mouse_p(id))
         return UIKEY_MOUSE;
-
+    /* Handle Ctrl combinations before falling through to UIKEY_CHAR */
+    if (ni && ncinput_ctrl_p(ni)) {
+        switch (id) {
+        case 'b':
+        case 'B':
+            return UIKEY_PPAGE;
+        case 'f':
+        case 'F':
+            return UIKEY_NPAGE;
+        /* Add other Ctrl bindings (e.g., 'u', 'd', 'c', 'g', 'l') here */
+        default:
+            break;
+        }
+    }
     switch (id) {
     case NCKEY_RESIZE:
         return UIKEY_RESIZE;
@@ -40,6 +66,8 @@ static UiKey translate_nckey(uint32_t id, const ncinput *ni) {
     case NCKEY_BACKSPACE:
         return UIKEY_BACKSPACE;
     case NCKEY_TAB:
+        if (ni && ncinput_shift_p(ni))
+            return UIKEY_BTAB;
         return UIKEY_TAB;
     case NCKEY_UP:
         return UIKEY_UP;
@@ -86,12 +114,35 @@ static UiKey translate_nckey(uint32_t id, const ncinput *ni) {
     case NCKEY_F12:
         return UIKEY_F12;
     default:
-        if (ni && ni->evtype == NCTYPE_UNKNOWN)
-            return UIKEY_NONE;
-        /* Printable Unicode codepoint. */
-        if (id >= 0x20 && id < NCKEY_INVALID)
+        /* Printable Unicode scalar value (excluding C0 controls and surrogates) */
+        if (id >= 0x20 && id < NCKEY_INVALID && !(id >= 0xD800 && id <= 0xDFFF)) {
+            /* Optional: prevent unhandled Ctrl+key from masquerading as text input */
+            if (ni && ncinput_ctrl_p(ni))
+                return UIKEY_NONE;
             return UIKEY_CHAR;
+        }
         return UIKEY_NONE;
+    }
+}
+static inline bool is_standalone_modifier(uint32_t id) {
+    switch (id) {
+    case NCKEY_LCTRL:
+    case NCKEY_RCTRL:
+    case NCKEY_LSHIFT:
+    case NCKEY_RSHIFT:
+    case NCKEY_LALT:
+    case NCKEY_RALT:
+    case NCKEY_LSUPER:
+    case NCKEY_RSUPER:
+    case NCKEY_LHYPER:
+    case NCKEY_RHYPER:
+    case NCKEY_LMETA:
+    case NCKEY_RMETA:
+    case NCKEY_CAPS_LOCK:
+    case NCKEY_NUM_LOCK:
+        return true;
+    default:
+        return false;
     }
 }
 /*╭──────────────────────────────────────────────────────────────╮
@@ -124,66 +175,68 @@ int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeou
     ui_flush_input();
     if (timeout_ms < 0)
         timeout_ms = -1;
-    if (timeout_ms > 1) {
-        struct pollfd fds[1 + MAX_EXT_FDS];
-        int token_id;
-        int reg_idx;
-        memset(fds, 0, sizeof(fds));
-        fds[0].fd = notcurses_inputready_fd(ui->nc);
-        fds[0].events = POLLIN;
-        nfds_t nfds = 1;
-        nfds_t ext_start_idx = nfds;
-        for (nfds_t i = 0; i < ui_ctx.ext_nfds; i++) {
-            fds[nfds].fd = ui_ctx.ext_fds[i].fd;
-            fds[nfds].events = POLLIN;
-            nfds++;
-        }
-        int poll_rc = poll(fds, nfds, timeout_ms);
-        if (poll_rc < 0) {
-            if (errno == EINTR)
-                return 0; // continue
-            return -1;
-        }
-        if (poll_rc == 0) { // timed out with no input
-            ni.id = UIKEY_TIMEOUT;
-            return ni.id;
-        }
-        bool ui_ready = (fds[0].revents & POLLIN);
-        if (!ui_ready) {
-            for (nfds_t i = ext_start_idx; i < nfds; i++) {
-                if (fds[i].revents & (POLLIN | POLLHUP | POLLERR)) {
-                    reg_idx = i - ext_start_idx;
-                    token_id = ui_ctx.ext_fds[reg_idx].token_id;
-                    return token_id;
-                }
-            }
-        } else {
-            timeout_ms = 0;
-        }
-    }
+    uint32_t id = 0;
     memset(ev, 0, sizeof(*ev));
     ui_render();
+
+    // if (timeout_ms < 0) {
+    //     do {
+    //         notcurses_get_blocking(ui->nc, &ni);
+    //     } while (ni.evtype == NCTYPE_RELEASE ||
+    //              ni.id == NCKEY_INVALID || ni.id == NCKEY_MOTION || ni.id ==
+    // //              NCKEY_SIGNAL || ni.id == UIKEY_NONE);
+    // } else {
+    //     struct timespec ts = {
+    //         .tv_sec = timeout_ms / 1000,
+    //         .tv_nsec = (long)(timeout_ms % 1000) * 1000000L,
+    //     };
+    //     do {
+    //         notcurses_get(ui->nc, &ts, &ni);
+    //     } while (ni.evtype == NCTYPE_RELEASE || ni.id == NCKEY_MOTION ||
+    //     ni.id == NCKEY_INVALID || ni.id == UIKEY_NONE);
+    // }
+    //
     if (timeout_ms < 0) {
         do {
-            notcurses_get_blocking(ui->nc, &ni);
-        } while (ni.evtype == NCTYPE_RELEASE ||
-                 ni.id == NCKEY_INVALID || ni.id == NCKEY_MOTION || ni.id == NCKEY_SIGNAL);
+            id = notcurses_get_blocking(ui->nc, &ni);
+        } while (id != (uint32_t)-1 &&
+                 (ni.evtype == NCTYPE_RELEASE ||
+                  is_standalone_modifier(id) ||
+                  id == NCKEY_MOTION ||
+                  id == NCKEY_INVALID ||
+                  id == NCKEY_SIGNAL));
     } else {
         struct timespec ts = {
             .tv_sec = timeout_ms / 1000,
             .tv_nsec = (long)(timeout_ms % 1000) * 1000000L,
         };
         do {
-            notcurses_get(ui->nc, &ts, &ni);
-        } while (ni.evtype == NCTYPE_RELEASE || ni.id == NCKEY_MOTION || ni.id == NCKEY_INVALID);
+            id = notcurses_get(ui->nc, &ts, &ni);
+        } while (id != 0 && id != (uint32_t)-1 &&
+                 (ni.evtype == NCTYPE_RELEASE ||
+                  is_standalone_modifier(id) ||
+                  id == NCKEY_MOTION ||
+                  id == NCKEY_INVALID ||
+                  id == NCKEY_SIGNAL));
     }
+
+    //  if (id > 0 && id != (uint32_t)-1 && ncinput_ctrl_p(&ni)) {
+    //      switch (id) {
+    //      case 'b':
+    //      case 'B':
+    //          ev->key = UIKEY_PPAGE;
+    //          break;
+    //      case 'f':
+    //      case 'F':
+    //          ev->key = UIKEY_NPAGE;
+    //          break;
+    //          // ...
+    //      }
+    //  }
     ev->key = translate_nckey(ni.id, &ni);
-    ev->alt = ncinput_alt_p(&ni);
-    ev->ctrl = ncinput_ctrl_p(&ni);
-    ev->shift = ncinput_shift_p(&ni);
-    if (ev->key == UIKEY_CHAR)
-        ev->ch = ni.id; /* Unicode codepoint */
-    else if (ev->key == UIKEY_MOUSE) {
+    if (ev->key == UIKEY_CHAR) {
+        ev->ch = ni.eff_text[0] ? ni.eff_text[0] : ni.id;
+    } else if (ev->key == UIKEY_MOUSE) {
         if (ni.id == NCKEY_BUTTON4)
             ev->mouse_action = UIKEY_SCROLL_UP;
         else if (ni.id == NCKEY_BUTTON5)
@@ -211,7 +264,7 @@ int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeou
             }
         }
     }
-    return ni.id;
+    return ev->key;
 }
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_GETCH                                                     │
