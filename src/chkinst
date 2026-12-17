@@ -10,7 +10,6 @@ red='[0;31m'
 green='[0;32m'
 reset='[0m'
 PREFIX=$1
-PREFIX=/home/bill/menuapp
 IFS="
 "
 for file in $(echo "form

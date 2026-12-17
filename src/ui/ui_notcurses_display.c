@@ -187,9 +187,7 @@ int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text,
     return 0;
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │ UI_ADDCH (chtype) - DEPRECATED - Not Supported               │
-  │ UI_WADDCH (chtype) - DEPRECATED - Not Supported              │
-  │ UI_MVWADDCH (chtype) - DEPRECATED - Not Supported            │
+  │ UI_MVWADDCH (chtype)                                         │
   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, move to y, x, add character
  * @param s surface
@@ -206,7 +204,6 @@ int ui_mvwaddch(UiSurface *s, ss_t w, uint y, uint x, const char c) {
     ncplane_putc_yx(s->mplane[w], y, x, &cell);
     return 0;
 }
-/** @brief on specified window, at current location, add string
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_WADDSTR (char *)                                          │
   ╰──────────────────────────────────────────────────────────────╯*/

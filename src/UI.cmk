@@ -1,1 +1,1 @@
-cmake .. -D UI=NCURSES_UI
+cmake .. -D UI=NOTCURSES_UI

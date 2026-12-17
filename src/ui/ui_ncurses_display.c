@@ -159,9 +159,7 @@ int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text,
     return 0;
 }
 /*╭──────────────────────────────────────────────────────────────╮
-  │ UI_ADDCH (chtype) - DEPRECATED - Not Supported               │
-  │ UI_WADDCH (chtype) - DEPRECATED - Not Supported              │
-  │ UI_MVWADDCH (chtype) - DEPRECATED - Not Supported            │
+  │ UI_MVWADDCH (chtype)                                         │
   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a character in a surface window.
     @param s The surface to modify.
