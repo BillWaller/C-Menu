@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-17T14:34:04-06:00* - FIXES: The Notcurses version of get_event was not handling Ctrl-B and Ctrl-F correctly. This commit fixes the issue by ensuring that these control characters are properly recognized and processed in the Notcurses input handling code. Additionally, some minor refactoring was done to improve code readability and maintainability in the affected files. 
+
+*2026-12-17T10:19:14-06:00* - Update CHANGELOG.md 
+
 *2026-12-17T10:19:04-06:00* - DOCUMENTATION UPDATES 
 
 *2026-12-17T09:35:55-06:00* - Update CHANGELOG.md 
