@@ -174,20 +174,32 @@ int main(int argc, char **argv) {
 12) destroy_init(init);
 ```
 
-1. Initialize the application with new_init() and mapp_initialization() using the same arguments as provided in main, argc and argv. These functions read a user provided configuration file and populate the Init structure.
-1. Create a UiConfig structure and add any values you want to override the
+1\. Initialize the application with new_init() and mapp_initialization() using the same arguments as provided in main, argc and argv. These functions read a user provided configuration file and populate the Init structure.
+
+2\. Create a UiConfig structure and add any values you want to override the
    kdefault configuration.
-1. Initialize the backend library with ui_init() using the UiConfig structure.
+
+3\. Initialize the backend library with ui_init() using the UiConfig structure.
    ui_init() will also use configuration data from mapp_initialization().
-1. Create a surface with ui_tracked_sfc_box(rows, columns, y, x, title).
-1. Create a pointer to the surface with UiSurface *sfc = ui_surface[sfc_ptr].
-1. Set the background of the surface with ui_bkgdset(sfc, WIN, &cell_nt).
-1. Add text to the surface with ui_mvwaddstr(sfc, WIN, y, x, text).
-1. Render the surface with ui_render().
-1. Create a UiEvent structure to hold event information.
-1. wait for input with ui_get_event(sfc, WIN, NULL, &ev, -1).
-1. Shutdown the backend library with ui_shutdown().
-1. Cleanup the application with destroy_init(init).
+
+
+4\. Create a surface with ui_tracked_sfc_box(rows, columns, y, x, title).
+
+5\. Create a pointer to the surface with UiSurface *sfc = ui_surface[sfc_ptr].
+
+6\. Set the background of the surface with ui_bkgdset(sfc, WIN, &cell_nt).
+
+7\. Add text to the surface with ui_mvwaddstr(sfc, WIN, y, x, text).
+
+8\. Render the surface with ui_render().
+
+9\. Create a UiEvent structure to hold event information.
+
+10\. wait for input with ui_get_event(sfc, WIN, NULL, &ev, -1).
+
+11\. Shutdown the backend library with ui_shutdown().
+
+12\. Cleanup the application with destroy_init(init).
 
 ## CONFIGURATION INFORMATION
 
