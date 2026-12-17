@@ -1098,12 +1098,12 @@ int ui_border_title(UiSurface *sfc, const char *title)
 ```
 
 ```
-Display a box with a title around the specified window
+Display the top border with a title
 
-  box - Pointer to the window to display the box around
-title - Title text to display at the top of the box
+  box - Pointer to the window on which to display the title border
+title - Title text to display
 
-This function is similar to border_display(), but it also includes a title at the top of the box. The title is displayed in the center of the top edge of the box, and the horizontal line is displayed on either side of the title. Use this function when you want to display a title.
+This function displays a title in the border at the top of the box. The title is displayed on the left side of the top border, with a vertical line is displayed on either side of the title. Use this function when you want to display a title.
 ```
 
 ### UI_BORDER_YSPLIT
