@@ -1,8 +1,6 @@
 /** @file init_view.c
     @brief Initialize C-Menu View Screen IO and Input
-    @ingroup init_view
-    @author Bill Waller
-    Copyright (c) 2025
+    Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
     @date 2026-02-09

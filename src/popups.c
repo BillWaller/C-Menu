@@ -1,6 +1,8 @@
 /** @file popups.c
     @brief functions to create popup windows
-    @author Bill Waller
+    Copyright © Bill Waller 2025, 2026
+    MIT License
+    billxwaller@gmail.com
     @date 2026-03
     @details This file contains functions to create popup windows for menu,
    form, pick, and view. The functions in this file are called by the main

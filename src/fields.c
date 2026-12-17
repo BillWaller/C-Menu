@@ -1,7 +1,6 @@
 /** @file fields.c
     @brief Field Edit and Entry for C-Menu Form
-    @author Bill Waller
-    Copyright (c) 2025
+    Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
     @date 2026-02-09

@@ -1,3 +1,9 @@
+/* ui_common.c
+   UI_UAL Common backend functions
+   Copyright © Bill Waller 2025, 2026
+   MIT_LICENSE
+   billxwaller@gmail.com
+ */
 #include "cm.h"
 #include "ui_backend.h"
 #include <fcntl.h>

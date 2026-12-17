@@ -1,5 +1,10 @@
-/** @file ui_ncurses_input.c
-   @ingroup ui_ncurses
+/*  ui_ncurses_input.c
+    UAL_UI Ncurses backend - input functions
+    Copyright © Bill Waller 2025, 2026
+    MIT_LICENSE
+    billxwaller@gmail.com
+ */
+/**
    @brief NCurses UI backend — input handling.
 
    Translates raw NCurses key codes and mouse events into the portable

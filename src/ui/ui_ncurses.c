@@ -1,5 +1,10 @@
-/** @file ui_ncurses.c
-   @ingroup ui_ncurses
+/*  ui_ncurses.c
+    UAL_UI NCurses backend - lifecycle, surface management, and capabilities.
+    Copyright © Bill Waller 2025, 2026
+    MIT_LICENSE
+    billxwaller@gmail.com
+*/
+/**
    @brief NCurses UI backend — lifecycle, surface management, and capabilities.
 
    Implements all UiRuntime and UiSurface operations declared in ui_backend.h

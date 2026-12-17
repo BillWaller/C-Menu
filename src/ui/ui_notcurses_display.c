@@ -1,5 +1,10 @@
-/** @file ui_notcurses_display.c
-   @ingroup ui_notcurses
+/*  ui_notcurses_display.c
+    UAL_UI Notcurses backend - display
+    Copyright © Bill Waller 2025, 2026
+    MIT_LICENSE
+    billxwaller@gmail.com
+ */
+/** @ingroup ui_notcurses
    @brief NotCurses UI backend — display functions.
 
    Implements the display operations declared in ui_backend.h using the

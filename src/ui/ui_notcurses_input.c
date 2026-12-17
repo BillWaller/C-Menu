@@ -1,5 +1,10 @@
-/** @file ui_notcurses_input.c
-   @ingroup ui_notcurses
+/*  ui_notcurses_input.c
+    UAL_UI Notcurses backend - input
+    Copyright © Bill Waller 2025, 2026
+    MIT_LICENSE
+    billxwaller@gmail.com
+ */
+/** @ingroup ui_notcurses
    @brief NotCurses UI backend — input handling.
 
    Translates NotCurses @c ncinput events into the portable UiEvent

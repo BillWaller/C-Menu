@@ -1,5 +1,9 @@
-// ui_hello.c
-// Small program to test the ncurses/notcurses UI backends
+/*  ui_hello.c
+    Small program to test the ncurses/notcurses UI backends
+    Copyright © Bill Waller 2025, 2026
+    MIT License
+    billxwaller@gmail.com
+ */
 #define _GNU_SOURCE
 #include "common.h"
 

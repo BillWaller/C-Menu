@@ -1,3 +1,10 @@
+/*  ui_notcurses_img.c
+    UAL_UI Notcurses backend - image display
+    Copyright © Bill Waller 2025, 2026
+    MIT_LICENSE
+    billxwaller@gmail.com
+ */
+
 #define _XOPEN_SOURCE 600
 #include <notcurses/notcurses.h>
 #include <stdio.h>

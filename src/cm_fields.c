@@ -7,8 +7,7 @@
     for a modular plug-in architecture to accomodate formatting, validation, and
     high-precision numeric data. It will eventually replace the field editor in
     fields.c. It is a work in progress.
-    @author Bill Waller
-    Copyright (c) 2025, 2026
+    Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
     @date 2026-02-09

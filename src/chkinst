@@ -9,7 +9,46 @@ exit_code=0
 red='[0;31m'
 green='[0;32m'
 reset='[0m'
-PREFIX=$1
+from="command line"
+if [ "$#" == "2" ] && [ "$1" == "Makefile" ]; then
+    from="$1"
+    shift
+fi
+if [ "$#" == "1" ]; then
+    if [ -d "$1" ]; then
+        PREFIX=$1
+        echo using PREFIX=$PREFIX from $from
+    else
+        echo "Prefix directory $1 does not exist"
+        echo "Usage: $0 <prefix>"
+        exit 1
+    fi
+else
+    if [ "$CMENU_HOME" != "" ]; then
+        if [ -d "$CMENU_HOME" ]; then
+            PREFIX=$CMENU_HOME
+            echo using PREFIX=$PREFIX from CMENU_HOME environment variable
+        else
+            echo "CMENU_HOME directory $CMENU_HOME does not exist"
+            echo "Usage: $0 <prefix>"
+            exit 1
+        fi
+    else
+        if [ "$PREFIX" != "" ]; then
+            if [ -d "$PREFIX" ]; then
+                echo using PREFIX=$PREFIX from environment variable
+            else
+                echo "PREFIX directory $PREFIX does not exist"
+                echo "Usage: $0 <prefix>"
+                exit 1
+            fi
+        else
+            echo "No prefix specified on command line and CMENU_HOME environment variable not set"
+            echo "Usage: $0 <prefix>"
+            exit 1
+        fi
+    fi
+fi
 IFS="
 "
 for file in $(echo "form

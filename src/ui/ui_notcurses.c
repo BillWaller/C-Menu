@@ -1,4 +1,10 @@
-/** @file ui_notcurses.c
+/*  ui_notcurses.c
+    UAL_UI Notcurses backend - lifecycle, surface management, and capabilities
+    Copyright © Bill Waller 2025, 2026
+    MIT_LICENSE
+    billxwaller@gmail.com
+ */
+/**
    @ingroup ui_notcurses
    @brief NotCurses UI backend — lifecycle, surface management, and capabilities.
 

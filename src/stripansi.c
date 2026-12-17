@@ -1,8 +1,7 @@
 /** @file stripansi.c
     @brief removes ansi escape sequences beginning with "\033["" and ending in
    "m" or "K"
-    @author Bill Waller
-    Copyright (c) 2025, 2026
+    Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
     @date 2026-02-09

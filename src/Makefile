@@ -1,7 +1,6 @@
 # @file Makefile
 # @brief Makefile for C-Menu application suite
-# @author Bill Waller
-# Copyright (c) 2026
+# Copyright © Bill Waller
 # MIT License
 # billxwaller@gmail.com
 # @date 2026-06-10
@@ -341,7 +340,7 @@ install:
 	install -CDp form.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp pick.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp whence.1.gz	-t $(INSTALL_MAN_DIR)
-	./chkinst $(PREFIX)
+	./chkinst Makefile $(PREFIX)
 	./manifest.sh
 ifeq ($(DISPLAY_MANIFEST), 1)
 	cat manifest.txt

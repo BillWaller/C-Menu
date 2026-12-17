@@ -1,5 +1,7 @@
 // lf.c
-// Copyright (C) 2025-2026 Bill Waller
+// Copyright © Bill Waller 2025, 2026
+// MIT License
+// billxwaller@gmail.com
 // lf - A lightning fast, lock-free, multi-threaded file finder for linux
 // 7t5v3xbwlf
 #ifndef _GNU_SOURCE

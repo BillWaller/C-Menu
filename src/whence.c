@@ -1,7 +1,6 @@
 /** @file whence.c
     @brief Find the full path of a file in the directories specified by the
-    @author Bill Waller
-    Copyright (c) 2025
+    Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
     @date 2026-02-09

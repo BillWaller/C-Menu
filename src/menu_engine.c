@@ -1,7 +1,6 @@
 /** @file menu_engine.c
     @brief The working part of C-Menu Menu
-    @author Bill Waller
-    Copyright (c) 2025
+    Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
     @date 2026-02-09

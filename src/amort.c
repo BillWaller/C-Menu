@@ -1,7 +1,6 @@
 /** @file amort.c
     @brief Installment Loan Amortization
-    @author Bill Waller
-    Copyright (c) 2026
+    Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
     @date 2026-05-05

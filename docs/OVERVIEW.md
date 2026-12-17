@@ -706,7 +706,7 @@ has been added.
 ```md
 MIT License
 
-Copyright (c) 2025 William Dudley (Bill) Waller
+Copyright © Bill Waller 2025, 2026
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -1,3 +1,10 @@
+/*  ui_notcurses_compat.h
+    UAL_UI Notcurses backend internal header
+    Copyright © Bill Waller 2025, 2026
+    MIT_LICENSE
+    billxwaller@gmail.com
+ */
+
 #pragma once
 #ifdef __cplusplus
 extern "C" {

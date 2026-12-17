@@ -1,6 +1,8 @@
-/** @file ui_layout.c
-   @ingroup ui_backend
-   @brief Backend-agnostic layout helpers.
+/** ui_layout.c
+    UAL_UI backend-agnostic layout helpers
+    Copyright © Bill Waller 2025, 2026
+    MIT_LICENSE
+    billxwaller@gmail.com
 
    Implements utility functions that build higher-level layout concepts (framed
    surfaces, etc.) entirely through the portable UALUI API so they work with

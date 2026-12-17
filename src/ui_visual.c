@@ -1,5 +1,9 @@
-// ui_visual.c
-// Small program to test UI Notcurses image display
+/*  ui_visual.c
+    Small program to test UI Notcurses image display
+    Copyright © Bill Waller 2025, 2026
+    MIT License
+    billxwaller@gmail.com
+*/
 #define _GNU_SOURCE
 #define _XOPEN_SOURCE 600
 #include <common.h>

@@ -1,5 +1,9 @@
-// user_defined.h
-//
+/*  user_defined.h
+    UAL_UI backend agnostic user defined sub surface list
+    Copyright © Bill Waller 2025, 2026
+    MIT_LICENSE
+    billxwaller@gmail.com
+ */
 /*╭──────────────────────────────────────────────────────────────╮
   │ USER_DEFINED_SUB_SURFACE_LIST                                │
   ╰──────────────────────────────────────────────────────────────╯*/
