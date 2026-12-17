@@ -1,10 +1,11 @@
-/** @file stripansi.c
-    @brief removes ansi escape sequences beginning with "\033["" and ending in
-   "m" or "K"
+/*  stripansi.c
+    removes ansi escape sequences beginning with "\033[""
+    and ending in "m" or "K"
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
-    @date 2026-02-09
+    7t5x0xbwlf
  */
 
 #include <stdio.h>

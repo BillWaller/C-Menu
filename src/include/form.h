@@ -1,10 +1,10 @@
-/** @file form.h
- *  @brief Form data structures, enums, types, end process declarations
- *  @author Bill Waller
- *  Copyright (c) 2025
- *  MIT License
- *  billxwaller@gmail.com
- *  @date 2026-02-09
+/*  form.h
+    Form data structures, enums, types, end process declarations
+    C-Menu - A User Interface Toolkit
+    Copyright © Bill Waller 2025, 2026
+    MIT License
+    billxwaller@gmail.com
+    7t5x0xbwlf
  */
 
 #pragma once

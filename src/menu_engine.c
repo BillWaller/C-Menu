@@ -1,11 +1,11 @@
-/** @file menu_engine.c
-    @brief The working part of C-Menu Menu
+/** menu_engine.c
+    The working part of C-Menu Menu
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
-    @date 2026-02-09
+    7t5x0xbwlf
  */
-
 /** @defgroup menu_engine Menu Engine
     @brief Main loop and command processor for the C-Menu menu system
     @details This module contains the core functionality for displaying menus,

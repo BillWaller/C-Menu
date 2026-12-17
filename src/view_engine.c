@@ -1,9 +1,10 @@
-/** @file view_engine.c
-    @brief The working part of View
+/*  view_engine.c
+    The working part of View
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
-    @date 2026-02-09
+    7t5x0xbwlf
  */
 
 /**

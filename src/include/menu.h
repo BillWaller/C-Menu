@@ -1,10 +1,10 @@
-/** @file menu.h
- *  @brief Menu data structures, enums, types, end external declarations
- *  @author Bill Waller
- *  Copyright (c) 2025
- *  MIT License
- *  billxwaller@gmail.com
- *  @date 2026-02-09
+/*  menu.h
+    Menu data structures, enums, types, end external declarations
+    C-Menu - A User Interface Toolkit
+    Copyright © Bill Waller 2025, 2026
+    MIT License
+    billxwaller@gmail.com
+    7t5x0xbwlf
  */
 
 #pragma once

@@ -1,9 +1,10 @@
-/** @file rsh.c
-    @brief restricted shell to run bash as root
+/*  rsh.c
+    restricted shell to run bash as root
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
-    @date 2026-02-09
+    7t5x0xbwlf
  */
 
 #define _GNU_SOURCE

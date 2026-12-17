@@ -1,30 +1,34 @@
-# @file Makefile
-# @brief Makefile for C-Menu application suite
-# Copyright © Bill Waller
-# MIT License
-# billxwaller@gmail.com
-# @date 2026-06-10
+#   Makefile
+#   C-Menu - A User Interface Toolkit
+#   Copyright © Bill Waller 2025, 2026
+#   MIT_LICENSE
+#   billxwaller@gmail.com
+#   7t5x0xbwlf
 #
-ifneq ($(CMENU_HOME),)
-	PREFIX:=$(HOME)/menuapp
-endif
-DISPLAY_MANIFEST=0
+PREFIX=/home/bill/menuapp
+# BUILD_TYPE=Release
 BUILD_TYPE=Debug
-# UI backend selection:
-#   NCURSES_UI    — legacy ncurses direct-use (default)
-#   UAL_UI        — UALUI with ncurses backend (src/ui/)
-#   NOTCURSES_UI  — UALUI with notcurses backend (src/ui/)
-# UI?="-DUAL_UI"
 # UI?=-DNCURSES_UI
-UI?="-DNOTCURSES_UI"
+# UI?=-DNOTCURSES_UI
+include UI.mk
+# EXP1=""
+# EXP2=""
+DEBUG_FLAGS=
+# = -fsanitize=bounds
+# -fsanitize=address
+# CC_EXTRA=-fsanitize=thread
+DISPLAY_MANIFEST=0
+# UI backend selection:
+#   NCURSES_UI    — UALUI with ncurses backend (default)
+#   NOTCURSES_UI  — UALUI with notcurses backend (src/ui/)
 ifeq ($(BUILD_TYPE), Release)
-	CFLAGS=-Ofast -s -fPIC -pthread $(UI)
-	EXTRA_CFLAGS=-flto
+	CFLAGS=-O3 -s -fPIC -pthread $(UI)
 	LINKOPT= -pthread -s
+#	EXTRA_CFLAGS=-flto
 else
-#	DEBUG_FLAGS=-DDEBUG_RESIZE -DDEBUG_LOG -DDEBUG_LAYOUT
-#	-DDEBUG_IMMEDOK
-	DEBUG_FLAGS=-DDEBUG_LOG -DDEBUG_WRAP -DDEBUG_UI
+#  	-DDEBUG_COLOR
+#	-DDEBUG_RESIZE -DDEBUG_LOG -DDEBUG_LAYOUT
+#	DEBUG_FLAGS= -DDEBUG_IMMED_UI
 	CFLAGS:=-O0 -g3 -fPIC $(DEBUG_FLAGS) -pthread -fno-omit-frame-pointer \
 		-rdynamic $(UI)
 	LINKOPT= -g3 -fno-omit-frame-pointer -rdynamic -pthread
@@ -32,14 +36,18 @@ endif
 INCLUDE_DIRS:=-I./include -I./ui
 CFLAGS+=$(INCLUDE_DIRS)
 
-ifeq ($(UI), "-DNOTCURSES_UI")
+ifeq ($(UI), -DNOTCURSES_UI)
 	PACKAGES= notcurses
 else
 	PACKAGES= panelw ncursesw
 endif
 
 CFLAGS+=$(shell pkg-config --cflags $(PACKAGES))
-CFLAGS+=-Wall -Wextra -Wshadow -Wpointer-arith -Wstrict-prototypes -Wmissing-prototypes -Wmissing-declarations -Werror -Wno-unused-parameter -Wno-unused-function -Wno-unused-variable -Wno-unused-result -Wno-unused-but-set-variable -Wno-unused-label -Wno-unused-value -Wno-unused-const-variable -Wno-unused-macros
+CFLAGS+=-march=native -Wall -Wextra -Wshadow -Wpointer-arith -Wstrict-prototypes \
+	-Wmissing-prototypes -Wmissing-declarations -Werror -Wno-unused-parameter \
+	-Wno-unused-function -Wno-unused-variable -Wno-unused-result \
+	-Wno-unused-but-set-variable -Wno-unused-label -Wno-unused-value  \
+	-Wno-unused-const-variable -Wno-unused-macros
 MAJOR=0
 MINOR=2
 PATCH=9
@@ -54,24 +62,29 @@ INSTALL_BIN_DIR:=$(PREFIX)/bin
 INSTALL_MAN_DIR:=$(PREFIX)/man/man1
 RPATH:=./:$(INSTALL_LIB_DIR):$(LIB_DIR)
 PAM_DIR:=/etc/pam.d
-CX:=-std=c23
+CX:=-std=gnu2y
 CC:=gcc $(CX) $(INCLUDE_DIRS)
 
-BINEXES:=menu form pick view ckeys \
-	whence rsh rsh_static rsh_pam \
-	iloan amort enterchr enterstr lf stripansi detach
+BINEXES:=menu form pick view ckeys whence rsh rsh_static rsh_pam \
+		 iloan amort enterchr enterstr lf stripansi detach
 
-MANPAGES:=cmenu.1.gz lf.1.gz rsh.1.gz
+ifeq ($(UI), -DNOTCURSES_UI)
+ 	BINEXES+=ui_hello ui_visual ui/ui_conformance_notcurses
+else
+ 	BINEXES+=ui_hello ui/ui_conformance_ncurses
+endif
+
+MANPAGES:=cmenu.1.gz form.1.gz pick.1.gz view.1.gz lf.1.gz rsh.1.gz whence.1.gz
 
 OTHER:=CMenu.conf
 
 LIB_SRCS=futil.c scriou.c exec.c sig.c
-ifeq ($(UI), "-DUAL_UI")
-	LIB_SRCS+=ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c \
+ifeq ($(UI), -DNCURSESL_UI)
+	LIB_SRCS+=ui/ui_ncurses.c ui/ui_ncurses_display.c ui/ui_ncurses_input.c \
 		ui/ui_common.c ui/ui_layout.c
 endif
-ifeq ($(UI), "-DNOTCURSES_UI")
-	LIB_SRCS+=ui/ui_notcurses.c ui/ui_notcurses_draw.c ui/ui_notcurses_input.c \
+ifeq ($(UI), -DNOTCURSES_UI)
+	LIB_SRCS+=ui/ui_notcurses.c ui/ui_notcurses_display.c ui/ui_notcurses_input.c \
 		ui/ui_common.c ui/ui_layout.c
 endif
 LIB_OBJS = $(LIB_SRCS:.c=.o)
@@ -82,23 +95,27 @@ COMMON_HDRS:=include/cm.h include/menu.h \
 COMMON_SRCS:=menu_engine.c parse_menu_desc.c curskeys.c \
 	fields.c cm_fields.c form_engine.c init.c init_view.c mem.c \
 	pick_engine.c popups.c view_engine.c
-ifeq ($(UI), "-DUAL_UI")
-	COMMON_HDRS+=include/ui_backend.h ui/ui_ncurses_internal.h
-	COMMON_SRCS+=ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c \
+ifeq ($(UI), -DNCURSES_UI)
+	NCURSES_HDRS+=include/ui_backend.h ui/ui_ncurses_internal.h \
+				 ui/ui_ncurses_compat.h
+	NCURSES_SRCS+=ui/ui_ncurses.c ui/ui_ncurses_display.c ui/ui_ncurses_input.c \
 		ui/ui_common.c ui/ui_layout.c
-	CFLAGS+=-DNCURSES_UI -DUAL_LEGACY_COMPAT
+	COMMON_HDRS+=$(NCURSES_HDRS)
+	COMMON_SRCS+=$(NCURSES_SRCS)
+	CFLAGS+=-DNCURSES_UI
 endif
-ifeq ($(UI), "-DNOTCURSES_UI")
-	COMMON_HDRS+=include/ui_backend.h ui/ui_notcurses_internal.h
-	COMMON_SRCS+=ui/ui_notcurses.c ui/ui_notcurses_draw.c \
+ifeq ($(UI), -DNOTCURSES_UI)
+	NOTCURSES_HDRS+=include/ui_backend.h ui/ui_notcurses_internal.h \
+				 ui/ui_ncurses_compat.h
+	NOTCURSES_SRCS+=ui/ui_notcurses.c ui/ui_notcurses_display.c \
 		ui/ui_notcurses_input.c ui/ui_common.c ui/ui_layout.c
-endif
-CC+=$(CFLAGS)
-ifeq ($(UI), "-DNOTCURSES_UI")
+	COMMON_HDRS+=$(NOTCURSES_HDRS)
+	COMMON_SRCS+=$(NOTCURSES_SRCS)
+	CFLAGS+=-DNOTCURSES_UI
 	NCLIBS:=-ltinfo
 endif
+CC+=$(CFLAGS)
 COMMON_OBJS=$(COMMON_SRCS:.c=.o)
-
 LDFLAGS:=$(LINKOPT) -L. -lcm -lm $(shell pkg-config --libs $(PACKAGES)) \
 		 $(NCLIBS) -Wl,-rpath,$(RPATH)
 SHARED_LDFLAGS:=-Wl,-ffunction-sections \
@@ -106,12 +123,13 @@ SHARED_LDFLAGS:=-Wl,-ffunction-sections \
 		-Wl,--gc-sections
 # -Wl,-Map=output.map
 
-.PHONY: all config help install man install_man clean uninstall helgrind valgrind conformance_test
+.PHONY: all config help install man install_man clean uninstall helgrind valgrind
 
-all:	$(LIB_SHARED) $(LIB_STATIC) $(BINEXES) CMenu.conf
+all:	$(LIB_SHARED) $(LIB_STATIC) $(BINEXES) man CMenu.conf
 	@echo Make Complete
 
 config:
+	@echo ------------------------------------------------------
 	@echo "     Build Date $(SYSDATE)"
 	@echo "     Build Type $(BUILD_TYPE)"
 	@echo "             UI $(UI)"
@@ -127,11 +145,13 @@ config:
 	@echo "     LIB_SHARED $(LIB_SHARED)"
 	@echo "     LIB_STATIC $(LIB_STATIC)"
 	@echo "INSTALL_LIB_DIR $(INSTALL_LIB_DIR)"
-	@echo "    INCLUDE_DIR $(INCLUDE_DIR)"
+	@echo "   INCLUDE_DIRS $(INCLUDE_DIRS)"
 	@echo "INSTALL_BIN_DIR $(INSTALL_BIN_DIR)"
 	@echo "INSTALL_MAN_DIR $(INSTALL_MAN_DIR)"
 	@echo "        LIB_DIR $(LIB_DIR)"
 	@echo "        PAM_DIR $(PAM_DIR)"
+	@echo "        BINEXES $(BINEXES)"
+	@echo "       PACKAGES $(PACKAGES)"
 	@echo "    COMMON_HDRS $(COMMON_HDRS)"
 	@echo "    COMMON_SRCS $(COMMON_SRCS)"
 	@echo "    COMMON_OBJS $(COMMON_OBJS)"
@@ -153,6 +173,16 @@ help:
 menu:	menu.c $(COMMON_OBJS) $(COMMON_HDRS) $(LIB_SHARED)
 	$(CC) $(COMMON_OBJS) menu.c -o $@ $(LDFLAGS)
 
+ui/ui_conformance_notcurses:
+	$(CC) ui/ui_conformance_test.c $(NOTCURSES_SRCS) \
+	   	init.o mem.o curskeys.o $(LDFLAGS) -lcm -o ui/ui_conformance_notcurses
+	@echo "Run ./ui_conformance_notcurses from a terminal to execute the test"
+
+ui/ui_conformance_ncurses:
+	$(CC) ui/ui_conformance_test.c $(NCURSES_SRCS) \
+	   	init.o	mem.o curskeys.o $(LDFLAGS) -lcm -o ui/ui_conformance_ncurses
+	@echo "Run ./ui_conformance_ncurses from a terminal to execute the test"
+
 form:	menu
 	ln -sf menu form
 pick:	menu
@@ -164,6 +194,18 @@ ckeys:	menu
 
 man: $(MANPAGES)
 
+enterchr: enterchr.c
+	$(CC) $< -o $@ -Wl,-rpath,$(RPATH)
+
+enterstr: enterstr.c
+	$(CC) $< -o $@ -Wl,-rpath,$(RPATH)
+
+stripansi: stripansi.c
+	$(CC) $< -o $@ -Wl,-rpath,$(RPATH)
+
+detach: detach.c
+	$(CC) $< -o $@ -Wl,-rpath,$(RPATH)
+
 rsh:	rsh.c
 	$(CC) $< -o $@
 
@@ -173,8 +215,26 @@ rsh_static:	rsh.c
 rsh_pam:	rsh.c
 	$(CC) -DRSH_PAM $< -o $@ -lpam -lpam_misc
 
-lf: lf.c $(LIB_SHARED)
-	$(CC) $< -o $@ $(LDFLAGS)
+ui_hello:	ui_hello.c $(COMMON_OBJS) $(LIB_SHARED)
+	$(CC) $< $(COMMON_OBJS) -o $@ $(LDFLAGS)
+	@echo $(COMMON_OBJS)
+
+# ifeq ($(UI), "-DNOTCURSES_UI")
+
+ui_visual:	ui_visual.c $(COMMON_OBJS) $(LIB_SHARED)
+	$(CC) $< $(COMMON_OBJS) -o $@ $(LDFLAGS)
+	@echo $(COMMON_OBJS)
+
+# endif
+
+lf: lf.c
+	$(CC) $< -o $@ -Wl,-rpath,$(RPATH)
+
+$(EXP1): $(EXP1).c $(EXP1).h
+	$(CC) $(CC_EXTRA) $< -o $@
+
+$(EXP2): $(EXP2).c $(EXP2).h $(LIB_SHARED)
+	$(CC) $(CC_EXTRA) $< -o $@ $(LDFLAGS)
 
 %:	%.c $(LIB_SHARED)
 	$(CC) $< -o $@ $(LDFLAGS)
@@ -204,48 +264,45 @@ cmenu.1.gz:	../docs/cmenu.md
 	pandoc -f markdown-smart -standalone --to man ../docs/cmenu.md -o cmenu.1
 	gzip -f cmenu.1
 
-lf.1.gz:	../docs/lf.md
-	pandoc -f markdown-smart -standalone --to man ../docs/lf.md -o lf.1
+lf.1.gz:	../docs/lf.1.md
+	pandoc -f markdown-smart -standalone --to man ../docs/lf.1.md -o lf.1
 	gzip -f lf.1
 
 rsh.1.gz:	../docs/rsh.md
 	pandoc -f markdown-smart -standalone --to man ../docs/rsh.md -o rsh.1
 	gzip -f rsh.1
 
+view.1.gz:	../docs/view.1.md
+	pandoc -f markdown-smart -standalone --to man ../docs/view.1.md -o view.1
+	gzip -f view.1
+
+form.1.gz:	../docs/form.md
+	pandoc -f markdown-smart -standalone --to man ../docs/form.md -o form.1
+	gzip -f form.1
+
+pick.1.gz:	../docs/pick.md
+	pandoc -f markdown-smart -standalone --to man ../docs/pick.md -o pick.1
+	gzip -f pick.1
+
+whence.1.gz:	../docs/whence.1.md
+	pandoc -f markdown-smart -standalone --to man ../docs/whence.1.md -o whence.1
+	gzip -f whence.1
+
 clean:
 	rm -rf $(BINEXES) $(CFLOW_OUTPUT) .user_id .group_id core scan-build* \
 	CMenu.conf manifest.txt manifest.ls perf.* x xx* *.[aeos] *.diff *.so \
 	*.cflow *.gc.. *.out *.1 *.1.gz CMakeFiles cmake_install.cmake \
 	   	CMakeCache.txt CMakefile CMAKE_BUILD_TYPE=Debug gdb.log ui/*.o \
-	conformance_ncurses conformance_notcurses
-
-conformance_test: ui/ui_conformance_test.c
-ifeq ($(UI), "-DNOTCURSES_UI")
-	$(CC) \
-		ui/ui_conformance_test.c \
-		ui/ui_notcurses.c ui/ui_notcurses_draw.c ui/ui_notcurses_input.c \
-		ui/ui_layout.c \
-		$(shell pkg-config --libs notcurses) \
-		-o conformance_notcurses
-	@echo "Run ./conformance_notcurses from a terminal to execute the test"
-else
-	$(CC) -DNCURSES_UI \
-		ui/ui_conformance_test.c \
-		ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c \
-		ui/ui_layout.c \
-		$(shell pkg-config --libs panelw ncursesw) \
-		-o conformance_ncurses
-	@echo "Run ./conformance_ncurses from a terminal to execute the test"
-endif
+	ui/ui_conformance_notcurses ui/ui_conformance_ncurses ui_hello ui_visual
 
 helgrind: lf
-	valgrind --tool=helgrind --log-file=helgrind.out -s \
-		./lf -H -L -T6 $(HOME) 1>/dev/null 2>/dev/null
+	valgrind --tool=helgrind --log-file=helgrind/helgrind.out -s \
+	    	./lf -H
 
 valgrind: menu
 	valgrind -v \
 		--tool=memcheck \
-	    	--log-file=valgrind.out \
+	    --log-file=valgrind.out \
 		--leak-check=full \
 		--show-leak-kinds=definite \
 		--show-reachable=no \
@@ -255,13 +312,13 @@ valgrind: menu
 		--keep-debuginfo=yes \
 		--suppressions=valgrind.supp \
 		--gen-suppressions=all \
-		./menu
+		./lf -H
 # 		./view -L60 -C90 -w lsp.log
 
 install:
 	rm -f	$(INSTALL_LIB_DIR)/libcm*
 	install -CDp 	$(COMMON_HDRS)	-t $(PREFIX)/include
-	install -CDp	menu whence lf detach enterchr enterstr \
+	install -CDp	menu whence lf lfsort detach enterchr enterstr \
 		iloan amort stripansi -t $(INSTALL_BIN_DIR)
 	install -Dp -o root -g root -m 6711	rsh rsh_static rsh_pam -t $(INSTALL_BIN_DIR)
 	install -CDp $(LIB_STATIC) -t $(INSTALL_LIB_DIR)
@@ -276,6 +333,14 @@ install:
 	ln	-sf	$(INSTALL_BIN_DIR)/menu $(INSTALL_BIN_DIR)/view
 	ln	-sf	$(INSTALL_BIN_DIR)/menu $(INSTALL_BIN_DIR)/ckeys
 	ldconfig
+	install -CDp cmenu.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp lf.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp rsh.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp view.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp form.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp pick.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp whence.1.gz	-t $(INSTALL_MAN_DIR)
+	./chkinst Makefile $(PREFIX)
 	./manifest.sh
 ifeq ($(DISPLAY_MANIFEST), 1)
 	cat manifest.txt
@@ -288,6 +353,10 @@ install_man:
 	install -CDp cmenu.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp lf.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp rsh.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp view.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp form.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp pick.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp whence.1.gz	-t $(INSTALL_MAN_DIR)
 
 uninstall:
 	$(INSTALL_BIN_DIR)/menu \

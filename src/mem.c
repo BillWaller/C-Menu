@@ -1,9 +1,10 @@
-/** @file mem.c
-    @brief Create and destroy main data structures for C-Menu
+/*  mem.c
+    Create and destroy main data structures for C-Menu
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
-    @date 2026-02-09
+    7t5x0xbwlf
  */
 
 /** @defgroup mem Memory Management

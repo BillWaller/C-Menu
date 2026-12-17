@@ -1,3 +1,11 @@
+/*  safe_strerror.h
+    Thread-safe cross-platform error string retriever.
+    C-Menu - A User Interface Toolkit
+    Copyright © Bill Waller 2025, 2026
+    MIT License
+    billxwaller@gmail.com
+    7t5x0xbwlf
+ */
 
 #pragma once
 // 1. Force feature test macros before any standard headers are pulled in

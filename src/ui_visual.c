@@ -1,14 +1,17 @@
 /*  ui_visual.c
     Small program to test UI Notcurses image display
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
+    7t5x0xbwlf
+ */
 */
 #define _GNU_SOURCE
 #define _XOPEN_SOURCE 600
 #include <common.h>
 
-int main(int argc, char **argv) {
+    int main(int argc, char **argv) {
     UiMultiMedia mm;
     char image_file[256] = _("photos/mountainside_flowers.jpg");
     Init *init = new_init(argc, argv);

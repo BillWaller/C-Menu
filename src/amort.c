@@ -1,9 +1,10 @@
-/** @file amort.c
-    @brief Installment Loan Amortization
+/** amort.c
+    Installment Loan Amortization
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
-    @date 2026-05-05
+    7t5x0xbwlf
  */
 #define _GNU_SOURCE
 #include <locale.h>

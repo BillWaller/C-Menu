@@ -1,8 +1,10 @@
 /*  ui_hello.c
     Small program to test the ncurses/notcurses UI backends
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
+    7t5x0xbwlf
  */
 #define _GNU_SOURCE
 #include "common.h"

@@ -1,11 +1,11 @@
-/** @file parse_menu_desc.c
-    @brief Parse menu description file and create Menu
+/** parse_menu_desc.c
+    Parse menu description file and create Menu
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
-    @date 2026-02-09
+    7t5x0xbwlf
  */
-
 /** @defgroup parse_menu Menu Parser
     @brief Functions for parsing menu description files and creating Menu
    structures

@@ -1,3 +1,10 @@
+#   CMakeLists.txt
+#   C-Menu - A User Interface Toolkit
+#   Copyright © Bill Waller 2025, 2026
+#   MIT_LICENSE
+#   billxwaller@gmail.com
+#   7t5x0xbwlf
+
 cmake_minimum_required(VERSION 4.1)
 
 set (CMAKE_C_STANDARD 23)

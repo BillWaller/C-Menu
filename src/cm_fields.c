@@ -1,4 +1,12 @@
-/** @file cm_fields.c
+/*  cm_fields.c
+    Installment Loan Amortization
+    C-Menu - A User Interface Toolkit
+    Copyright © Bill Waller 2025, 2026
+    MIT License
+    billxwaller@gmail.com
+    7t5x0xbwlf
+ */
+/**
     @brief Stand-alone Field Edit and Entry for C-Menu
     @details Currently, this modules contains a single function, cf_accept(),
     a lightweight yet fully functional field editor. For text fields, it is

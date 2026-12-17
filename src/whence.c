@@ -1,4 +1,11 @@
-/** @file whence.c
+/*  whence.c
+    C-Menu - A User Interface Toolkit
+    Copyright © Bill Waller 2025, 2026
+    MIT_LICENSE
+    billxwaller@gmail.com
+    7t5x0xbwlf
+ */
+/**
     @brief Find the full path of a file in the directories specified by the
     Copyright © Bill Waller 2025, 2026
     MIT License

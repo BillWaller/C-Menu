@@ -1,9 +1,10 @@
-/** @file enterchr.c
-    @brief Enter a single character from keyboard
+/*  file enterchr.c
+    brief Enter a single character from keyboard
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
-    @date 2026-02-09
+    7t5x0xbwlf
  */
 
 // #include "include/cm.h"

@@ -1,9 +1,10 @@
-/** @file scriou.c
-    @brief Screen IO Support for MENU
+/*  scriou.c
+    Screen IO Support for MENU
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
-    @date 2026-02-09
+    7t5x0xbwlf
  */
 
 /** Terminal Handling

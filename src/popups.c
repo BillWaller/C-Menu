@@ -1,9 +1,12 @@
-/** @file popups.c
-    @brief functions to create popup windows
+/*  popups.c
+    functions to create popup windows
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
-    @date 2026-03
+    7t5x0xbwlf
+ */
+/**
     @details This file contains functions to create popup windows for menu,
    form, pick, and view. The functions in this file are called by the main
    function in main.c when the user selects a menu option that requires a popup

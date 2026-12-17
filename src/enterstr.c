@@ -1,9 +1,10 @@
-/** @file enterstr.c
-    @brief Enter a string from keyboard
+/** enterstr.c
+    Enter a string from keyboard
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
-    @date 2026-02-09
+    7t5x0xbwlf
  */
 
 #include <stdbool.h>

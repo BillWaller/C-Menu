@@ -1,9 +1,9 @@
-# @file Makefile
-# @brief Makefile for C-Menu application suite
-# Copyright © Bill Waller
-# MIT License
-# billxwaller@gmail.com
-# @date 2026-06-10
+#   Makefile
+#   C-Menu - A User Interface Toolkit
+#   Copyright © Bill Waller 2025, 2026
+#   MIT_LICENSE
+#   billxwaller@gmail.com
+#   7t5x0xbwlf
 #
 PREFIX=/home/bill/menuapp
 # BUILD_TYPE=Release

@@ -1,11 +1,11 @@
-/** @file exec.c
-    @brief Functions to execute external commands
+/** exec.c
+    Functions to execute external commands
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
-    @date 2026-02-09
+    7t5x0xbwlf
  */
-
 /** @defgroup exec External Commands
     @brief This module provides functions to execute external commands
     @details Handles terminal settings, signal handling, and error reporting to

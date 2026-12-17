@@ -1,10 +1,11 @@
-/** @file futil.c
-    @brief General utility functions
+/*  futil.c
+    General utility functions
+    C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
-    @date 2026-02-09 */
-
+    7t5x0xbwlf
+ */
 /** @defgroup utility_functions Utility functions
     @brief string manipulation, file handling, and error reporting.
     @details These functions provide common operations such as trimming strings,

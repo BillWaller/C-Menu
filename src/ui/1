@@ -1,1 +1,0 @@
-int ui_waddch(UiSurface *s, ss_t w, const char c) {
