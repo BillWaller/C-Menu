@@ -118,6 +118,25 @@
 * [UI Functions - Capabilities](#ui-functions---capabilities)
   * [UI_GET_BACKEND](#ui_get_backend)
   * [UI_GET_CAPS](#ui_get_caps)
+* [UI Functions - Mice](#ui-functions---mice)
+  * [UI_MICE_ENABLE](#ui_mice_enable)
+  * [UI_MOUSEMASK](#ui_mousemask)
+* [UI Functions - Cursor](#ui-functions---cursor)
+  * [UI_CURSOR_ENABLE](#ui_cursor_enable)
+  * [UI_CURSOR_MOVE](#ui_cursor_move)
+  * [UI_CURS_SET](#ui_curs_set)
+* [UI Functions - Navigation](#ui-functions---navigation)
+  * [UI_GETMAXX](#ui_getmaxx)
+  * [UI_GETMAXY](#ui_getmaxy)
+  * [UI_GETMAXYX](#ui_getmaxyx)
+  * [UI_GET_SCREEN_SIZE](#ui_get_screen_size)
+  * [UI_GETYX](#ui_getyx)
+  * [UI_WMOVE](#ui_wmove)
+  * [UI_IDCOK](#ui_idcok)
+  * [UI_IDLOK](#ui_idlok)
+  * [UI_KEYPAD](#ui_keypad)
+  * [UI_SCROLLOK](#ui_scrollok)
+  * [UI_SETSCRREG](#ui_setscrreg)
   * [UI_BKGD](#ui_bkgd)
   * [UI_BKGRND](#ui_bkgrnd)
   * [UI_BKGDSET](#ui_bkgdset)
@@ -163,7 +182,6 @@
 * [UI Functions - Miscelaneous](#ui-functions---miscelaneous)
   * [UI_ACTION_DISPOSITION](#ui_action_disposition)
   * [UI_ANSWER_YN](#ui_answer_yn)
-  * [MK_CHIMERA](#mk_chimera)
   * [UI_DISPLAY_ERROR](#ui_display_error)
   * [UI_DISPLAY_IMAGE](#ui_display_image)
   * [UI_FAST_EXIT](#ui_fast_exit)
@@ -172,6 +190,13 @@
   * [UI_PARSE_ANSI](#ui_parse_ansi)
   * [UI_PERROR](#ui_perror)
   * [UI_VISUAL_DESTROY](#ui_visual_destroy)
+* [UI Functions - INTERNAL](#ui-functions---internal)
+  * [MK_CHIMERA](#mk_chimera)
+  * [UI_CURSOR_YX](#ui_cursor_yx)
+  * [UI_GET_NCCELL](#ui_get_nccell)
+  * [UI_GET_PLANE_IDX](#ui_get_plane_idx)
+  * [UI_NCPLANE_CLICKED](#ui_ncplane_clicked)
+  * [UI_SET_NCCELL](#ui_set_nccell)
 
 <!-- mtoc-end -->
 
@@ -1791,42 +1816,278 @@ caps - pointer to a UiCaps structure to be filled with the backend capabilities
 
 ---
 
->## UI Functions - Mice
+## UI Functions - Mice
 
->ui_mice_enable
->ui_mousemask
->ui_ncplane_clicked
+### UI_MICE_ENABLE
+
+```c
+int ui_mice_enable(int mask)
+```
+
+```
+Enable or disable mouse support
+
+mask Mouse event mask (0 to disable, non-zero to enable)
+
+Return 0 on success, -1 if UI is not initialized
+```
+
+### UI_MOUSEMASK
+
+```c
+int ui_mousemask(int mask)
+```
+
+```
+Enable or disable mouse support
+
+mask - mouse event mask
+
+Return 0 on success, -1 if UI is not initialized
+
+example: ui_mousemask(UIKEY_BUTTON1_CLICKED | UIKEY_BUTTON2_CLICKED | UIKEY_BUTTON3_CLICKED);
+```
 
 ---
 
->## UI Functions - Cursor
+## UI Functions - Cursor
 
->ui_cursor_enable
->ui_cursor_enable_yx
->ui_cursor_move
->ui_cursor_yx
->ui_curs_set
+### UI_CURSOR_ENABLE
+
+```c
+int ui_cursor_enable_yx(UiSurface *s, ss_t w, uint y, uint x, bool visible)
+```
+
+```
+Enable or disable the cursor at a specific position within a UiSurface
+      s - pointer to the UiSurface where the cursor will be enabled or
+          disabled
+      w - index of the window within the surface where the cursor will be enabled
+          or disabled
+      y - y-coordinate (row) for the cursor's position
+      x - x-coordinate (column) for the cursor's position
+visible - boolean value indicating whether to make the cursor visible (true)
+          or invisible (false)
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_CURSOR_MOVE
+
+```c
+int ui_cursor_move(UiSurface *s, ss_t w, uint y, uint x) 
+```
+
+```
+Move the cursor to a specified position within a UiSurface
+
+s - pointer to the UiSurface where the cursor will be moved
+w - index of the window within the surface where the cursor will be moved
+y - new y-coordinate (row) for the cursor's position
+x - new x-coordinate (column) for the cursor's position
+
+Rreturn 0 on success, or -1 on failure
+```
+
+### UI_CURS_SET
+
+```c
+int ui_curs_set(int visibility) 
+```
+
+```
+Set the visibility of the cursor
+visibility - integer value indicating the desired cursor visibility:
+                   0 - Invisible
+                   1 - Visible
+                   2 - Very visible (e.g., block cursor)
+Return 0 on success, or -1 on failure
+
+```
 
 ---
->## UI Functions - Navigation
 
->ui_get_plane_idx
->ui_getmaxx
->ui_getmaxy
->ui_getmaxyx
->ui_get_screen_size
->ui_getyx
->ui_wmove
+## UI Functions - Navigation
+
+### UI_GETMAXX
+
+```c
+int ui_getmaxx(UiSurface *s, ss_t w)
+```
+
+```
+Get the maximum number of columns of a window within a UiSurface
+
+s - pointer to the UiSurface for which to retrieve the maximum number of
+    columns
+w - index of the window within the surface for which to retrieve the maximum number of
+    columns
+
+Return maximum number of columns in the specified window or -1 on failure
+```
+
+### UI_GETMAXY
+
+```c
+int ui_getmaxy(UiSurface *s, ss_t w)
+```
+
+```
+Get the maximum number of rows of a window within a UiSurface
+
+s - pointer to the UiSurface for which to retrieve the maximum number of
+    rows
+w - index of the window within the surface for which to retrieve the maximum number of
+    rows
+
+Return maximum number of rows in the specified window or -1 on failure
+```
+
+### UI_GETMAXYX
+
+```c
+void ui_getmaxyx(UiSurface *s, ss_t w, uint *lines, uint *cols) 
+```
+
+```
+Get the maximum dimensions of a UiSurface
+
+    s - pointer to the UiSurface for which to retrieve the maximum dimensions
+    w - index of the window within the surface for which to retrieve the maximum
+        dimensions
+lines - pointer to a uint variable where the maximum number of lines (rows)
+        will be stored
+ cols - pointer to a uint variable where the maximum number of columns will
+        be stored
+```
+
+### UI_GET_SCREEN_SIZE
+
+```c
+void ui_get_screen_size(uint *lines, uint *cols)
+```
+
+```
+Get the current screen size (number of lines and columns)
+
+lines pointer to a uint variable where the number of lines (rows) will be stored
+ cols pointer to a uint variable where the number of columns will be stored
+```
+
+### UI_GETYX
+
+```c
+void ui_getyx(UiSurface *s, ss_t w, uint *lines, uint *cols)
+```
+
+```
+Get the current cursor position (y, x) of a UiSurface
+
+    s - pointer to the UiSurface for which to retrieve the cursor position
+    w - index of the window within the surface for which to retrieve the cursor position
+lines - pointer to a uint variable where the current line (row) will be stored
+ cols - pointer to a uint variable where the current column will be stored
+```
+
+### UI_WMOVE
+
+```c
+int ui_wmove(UiSurface *s, ss_t w, uint y, uint x)
+```
+
+```
+Move the cursor to a specified position within a UiSurface.
+s Pointer to the UiSurface where the cursor will be moved.
+w The index of the window within the surface where the cursor will be moved.
+y The new y-coordinate (row) for the cursor's position.
+x The new x-coordinate (column) for the cursor's position.
+ * @return 0 on success, or -1 on failure.
+
+```
 
 ---
 
 >## UI Functions - Window State
 
->ui_idcok
->ui_idlok
->ui_keypad
->ui_scrollok
->ui_setscrreg
+### UI_IDCOK
+
+```c
+int ui_idcok(UiSurface *s, ss_t w, bool enable) 
+```
+```
+Enable or disable the use of the insert/delete character capabilities for a UiSurface
+s Pointer to the UiSurface for which to enable or disable the insert/delete character capabilities
+
+     w - index of the window within the surface for which to enable or disable the insert/delete character capabilities
+enable - boolean value indicating whether to enable (true) or disable (false) the insert/delete character capabilities
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_IDLOK
+
+```c
+int ui_idlok(UiSurface *s, ss_t w, bool enable) 
+```
+
+```
+Enable or disable the use of the insert/delete line capabilities for a UiSurface
+     s - pointer to the UiSurface for which to enable or disable the
+insert/delete line capabilities
+     w - index of the window within the surface for which to enable or disable the insert/delete line capabilities
+enable - boolean value indicating whether to enable (true) or disable (false) the insert/delete line capabilities
+
+Return 0 on success, or -1 on failure
+ */
+```
+
+### UI_KEYPAD
+
+```c
+int ui_keypad(UiSurface *s, ss_t w, bool enable) 
+```
+
+```
+Enable or disable the keypad for a UiSurface
+
+     s - pointer to the UiSurface for which to enable or disable the keypad
+     w - index of the window within the surface for which to enable or disable the keypad
+enable - boolean value indicating whether to enable (true) or disable (false) the keypad
+
+ * @return 0 on success, or -1 on failure
+```
+
+### UI_SCROLLOK
+
+```c
+int ui_scrollok(UiSurface *s, ss_t w, bool enable) 
+```
+
+```
+Enable or disable scrolling for a UiSurface
+
+     s - pointer to the UiSurface for which to enable or disable scrolling
+     w - index of the window within the surface for which to enable or disable scrolling
+enable - boolean value indicating whether to enable (true) or disable (false) scrolling
+
+Return 0 on success, or -1 on failure
+```
+
+### UI_SETSCRREG
+
+```c
+int ui_setscrreg(UiSurface *s, ss_t w, uint top, uint bottom) 
+```
+
+```
+Set the scrolling region for a UiSurface
+     s - pointer to the UiSurface for which to set the scrolling region
+     w - index of the window within the surface for which to set the scrolling region
+   top - top line of the scrolling region (0-based)
+bottom - bottom line of the scrolling region (0-based)
+
+Return 0 on success, or -1 on failure
+```
 
 ---
 
@@ -1849,7 +2110,6 @@ Return 0 on success, or -1 on failure
 
 Same as ui_bkgrnd(), but this function is deprecated and may be removed in future versions of the UAL_UI library. Use ui_bkgrnd() instead.
 ```
-
 
 ### UI_BKGRND
 
@@ -1902,7 +2162,6 @@ cell - pointer to a UiCell structure representing the desired background attribu
 
 Return 0 on success, or -1 on failure
 ```
-
 
 ### UI_CLEAR
 
@@ -2143,9 +2402,6 @@ attrs - attributes to be applied to the cell
 Return 0 on success, or -1 on failure
 ```
 
->ui_set_nccell
->ui_get_nccell
-
 ---
 
 ## UI Functions - Conversion
@@ -2164,7 +2420,6 @@ mbc - input multibyte character
 
 This function converts a single multibyte character to a wide character. It uses the mbrtowc function to perform the conversion and handles any errors by setting the output to a question mark ('?') if the conversion fails. The output array is null-terminated.
 ```
-
 
 ### UI_MBSTR_TO_CELLSTR
 
@@ -2187,7 +2442,6 @@ cell_base - pointer to a UiCell structure that serves as the base for attributes
 
 Return The number of converted characters (excluding the null terminator)
 ```
-
 
 ### UI_MBSTR_TO_WCSTR
 
@@ -2461,8 +2715,6 @@ Return The curses color pair index corresponding to the given foreground and bac
 
 ## UI Functions - Miscelaneous
 
-
-
 ### UI_ACTION_DISPOSITION
 
 ```c
@@ -2486,26 +2738,6 @@ int ui_answer_yn(char *msg0, char *msg1, char *msg2, char *msg3)
 Prompt the user for a Yes or No answer.
 
 msg[0-3] - message string to display in the dialog window.
-```
-
-### MK_CHIMERA
-
-```c
-int mk_chimera(UiCell *cell, char c)
-```
-
-```
-Create a cell with specified character, using background cell style
-and channels
-
-cell - pointer to UiCell
-   c - character
-
-Return 0 on success, -1 on error
-
-NOTE: This is not a UAL_UI function and it only works with Noturses.
-It is of little use, but it solved a problem for me once, so I put it in here. 
-You probably will not need it, but if you do, use #ifdef NOTCURSES_UI to prevent compilation errors.
 ```
 
 ### UI_DISPLAY_ERROR
@@ -2624,6 +2856,130 @@ void ui_visual_destroy(UiMultiMedia *mm)
 Destroy the multimedia context
 
 mm - multimedia context to destroy
+```
+
+---
+
+## UI Functions - INTERNAL
+
+These functions are intended for internal use within the UAL_UI library. They
+are not compatible with other user interface back-ends and may be removed or
+changed in future versions of the UAL_UI library. They are included for
+completeness, to provide insight into the internal workings of the UAL_UI
+library, and to facilitate debugging and development of the library.
+
+### MK_CHIMERA
+
+```c
+int mk_chimera(UiCell *cell, char c)
+```
+
+```
+Create a cell with specified character, using background cell style
+and channels
+
+cell - pointer to UiCell
+   c - character
+
+Return 0 on success, -1 on error
+
+NOTE: This is not a UAL_UI function and it only works with Noturses.
+It is of little use, but it solved a problem for me once, so I put it in here. 
+You probably will not need it, but if you do, use #ifdef NOTCURSES_UI to prevent compilation errors.
+```
+
+### UI_CURSOR_YX
+
+```c
+void ui_cursor_yx(int *y, int *x)
+```
+
+```
+Get the current cursor position within a window of a UI surface
+
+s - pointer to the UiSurface containing the window
+w - index of the window within the surface
+y - pointer to an unsigned integer to store the y-coordinate of the cursor
+x - pointer to an unsigned integer to store the x-coordinate of the cursor
+```
+
+### UI_GET_NCCELL
+
+```c
+int ui_get_nccell(UiSurface *sfc, ss_t w, const UiCell *cell, wchar_t *wstr, UiStyle *style, short *pair)
+```
+
+```
+Get the properties of a cell at the current cursor position in a window of a UI surface
+
+  sfc - pointer to the UiSurface containing the window
+    w - index of the window within the surface
+ cell - pointer to a UiCell structure to store the cell properties
+ wstr - pointer to a wide character string to store the cell's character(s)
+style - pointer to a UiStyle variable to store the cell's style attributes
+ pair - pointer to a short variable to store the color pair index of the cell
+
+Return 0 on success, -1 on failure
+
+This function retrieves the properties of a cell at the current cursor position
+in a window of a UI surface It fills in the provided UiCell structure with
+the cell's properties, including its character(s), style attributes, and
+color pair index If any of the input pointers are NULL, it returns -1
+```
+
+### UI_GET_PLANE_IDX
+
+```c
+uint ui_get_plane_idx(UiSurface *s, struct ncplane *plane)
+```
+
+```
+Get the index of a given ncplane in the UiSurface's plane array
+    s - UiSurface containing the planes
+plane - ncplane to find
+
+Return The index of the plane in the UiSurface's mplane array, or -1 if not found
+```
+
+### UI_NCPLANE_CLICKED
+
+```c
+NcPlane *ui_ncplane_clicked(UiSurface *s, ss_t w, ncinput *ni)
+```
+
+```
+Determine which ncplane was clicked based on the mouse event coordinates
+
+ s - UiSurface containing the planes
+ w - index of the plane to check for clicks
+ni - NotCurses input event containing mouse coordinates
+
+Return The ncplane that was clicked, or NULL if no plane was clicked
+```
+
+### UI_SET_NCCELL
+
+```c
+int ui_set_nccell(UiSurface *sfc, ss_t w, UiCell *cell, const wchar_t *wstr, const UiStyle style, short pair)
+```
+
+```
+Set the properties of a cell at the current cursor position in a window of a UI surface
+
+  sfc - pointer to the UiSurface containing the window
+    w - index of the window within the surface
+ cell - pointer to a UiCell structure representing the cell properties to set
+ wstr - pointer to a wide character string representing the character(s) to set in
+        the  cell
+style - style attributes to set for the cell
+ pair - color pair index to set for the cell
+
+Return 0 on success, -1 on failure
+
+This function sets the properties of a cell at the current cursor position
+in a window of a UI surface It updates the specified UiCell structure with
+the provided character(s), style attributes, and color pair index If any
+of the input pointers are NULL, it returns -1.
 ```
 
 ---

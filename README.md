@@ -2,7 +2,7 @@
 
 # C-Menu - User Interface Toolkit
 
-## Introduction - The Basics
+## The Basics
 
 C-Menu is a fast, modular toolkit for building terminal-based user interfaces on Linux. Its components can be combined to create responsive menus, forms, pick lists, viewers, file-finding workflows, and administrative tools without the overhead of a heavyweight GUI stack. And, with C-Menu, you can build applications without ever touching a single line of C code. The C-Menu components are designed to be combined with shell scripts, external commands, and other utilities to create powerful workflows that are easy to use and easy to maintain. And, C-Menu's learning curve is gentle enough that even hobbyists with no programming background can be completing menu driven front-ends in an afternoon.
 
@@ -16,7 +16,7 @@ Because C-Menu uses the Uniform Abstraction Layer for User Interfaces (UAL_UI), 
 
 ## For More Advanced Developers
 
-For more sophisticated developers, complex applications can be be built using the C-Menu API and UAL_UI APIs. These APIs are fully integrated with modern editors and IDEs. As you type C-Menu and UAL_UI function names, you automatically get auto-completion and inline documentation, making it easy to learn and use. That's why C-Menu is an indispensable tool for skill levels ranging from shell script hobbyists to professional developers and system administrators.
+For more sophisticated developers, complex applications can be be built using the C-Menu and UAL_UI APIs. These APIs are fully integrated with modern editors and IDEs. As you type C-Menu and UAL_UI function names, you automatically get auto-completion and inline documentation, making it easy to learn and use. That's why C-Menu is an indispensable tool for skill levels ranging from shell script hobbyists to professional developers and system administrators.
 
 The UAL_UI abstracts away the arcane nuances of back-end user interface libraries and gives you access to high-level capabilities, so you can focus on building your application rather than the underlying implementation. C-Menu is full of practical examples and documentation to jump-start your trek into building high performance, user friendly applications.
 
@@ -34,7 +34,7 @@ The UAL_UI abstracts away the arcane nuances of back-end user interface librarie
 
 ## Uniform Abstraction Layer for User Interfaces
 
-![lf](screenshots/UAL_UI_header.png)
+![Uniform Abstraction Layer for User Interfaces](screenshots/UAL_UI_header.png)
 
 C-Menu has fully integrated the new Uniform Abstraction Layer (UAL) for UI Backends. Currently, NCurses and Notcurses are fully supported, and additional backends such as GTK and qt can be added in the future. The UAL allows C-Menu to provide a consistent interface across different terminal environments, while also enabling advanced features such as mouse support, color management, and improved performance. This makes C-Menu more versatile and adaptable to a wider range of use cases.
 
@@ -92,6 +92,7 @@ Makefile - NCURSES
 CMake switching to NOTCURSES
 Makefile switching to NOTCURSES
 ```
+
 ---
 
 To build with CMake, remain in the source directory, C-Menu/src, and type:
@@ -194,6 +195,7 @@ Instead of treating menus, forms, selection lists, and viewers as separate one-o
 | `lf`      | Regular-expression-based file finder               | File discovery, filtering, pipelines                   |
 | `rsh`     | Privileged shell helper                            | Controlled administrative workflows                    |
 | `C-Keys`  | Keyboard and mouse diagnostic utility              | Input testing and terminal diagnostics                 |
+
 
 ## Quick Start
 
