@@ -4,13 +4,13 @@
 
 <!-- mtoc-start -->
 
-- [Introduction](#introduction)
-- [Exercise 1: System Configurations](#exercise-1-system-configurations)
-  - [SDDM Background Configuration](#sddm-background-configuration)
-    - [Requisites](#requisites)
-  - [Ghostty Configuration](#ghostty-configuration)
-  - [Alacritty and Kitty](#alacritty-and-kitty)
-  - [Rustlings Exercises](#rustlings-exercises)
+* [Introduction](#introduction)
+* [Exercise 1: System Configurations](#exercise-1-system-configurations)
+  * [SDDM Background Configuration](#sddm-background-configuration)
+    * [Requisites](#requisites)
+  * [Ghostty Configuration](#ghostty-configuration)
+  * [Alacritty and Kitty](#alacritty-and-kitty)
+  * [Rustlings Exercises](#rustlings-exercises)
 
 <!-- mtoc-end -->
 
@@ -387,3 +387,11 @@ of the preemptive error checking. If the character you are trying to enter would
 result in no matches, the line editor will reject it.
 
 🐸 Enjoy using C-Menu! If you encounter any issues or have questions, feel free to open an issue on the C-Menu GitHub repository
+
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

@@ -245,3 +245,10 @@ Values can also be specified as HTML-style hex color codes, such as #ff0000 for 
 
 
 
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

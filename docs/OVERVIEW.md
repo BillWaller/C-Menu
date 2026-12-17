@@ -731,3 +731,12 @@ OTHER DEALINGS IN THE SOFTWARE.
 ---
 
 🐸 Enjoy using C-Menu! If you encounter any issues or have questions, feel free to open an issue on the C-Menu GitHub repository.
+
+
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

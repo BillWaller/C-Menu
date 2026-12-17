@@ -95,3 +95,12 @@ Parsing: Lines beginning with # are comments and are ignored. Lines containing k
 C-Menu themes allow you to customize the appearance of C-Menu to your liking. You can create your own themes or use one of the built-in themes. By using themes, you can easily switch between different appearances for C-Menu without having to edit the main configuration file or restart C-Menu. Themes are a powerful way to personalize your C-Menu experience and make it more enjoyable to use. Whether you prefer a dark theme, a light theme, or something in between, C-Menu has you covered with its flexible theming system.
 
 With this knowledge, go forth and create your own custom themes to make C-Menu look exactly how you want it to!
+
+
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

@@ -270,3 +270,11 @@ menu
 ## Conclusion
 
 You have successfully built and installed C-Menu from source. You can now use the C-Menu binaries and libraries in your projects or run the C-Menu applications as needed. If you encounter any issues during the build or installation process, please refer to the documentation or seek help from the C-Menu community.
+
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

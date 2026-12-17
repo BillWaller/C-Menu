@@ -118,3 +118,11 @@ A minimal UAL_UI program to display an image in a bordered window.
 
 The purpose of ui_visual is to demonstrate how to create simple UAL_UI programs that display image files on UI surfaces and can be integrated into C-Menu applications.
 
+
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

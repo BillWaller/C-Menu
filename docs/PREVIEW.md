@@ -177,3 +177,11 @@ Choose the option that best suits your needs and follow the instructions to get
 C-Menu up and running on your system.
 
 ---
+
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

@@ -71,3 +71,11 @@ export PS1="\[\e[1;32m\]\u@\h(\l)\W▶\[\e[0m\]"
 export XUSER="$(id -un)"
 [ "$XUSER" = "root" ] && export PS1="\[\e[1;31m\]\u@\h(\l)\W▶\[\e[0m\]"
 ```
+
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

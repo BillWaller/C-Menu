@@ -4,29 +4,29 @@
 
 <!-- mtoc-start -->
 
-- [C-Menu Desktop Files](#c-menu-desktop-files)
-- [C-Menu bashrc Configuration](#c-menu-bashrc-configuration)
-  - [Shell Logging](#shell-logging)
-  - [Prepend Path](#prepend-path)
-  - [Helpful C-Menu Environment Variables](#helpful-c-menu-environment-variables)
-  - [Security Through Obscurity](#security-through-obscurity)
-  - [RSH Helpers](#rsh-helpers)
-  - [Privilege Indicator Shell Prompts](#privilege-indicator-shell-prompts)
-  - [Terminal and Editor Settings](#terminal-and-editor-settings)
-  - [GDB Debugging Setup](#gdb-debugging-setup)
-  - [If You Can't Stop Typing "vi"](#if-you-cant-stop-typing-vi)
-  - [C-Menu Startup with "mm"](#c-menu-startup-with-mm)
-  - [Curses Escape Delay](#curses-escape-delay)
-  - [Use lsd or eza instead of ls](#use-lsd-or-eza-instead-of-ls)
-  - [Locale Settings](#locale-settings)
-  - [System Specific Environment Variables](#system-specific-environment-variables)
-- [C-Menu Configuration](#c-menu-configuration)
-- [Terminal Configurations](#terminal-configurations)
-  - [Ghostty](#ghostty)
-  - [Kitty](#kitty)
-  - [Alacritty](#alacritty)
-- [Tree-Sitter](#tree-sitter)
-  - [Tree-Sitter config.json](#tree-sitter-configjson)
+* [C-Menu Desktop Files](#c-menu-desktop-files)
+* [C-Menu bashrc Configuration](#c-menu-bashrc-configuration)
+  * [Shell Logging](#shell-logging)
+  * [Prepend Path](#prepend-path)
+  * [Helpful C-Menu Environment Variables](#helpful-c-menu-environment-variables)
+  * [Security Through Obscurity](#security-through-obscurity)
+  * [RSH Helpers](#rsh-helpers)
+  * [Privilege Indicator Shell Prompts](#privilege-indicator-shell-prompts)
+  * [Terminal and Editor Settings](#terminal-and-editor-settings)
+  * [GDB Debugging Setup](#gdb-debugging-setup)
+  * [If You Can't Stop Typing "vi"](#if-you-cant-stop-typing-vi)
+  * [C-Menu Startup with "mm"](#c-menu-startup-with-mm)
+  * [Curses Escape Delay](#curses-escape-delay)
+  * [Use lsd or eza instead of ls](#use-lsd-or-eza-instead-of-ls)
+  * [Locale Settings](#locale-settings)
+  * [System Specific Environment Variables](#system-specific-environment-variables)
+* [C-Menu Configuration](#c-menu-configuration)
+* [Terminal Configurations](#terminal-configurations)
+  * [Ghostty](#ghostty)
+  * [Kitty](#kitty)
+  * [Alacritty](#alacritty)
+* [Tree-Sitter](#tree-sitter)
+  * [Tree-Sitter config.json](#tree-sitter-configjson)
 
 <!-- mtoc-end -->
 
@@ -690,3 +690,11 @@ for your file types. Below an example layout for parser installation.
 ```
 
 ---
+
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

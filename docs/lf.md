@@ -369,3 +369,11 @@ or code editor to build and run lf, and to debug and profile it.
 
 The restriction of ~10 million files has been removed.
 
+
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

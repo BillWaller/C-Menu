@@ -161,3 +161,11 @@ Scene 5. Now, let's try it with rsh. This will be a much shorter story. You type
 
 Scene 6. Try the command again, and viola: it works. Nothing left to do. Type x to return to your normal user. The prompt changes to green and is labeled with your user name. No need to ask the computer who you are, you know because you use rsh.
 
+
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

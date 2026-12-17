@@ -86,3 +86,11 @@ git push origin your-branch-name
 ## 🚀 Recognition
 
 Contributors are the lifeblood of open source. Your profile will be added to our contributors list in the `README.md` once your pull request is merged!
+
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

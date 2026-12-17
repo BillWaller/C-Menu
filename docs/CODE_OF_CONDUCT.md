@@ -17,3 +17,10 @@ Violations can be reported to [billxwaller@gmail.com].
 
 *Adapted from the [Contributor Covenant](https://contributor-covenant.org) v2.1.*
 
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

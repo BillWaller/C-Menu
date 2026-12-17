@@ -531,3 +531,11 @@ If you contribute examples, documentation improvements, or fixes, keeping exampl
 - [Valgrind](docs/valgrind.md) - memory-checking notes and best practices
 - [Roadmap](docs/ROADMAP.md) - planned features and future directions'
 - [Contributing](docs/CONTRIBUTING.md) - guidelines for contributing to the project
+
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

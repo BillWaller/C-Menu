@@ -253,3 +253,11 @@ and regular expression search for "transport". View also provides full-screen
 windowing and horizontal scrolling.
 
 ![LSP Log in View](../screenshots/lsp_log3.png)
+
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```

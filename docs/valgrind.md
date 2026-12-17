@@ -91,3 +91,11 @@ indicate a real leak that should be investigated.
 
 - Suppression file: [`src/valgrind.supp`](../src/valgrind.supp)
 - Sample Valgrind output (before fixes): [`src/valgrind.out`](../src/valgrind.out)
+
+```
+C-Menu - A User Interface Toolkit
+Copyright © Bill Waller 2025, 2026
+MIT License
+billxwaller@gmail.com
+7t5x0xbwlf
+```
