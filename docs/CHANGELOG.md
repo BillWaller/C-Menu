@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-17T09:34:10-06:00* - FIXES: While completing the UAL_UI_API.md documentation, fast_exit() was added to ui_notcurses.c causing a compilation error. This commit fixes the issue by correcting the added code. 
+
+*2026-12-17T09:09:12-06:00* - Update CHANGELOG.md 
+
 *2026-12-17T09:07:32-06:00* - FIXES: While completing the UAL_UI_API.md documentation, some lines of code in ui_notcurses_display.c and ui_ncurses_display.c were inadvertently removed causing the build to fail. This commit restores those lines. 
 
 *2026-12-16T19:35:12-06:00* - Update CHANGELOG.md 
