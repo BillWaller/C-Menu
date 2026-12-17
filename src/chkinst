@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # chkinst
 # check cmenu installation for missing and duplicate executables
-
+# This script checks if the cmenu executables, man pages, and libraries are correctly installed in the specified prefix directory and are the first in the PATH, MANPATH, and LIBPATH respectively.
 perror() {
     echo $red$1$reset
 }

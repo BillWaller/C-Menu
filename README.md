@@ -119,23 +119,37 @@ make install
 
 ### Troubleshooting
 
+The chkinst script checks if the cmenu executables, man pages, and libraries are correctly installed in the specified prefix directory and are the first in the PATH, MANPATH, and LIBPATH respectively.
+
 Cd to the C-Menu/src directory and type:
 
 ```bash
 ./chkinst
 ```
 
+
 You should see a list of installed files similar to the following:
 
-```bash
-/home/bill/menuapp/lib64/libcm.so
-/home/bill/menuapp/bin/view
-/home/bill/menuapp/bin/menu
-/home/bill/menuapp/bin/form
-/home/bill/menuapp/bin/pick
-/home/bill/menuapp/bin/whence
-/home/bill/menuapp/bin/lf
-/home/bill/menuapp/bin/stripansi
+```./chkinst /home/bill/menuapp
+/home/bill/menuapp/bin/form ok
+/home/bill/menuapp/bin/lf ok
+/home/bill/menuapp/bin/menu ok
+/home/bill/menuapp/bin/pick ok
+/home/bill/menuapp/bin/view ok
+/home/bill/menuapp/bin/rsh ok
+/home/bill/menuapp/bin/rsh_static ok
+/home/bill/menuapp/bin/rsh_pam ok
+/home/bill/menuapp/bin/stripansi ok
+/home/bill/menuapp/bin/whence ok
+/home/bill/menuapp/man/man1/cmenu.1.gz ok
+/home/bill/menuapp/man/man1/form.1.gz ok
+/home/bill/menuapp/man/man1/lf.1.gz ok
+/home/bill/menuapp/man/man1/pick.1.gz ok
+/home/bill/menuapp/man/man1/rsh.1.gz ok
+/home/bill/menuapp/man/man1/view.1.gz ok
+/home/bill/menuapp/man/man1/whence.1.gz ok
+/home/bill/menuapp/lib64/libcm.so.0.2.9 ok
+cmenu installation check passed
 ```
 
 If the executables are not found, check your PATH environment variable and make sure it includes the directory where the C-Menu binaries were installed. You may also find that you have multiple copies of the executables installed, and the one that is being found first in your path is not the one you just built. You can check which executable is being found by typing:
