@@ -108,11 +108,6 @@
   * [UI_SHUTDOWN](#ui_shutdown)
   * [UI_ABEND](#ui_abend)
   * [UI_DEF_PROG_MODE](#ui_def_prog_mode)
-* [UI Functions - DEPRECATED](#ui-functions---deprecated)
-  * [UI_NCURSES_GET_SCREEN](#ui_ncurses_get_screen)
-  * [UI_NCURSES_GET_PANEL](#ui_ncurses_get_panel)
-  * [UI_NCURSES_SURFACE_GET_WIN](#ui_ncurses_surface_get_win)
-* [UI Functions - DEPRECATIONS END](#ui-functions---deprecations-end)
 * [UI Functions - State](#ui-functions---state)
   * [UI_SUB_SURFACE_STR](#ui_sub_surface_str)
 * [UI Functions - Capabilities](#ui-functions---capabilities)
@@ -123,20 +118,22 @@
   * [UI_MOUSEMASK](#ui_mousemask)
 * [UI Functions - Cursor](#ui-functions---cursor)
   * [UI_CURSOR_ENABLE](#ui_cursor_enable)
-  * [UI_CURSOR_MOVE](#ui_cursor_move)
   * [UI_CURS_SET](#ui_curs_set)
 * [UI Functions - Navigation](#ui-functions---navigation)
+  * [UI_CURSOR_MOVE](#ui_cursor_move)
   * [UI_GETMAXX](#ui_getmaxx)
   * [UI_GETMAXY](#ui_getmaxy)
   * [UI_GETMAXYX](#ui_getmaxyx)
   * [UI_GET_SCREEN_SIZE](#ui_get_screen_size)
   * [UI_GETYX](#ui_getyx)
   * [UI_WMOVE](#ui_wmove)
+* [UI Functions - Window State](#ui-functions---window-state)
   * [UI_IDCOK](#ui_idcok)
   * [UI_IDLOK](#ui_idlok)
   * [UI_KEYPAD](#ui_keypad)
   * [UI_SCROLLOK](#ui_scrollok)
   * [UI_SETSCRREG](#ui_setscrreg)
+* [UI Functions - Window Manipulation](#ui-functions---window-manipulation)
   * [UI_BKGD](#ui_bkgd)
   * [UI_BKGRND](#ui_bkgrnd)
   * [UI_BKGDSET](#ui_bkgdset)
@@ -197,6 +194,11 @@
   * [UI_GET_PLANE_IDX](#ui_get_plane_idx)
   * [UI_NCPLANE_CLICKED](#ui_ncplane_clicked)
   * [UI_SET_NCCELL](#ui_set_nccell)
+* [UI Functions - DEPRECATED](#ui-functions---deprecated)
+  * [UI_NCURSES_GET_SCREEN](#ui_ncurses_get_screen)
+  * [UI_NCURSES_GET_PANEL](#ui_ncurses_get_panel)
+  * [UI_NCURSES_SURFACE_GET_WIN](#ui_ncurses_surface_get_win)
+* [UI Functions - DEPRECATIONS END](#ui-functions---deprecations-end)
 
 <!-- mtoc-end -->
 
@@ -1098,7 +1100,7 @@ int ui_border_title(UiSurface *sfc, const char *title)
 ```
 
 ```
-Display the top border with a title
+_Display the top border interrupted with a title
 
   box - Pointer to the window on which to display the title border
 title - Title text to display
@@ -1723,53 +1725,6 @@ Define the program mode for the UI, saving the current terminal state
 
 ---
 
-## UI Functions - DEPRECATED
-
-WARNING: These legacy functions are deprecated and may be removed in future
-versions of the UAL_UI library. Using these functions is not recommended, as
-they are only compatible with the NCurses back-end.
-
-### UI_NCURSES_GET_SCREEN
-
-```c
-SCREEN *ui_ncurses_get_screen()
-```
-
-```
-Get the current SCREEN pointer used by the UAL_UI
-```
-
-### UI_NCURSES_GET_PANEL
-
-```c
-PANEL *ui_ncurses_surface_get_panel()
-```
-
-```
-Get the current PANEL pointer for a specific window within a UiSurface
-
-s - pointer to the UiSurface containing the window
-w - index of the window within the surface for which to retrieve the PANEL pointer
-
-Return The PANEL pointer for the specified window, or NULL if the UiSurface is NULL
-```
-
-### UI_NCURSES_SURFACE_GET_WIN
-
-```c
-WINDOW *ui_ncurses_surface_get_win(const UiSurface *s, ss_t w)
-```
-
-```
-Get the current FILE pointer for the TTY used by the UI
-
-Return The FILE pointer for the TTY if the UI is initialized, or NULL if the UI is not initialized
-```
-
-## UI Functions - DEPRECATIONS END
-
----
-
 ## UI Functions - State
 
 ### UI_SUB_SURFACE_STR
@@ -1872,23 +1827,6 @@ visible - boolean value indicating whether to make the cursor visible (true)
 Return 0 on success, or -1 on failure
 ```
 
-### UI_CURSOR_MOVE
-
-```c
-int ui_cursor_move(UiSurface *s, ss_t w, uint y, uint x) 
-```
-
-```
-Move the cursor to a specified position within a UiSurface
-
-s - pointer to the UiSurface where the cursor will be moved
-w - index of the window within the surface where the cursor will be moved
-y - new y-coordinate (row) for the cursor's position
-x - new x-coordinate (column) for the cursor's position
-
-Rreturn 0 on success, or -1 on failure
-```
-
 ### UI_CURS_SET
 
 ```c
@@ -1908,6 +1846,23 @@ Return 0 on success, or -1 on failure
 ---
 
 ## UI Functions - Navigation
+
+### UI_CURSOR_MOVE
+
+```c
+int ui_cursor_move(UiSurface *s, ss_t w, uint y, uint x) 
+```
+
+```
+Move the cursor to a specified position within a UiSurface
+
+s - pointer to the UiSurface where the cursor will be moved
+w - index of the window within the surface where the cursor will be moved
+y - new y-coordinate (row) for the cursor's position
+x - new x-coordinate (column) for the cursor's position
+
+Rreturn 0 on success, or -1 on failure
+```
 
 ### UI_GETMAXX
 
@@ -2007,7 +1962,7 @@ x The new x-coordinate (column) for the cursor's position.
 
 ---
 
->## UI Functions - Window State
+## UI Functions - Window State
 
 ### UI_IDCOK
 
@@ -2091,7 +2046,7 @@ Return 0 on success, or -1 on failure
 
 ---
 
->## UI Functions - Window Manipulation
+## UI Functions - Window Manipulation
 
 ### UI_BKGD
 
@@ -2982,4 +2937,50 @@ the provided character(s), style attributes, and color pair index If any
 of the input pointers are NULL, it returns -1.
 ```
 
+---
+
+## UI Functions - DEPRECATED
+
+WARNING: These legacy functions are deprecated and may be removed in future
+versions of the UAL_UI library. Using these functions is not recommended, as
+they are only compatible with the NCurses back-end.
+
+### UI_NCURSES_GET_SCREEN
+
+```c
+SCREEN *ui_ncurses_get_screen()
+```
+
+```
+Get the current SCREEN pointer used by the UAL_UI
+```
+
+### UI_NCURSES_GET_PANEL
+
+```c
+PANEL *ui_ncurses_surface_get_panel()
+```
+
+```
+Get the current PANEL pointer for a specific window within a UiSurface
+
+s - pointer to the UiSurface containing the window
+w - index of the window within the surface for which to retrieve the PANEL pointer
+
+Return The PANEL pointer for the specified window, or NULL if the UiSurface is NULL
+```
+
+### UI_NCURSES_SURFACE_GET_WIN
+
+```c
+WINDOW *ui_ncurses_surface_get_win(const UiSurface *s, ss_t w)
+```
+
+```
+Get the current FILE pointer for the TTY used by the UI
+
+Return The FILE pointer for the TTY if the UI is initialized, or NULL if the UI is not initialized
+```
+
+## UI Functions - DEPRECATIONS END
 ---

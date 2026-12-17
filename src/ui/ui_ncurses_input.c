@@ -95,7 +95,6 @@ static UiKey translate_key(int ch) {
         return UIKEY_NONE;
     }
 }
-
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_FLUSH_INPUT                                               │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -107,11 +106,9 @@ void ui_flush_input() {
         tcflush(ui->tty_fd, TCIFLUSH);
     }
 }
-
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_GET_EVENT                                                 │
   ╰──────────────────────────────────────────────────────────────╯*/
-
 /** @brief Wait for an input event on the specified surface and window.
    @param s         Surface to read from.
    @param w         Window index within the surface.
@@ -168,7 +165,6 @@ int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeou
             timeout_ms = -1;
     }
     memset(ev, 0, sizeof(*ev));
-
     wtimeout(s->mwin[w], timeout_ms);
     do {
         curs_set(2);

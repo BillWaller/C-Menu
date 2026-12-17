@@ -2,17 +2,15 @@
 # chkinst
 # check cmenu installation for missing and duplicate executables
 
-chkexe() {
-    whence -a $1
-}
 perror() {
     echo $red$1$reset
 }
-
+exit_code=0
 red='[0;31m'
 green='[0;32m'
 reset='[0m'
-
+PREFIX=$1
+PREFIX=/home/bill/menuapp
 IFS="
 "
 for file in $(echo "form
@@ -25,59 +23,24 @@ rsh_static
 rsh_pam
 stripansi
 whence"); do
-    chkexe $file >/dev/null 2>&1
-    rc="$?"
-    if [ "$rc" = 0 ]; then
-        perror $red"$file not found"$reset
-    fi
-    if [ "$rc" -gt "1" ]; then
-        perror $red"$file duplicates found"$reset
-        for found in $(whence -a $file); do
-            if [ "$f0" = "" ]; then
-                f0=$found
-                if [ "$f1" = "" ]; then
-                    continue
-                fi
-            fi
-            if [ "$f1" = "" ]; then
-                f1=$found
-                if [ "$f0" = "" ]; then
-                    continue
-                fi
-            fi
-            if [ "$f0" -nt "$f1" ]; then
-                echo
-                echo f0 $f0 newer than f1 $f1
-                ans=$(enterchr "May I delete $f1? (Y/N)->")
-                echo $ans
-                if [ "$ans" = "Y" ] || [ "$ans" = "y" ]; then
-                    rm -f $f1
-                fi
-                f1=""
-            else
-                echo f1 $f1 newer than f0 $f0
-                ans=$(enterchr "May I delete $f0? (Y/N)->")
-                echo $ans
-                if [ "$ans" = "Y" ] || [ "$ans" = "y" ]; then
-                    rm -f $f0
-                fi
-                f0=""
-            fi
-        done
-    fi
-    if [ "$rc" = 1 ]; then
-        echo $file ok
+    install_path=$PREFIX/bin/$file
+    found_path=$(whence $file)
+    if [ "$install_path" != "$found_path" ]; then
+        perror $red$install_path not first in PATH$reset
+        exit_code=1
+    else
+        echo $install_path ok
     fi
 done
 IFS="
 "
-for regex in $(echo "\/cmenu.1.gz
-\/form.1.gz
-\/lf.1.gz
-\/pick.1.gz
-\/rsh.1.gz
-\/view.1.gz
-\/whence.1.gz"); do
+for file in $(echo "cmenu.1.gz
+form.1.gz
+lf.1.gz
+pick.1.gz
+rsh.1.gz
+view.1.gz
+whence.1.gz"); do
     if [ "$MANPATH" = "" ]; then
         MANPATH=$(manpath) >/dev/null 2>&1
     fi
@@ -85,50 +48,30 @@ for regex in $(echo "\/cmenu.1.gz
         echo "manpath not found"
         exit 1
     fi
-    ./lfmp $MANPATH '\/lf.1.gz$' >/dev/null 2>&1
-    rc="$?"
-    if [ "$rc" = 0 ]; then
-        echo $red$regex not found$reset
-    fi
-    if [ "$rc" -gt "1" ]; then
-        f0=""
-        f1=""
-        for found in $(./lfmp $MANPATH $regex); do
-
-            if [ "$f0" = "" ]; then
-                f0=$found
-                if [ "$f1" = "" ]; then
-                    continue
-                fi
-            fi
-            if [ "$f1" = "" ]; then
-                f1=$found
-                if [ "$f0" = "" ]; then
-                    continue
-                fi
-            fi
-            if [ "$f0" -nt "$f1" ]; then
-                echo
-                echo f0 $f0 newer than f1 $f1
-                ans=$(enterchr "May I delete $f1? (Y/N)->")
-                echo $ans
-                if [ "$ans" = "Y" ] || [ "$ans" = "y" ]; then
-                    rm -f $f1
-                fi
-                f1=""
-            else
-                echo f1 $f1 newer than f0 $f0
-                ans=$(enterchr "May I delete $f0? (Y/N)->")
-                echo $ans
-                if [ "$ans" = "Y" ] || [ "$ans" = "y" ]; then
-                    rm -f $f0
-                fi
-                f0=""
-            fi
-
-        done
-    fi
-    if [ "$rc" = 1 ]; then
-        echo $regex ok
+    install_path=$PREFIX/man/man1/$file
+    x_path=$(./lfmp $MANPATH $file 2>/dev/null | sed -n '1p')
+    if [ $install_path != $x_path ]; then
+        perror $red$x_path not first in MANPATH$reset
+        exit_code=1
+    else
+        echo $x_path ok
     fi
 done
+IFS="
+"
+for file in $(echo "libcm.so"); do
+    install_path=$PREFIX/lib64/$file
+    lib_path=$(./lfmp $(libs) $file 2>/dev/null 2>&1 | sed -n '1p')
+    lib_base=$(basename $lib_path)
+    if [[ "${lib_base:0:8}" != "$file" ]]; then
+        perror $red$lib_path not first in LIBPATH$reset
+        exit_code=1
+    else
+        echo $lib_path ok
+    fi
+done
+if [ "$exit_code" == "1" ]; then
+    perror $red"cmenu installation check failed"$reset
+else
+    echo $green"cmenu installation check passed"$reset
+fi

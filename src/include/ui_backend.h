@@ -996,8 +996,8 @@ void ui_visual_destroy(UiMultiMedia *mm);
   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Legend for display functions
  *  @verbatim
- *  mvwaddch()
- *        ch   character to add
+ *  mvwaddc()
+ *        c      character to add
  *  mvwaddnstr()
  *        n...   at most n characters
  *         str   string
@@ -1020,7 +1020,7 @@ void ui_visual_destroy(UiMultiMedia *mm);
  *  @param m maximum number of characters
  *  @return 0 on success, or a negative error code on failure.
  */
-int ui_mvwaddch(UiSurface *s, ss_t w, uint y, uint x, const char c);
+int ui_mvwaddc(UiSurface *s, ss_t w, uint y, uint x, const char c);
 int ui_waddstr(UiSurface *s, ss_t w, const char *text);
 int ui_mvaddstr(UiSurface *s, ss_t w, uint y, uint x, const char *text);
 int ui_mvwaddstr(UiSurface *s, ss_t w, uint y, uint x, const char *text);
@@ -1034,6 +1034,7 @@ int ui_waddnwstr(UiSurface *s, ss_t w, const wchar_t *wstr, int m);
 int ui_mvwaddnwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr, int m);
 int ui_wadd_ch(UiSurface *s, ss_t w, const char c);
 int ui_wadd_wch(UiSurface *s, ss_t w, const UiCell *cell);
+int ui_mvwaddch(UiSurface *s, ss_t w, uint y, uint x, const char c);
 int ui_waddch(UiSurface *s, ss_t w, const char c);
 int ui_mvwadd_wch(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell);
 int ui_wadd_wchstr(UiSurface *s, ss_t w, const UiCell *cell);
