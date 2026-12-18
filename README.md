@@ -50,7 +50,13 @@ For more in-depth information:
 
 ## Preview Screenshots
 
-The screenshot below uses the C-Menu components, Menu, lf, Pick, and View to show off the new UAL_UI.
+The screenshot below uses the C-Menu components, Menu, lf, Pick, and View to show off the new UAL_UI. This demonstrates how the components of C-Menu can be combined to create a powerful and flexible user interface that is both visually appealing and highly functional. The screenshot shows a menu-driven application that allows the user to navigate through a file system, select files, and view their contents. This demo is available in Main menu, "menuapp/msrc/main.m" of the C-Menu example menuapp directory under "Edit Photos".
+
+To use this demo, you will need to have a directory containing a mix of files, including images in the directory from which you start C-Menu. The great thing about C-Menu is that you can use any directory you want for this demo, simply by editing the "~/menuapp/msrc/main.m" file and specifying the directory of your choice.
+
+Once you start the demo, you will see a menu with the option to "Edit Photos". Selecting this option will launch the lf file finder, which will display a list of files in the specified directory. As you move the selector bar, the highlighted files are opened in a preview window just below the Pick window. Once you have made your selection, press the space bar to open the selected file in in gimp.
+
+No doubt, you can create something better. Just write a simple shell script to open the selected file with an appropriate application based on the file extension or magic number, modify ~/menuapp/msrc/main.m to call it, and contribute your script to the C-Menu repository so others can use it too.
 
 ![Menu, lf, Pick, and View in Acation](screenshots/View_Photos.png)
 
