@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-19T13:26:48-06:00* - FIXES: Refactored lf -D and -l options to provide more useful output. The -D option displays errors, the "B" argument to "-D" displays messages about broken links, and the "O" option to "-D" displays only the paths of files with broken links. See the lf manual page. 
+
+*2026-12-18T19:50:49-06:00* - Update CHANGELOG.md 
+
 *2026-12-18T19:50:39-06:00* - DOCUMENTATION UPDATES 
 
 *2026-12-18T19:30:22-06:00* - Update CHANGELOG.md 
