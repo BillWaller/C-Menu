@@ -545,6 +545,12 @@ If you contribute examples, documentation improvements, or fixes, keeping exampl
 - [Roadmap](docs/ROADMAP.md) - planned features and future directions'
 - [Contributing](docs/CONTRIBUTING.md) - guidelines for contributing to the project
 
+## Provenance
+
+Bill Waller, the author of C-Menu, has been developing software for over 30 years. His experience includes founding a software company that built, marketed, and installed an IBM RISC/6000 based Radio / TV Station Management System for more than 500 radio and TV stations worldwide. He sold that software company to RCS in New York which later sold to iHeart Radio. Bill's lifetime dream was to build system administration and developer utilities, and In November of 2025, he started building C-Menu, and has since added the Uniform Abstrasction Layer for User Interfaces (UAL_UI) and his super fast lf file finder. Quoting Bill, "I wanted to build a toolkit that was fast, modular, and script-friendly, and that could be used to create powerful terminal-based applications without the overhead of a heavyweight GUI stack. C-Menu is the result of that vision." What drives Bill? In his words, "I want to build tools that make life easier for developers and system administrators, and that help them get their work done faster and more efficiently. C-Menu is my contribution to that goal."
+
+## License
+
 ```
 C-Menu - A User Interface Toolkit
 Copyright © Bill Waller 2025, 2026
