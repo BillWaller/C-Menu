@@ -1,7 +1,7 @@
 #   CMakeLists.txt
 #   C-Menu - A User Interface Toolkit
 #   Copyright © Bill Waller 2025, 2026
-#   MIT_LICENSE
+#   MIT License
 #   billxwaller@gmail.com
 #   7t5x0xbwlf
 

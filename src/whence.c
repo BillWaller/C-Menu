@@ -1,4 +1,5 @@
 /*  whence.c
+    Find files in the current or named PATH
     C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT_LICENSE

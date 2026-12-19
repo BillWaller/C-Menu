@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
-# benchlf
-# relative performance of top file finders, find, fd, and lf
+#   benchlf
+#   relative performance of top file finders, find, fd, and lf
+#   lf - A Lightning Fast File Finder
+#   Copyright © Bill Waller 2025, 2026
+#   MIT License
+#   billxwaller@gmail.com
+#   7t5x0xbwlf
+#
 directory="/home/bill"
 
 a[1]="find $directory"

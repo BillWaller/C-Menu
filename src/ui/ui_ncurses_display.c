@@ -1,7 +1,7 @@
 /*  ui_ncurses_display.c
     UAL_UI NCurses backend — display functions
     Copyright © Bill Waller 2025, 2026
-    MIT_LICENSE
+    MIT License
     billxwaller@gmail.com
  */
 /**

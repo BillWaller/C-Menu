@@ -1,7 +1,7 @@
 /*  ui_layout.h
     UAL_UI backend agnostic layout
     Copyright © Bill Waller 2025, 2026
-    MIT_LICENSE
+    MIT License
     billxwaller@gmail.com
 */
 #pragma once

@@ -1,7 +1,7 @@
 /** ui_layout.c
     UAL_UI backend-agnostic layout helpers
     Copyright © Bill Waller 2025, 2026
-    MIT_LICENSE
+    MIT License
     billxwaller@gmail.com
 
    Implements utility functions that build higher-level layout concepts (framed

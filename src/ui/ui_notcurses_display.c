@@ -1,7 +1,7 @@
 /*  ui_notcurses_display.c
     UAL_UI Notcurses backend - display
     Copyright © Bill Waller 2025, 2026
-    MIT_LICENSE
+    MIT License
     billxwaller@gmail.com
  */
 /** @ingroup ui_notcurses

@@ -1,7 +1,7 @@
 /** ui_conformance_test.c
     UAL_UI conformance test program
     Copyright © Bill Waller 2025, 2026
-    MIT_LICENSE
+    MIT License
     billxwaller@gmail.com
 
    @brief Compile-time and smoke-test conformance test for the UALUI API.
