@@ -26,6 +26,9 @@ The UAL_UI abstracts away the arcane nuances of back-end user interface librarie
 
 ![lf](screenshots/lf_banner.png)
 
+lf is included with the C-Menu distribution, and also under a separate github
+repository at Bill Waller's github page.
+
 [Introduction to the lf File Finder](docs/lf.md)
 
 [lf Manual Page](docs/lf.1.md)
@@ -39,6 +42,10 @@ The UAL_UI abstracts away the arcane nuances of back-end user interface librarie
 C-Menu has fully integrated the new Uniform Abstraction Layer (UAL) for UI Backends. Currently, NCurses and Notcurses are fully supported, and additional backends such as GTK and qt can be added in the future. The UAL allows C-Menu to provide a consistent interface across different terminal environments, while also enabling advanced features such as mouse support, color management, and improved performance. This makes C-Menu more versatile and adaptable to a wider range of use cases.
 
 The core C-Menu components are visually and functionally identical across both NCurses and Notcurses backends, and the same code drives both backends through the UAL. This means that you can develop your application using the Notcurses backend, and then deploy it using the NCurses backend without any changes to your code. This is a powerful feature that allows you to take advantage of the advanced features of Notcurses during development, while still being able to deploy your application on systems that only support NCurses.
+
+The UAL_UI is currently included in the C-Menu source code under the directory
+"C-Menu/src/ui" and a header file, "C-Menu/src/include/ui_backend.h". It will
+eventually be moved to a separate repository and distributed as a standalone library. 
 
 For more in-depth information:
 
