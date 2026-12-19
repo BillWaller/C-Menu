@@ -1,4 +1,4 @@
-/** enterstr.c
+/*  enterstr.c
     Enter a string from keyboard
     C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026

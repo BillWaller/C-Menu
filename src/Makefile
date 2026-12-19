@@ -69,9 +69,9 @@ BINEXES:=menu form pick view ckeys whence rsh rsh_static rsh_pam \
 		 iloan amort enterchr enterstr lf stripansi detach
 
 ifeq ($(UI), -DNOTCURSES_UI)
- 	BINEXES+=ui_hello ui_visual ui/ui_conformance_notcurses
+ 	BINEXES+=ui/ui_hello ui/ui_visual ui/ui_conformance_notcurses
 else
- 	BINEXES+=ui_hello ui/ui_conformance_ncurses
+ 	BINEXES+=ui/ui_hello ui/ui_visual ui/ui_conformance_ncurses
 endif
 
 MANPAGES:=cmenu.1.gz form.1.gz pick.1.gz view.1.gz lf.1.gz rsh.1.gz whence.1.gz
@@ -215,13 +215,13 @@ rsh_static:	rsh.c
 rsh_pam:	rsh.c
 	$(CC) -DRSH_PAM $< -o $@ -lpam -lpam_misc
 
-ui_hello:	ui_hello.c $(COMMON_OBJS) $(LIB_SHARED)
+ui/ui_hello:	ui/ui_hello.c $(COMMON_OBJS) $(LIB_SHARED)
 	$(CC) $< $(COMMON_OBJS) -o $@ $(LDFLAGS)
 	@echo $(COMMON_OBJS)
 
 # ifeq ($(UI), "-DNOTCURSES_UI")
 
-ui_visual:	ui_visual.c $(COMMON_OBJS) $(LIB_SHARED)
+ui/ui_visual:	ui/ui_visual.c $(COMMON_OBJS) $(LIB_SHARED)
 	$(CC) $< $(COMMON_OBJS) -o $@ $(LDFLAGS)
 	@echo $(COMMON_OBJS)
 

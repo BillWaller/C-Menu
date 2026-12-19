@@ -55,6 +55,8 @@ src/view_engine_hl.c
 src/.clang-tidy
 src/ui/ui_conformance_ncurses
 src/ui/ui_conformance_notcurses
+src/ui/ui_hello
+src/ui/ui_visual
 build/.cmake
 .gitignore
 x

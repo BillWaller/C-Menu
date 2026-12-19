@@ -1802,3 +1802,53 @@ void ui_parse_ansi(char *ansi_str, attr_t *attrs, uint *cpx) {
         *cpx = ui_add_pair(fg_clr, bg_clr);
     return;
 }
+/*╭──────────────────────────────────────────────────────────────╮
+  │ IS_HEX_STR                                                   │
+  ╰──────────────────────────────────────────────────────────────╯*/
+/*
+    @brief Check if a string is a valid hexadecimal string
+    @ingroup formatting
+    @param str Input string to check
+    @param len Length of the input string
+    @return true if the string is a valid hexadecimal string, false otherwise */
+bool is_hex_str(char *str, uint len) {
+    char *s = str;
+    char *e;
+    if (s == NULL || *s == '\0')
+        return false;
+    e = (s + len + 1);
+    while (s < e && *s != '\0') {
+        if (!isxdigit(*s)) {
+            return false;
+        }
+        s++;
+    }
+    if ((uint)(s - str) != len)
+        return false;
+    return true;
+}
+/*╭──────────────────────────────────────────────────────────────╮
+  │ UNSTR_HEX_CLR                                                │
+  ╰──────────────────────────────────────────────────────────────╯*/
+bool unstr_hex_clr(char *dst, char *str) {
+    char *s = str;
+    char *e;
+    char *d;
+    if (s == NULL || *s == '\0')
+        return false;
+    if (*s != '#')
+        return false;
+    d = dst;
+    *d++ = *s++;
+    e = (s + 6);
+    while (s < e && *s != '\0') {
+        if (!isxdigit(*s)) {
+            return false;
+        }
+        *d++ = *s++;
+    }
+    *d = '\0';
+    if ((uint)(s - str) != 7)
+        return false;
+    return true;
+}

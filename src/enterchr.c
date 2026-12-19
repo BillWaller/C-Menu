@@ -1,5 +1,5 @@
-/*  file enterchr.c
-    brief Enter a single character from keyboard
+/*  enterchr.c
+    Enter a single character from keyboard
     C-Menu - A User Interface Toolkit
     Copyright © Bill Waller 2025, 2026
     MIT License

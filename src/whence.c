@@ -5,13 +5,6 @@
     billxwaller@gmail.com
     7t5x0xbwlf
  */
-/**
-    @brief Find the full path of a file in the directories specified by the
-    Copyright © Bill Waller 2025, 2026
-    MIT License
-    billxwaller@gmail.com
-    @date 2026-02-09
- */
 
 #define _GNU_SOURCE
 // #include "cm.h"

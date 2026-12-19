@@ -67,10 +67,9 @@ extern "C" {
   │ kernel because they can obscure the underlying type, leading │
   │ to performance destroying pass-by-value mistakes.            │
   │                                                              │
-  │ We use typedefss in the NCURSES_UI to improve code readability   │
-  │ and maintainability. However, if there comes a time when     │
-  │ this codebase has a number of contributing developers, it    │
-  │ may be prudent to impose a prohibition on typedefs.          │
+  │ We do use typedefss in the NCURSES_UI to improve code        │
+  │ readability and maintainability. This note is a cautionary   │
+  │ reminder to do so prudently.                                 │
   ╰──────────────────────────────────────────────────────────────╯*/
 extern int sfc_ptr;
 extern int win_ptr;
@@ -160,13 +159,9 @@ typedef enum {
   ╰──────────────────────────────────────────────────────────────╯*/
 typedef struct {
     UiKey key;
-    uint32_t ch;
-    bool alt;
-    bool ctrl;
-    bool shift;
+    uint32_t ch; // Unicode code point
     uint y;
     uint x;
-    bool active;
     int chyron;
     ss_t in_win;
     int bstate;
@@ -283,7 +278,6 @@ typedef struct {
 typedef struct {
     int r, g, b;
 } RGB;
-// ──────────────────────────────────────────────────────────────
 /** @brief Structure representing the runtime state of the UI library.
     @details The UiRuntime structure contains information about the current state of the UI library, including the screen, TTY file handle and descriptor, mouse and cursor settings, border style, terminal dimensions, main panel, and shared internal objects (SIO). It is used to manage the overall runtime environment of the UI library and provides access to various components necessary for rendering and interacting with the terminal interface.
 */
@@ -300,11 +294,9 @@ struct UiRuntime {
     PANEL *panel_main;
     SIO *sio;
 };
-// ──────────────────────────────────────────────────────────────
 /** @brief Structure representing metadata for a UI surface.
     @details The UiSurfaceMeta structure contains metadata about a UI surface, including its position (y, x), size (lines, cols), background cell, visibility status, name, and title. This structure is used to store information about individual surfaces within the terminal UI library, allowing for easy management and manipulation of their properties.
 */
-
 struct UiSurfaceMeta {
     unsigned int y;
     unsigned int x;
@@ -315,7 +307,6 @@ struct UiSurfaceMeta {
     char name[MAXLEN];
     char title[MAXLEN];
 };
-// ──────────────────────────────────────────────────────────────
 /** @brief Structure representing a UI surface in the terminal interface.
     @details The UiSurface structure represents a surface in the terminal interface, which can be a window, panel, or other UI element. It contains pointers to the associated panels and windows, a pointer to the runtime state, metadata about the surface (position, size, background cell, visibility, name, title), a pointer to the parent surface (if any), an index indicating the type of surface, and a count of sub-surfaces. This structure is used to manage and manipulate individual surfaces within the terminal UI library.
 */
@@ -356,7 +347,6 @@ struct UiSurface {
     int sfc_idx;
     int sub_cnt;
 };
-// ──────────────────────────────────────────────────────────────
 union UiChannels {
     struct {
         union {
@@ -395,7 +385,6 @@ typedef struct {
     };
 } RGB;
 
-// ──────────────────────────────────────────────────────────────
 struct UiRuntime {
     struct notcurses *nc;
     bool mouse_enabled;
@@ -409,7 +398,6 @@ struct UiRuntime {
     SIO *sio;
 };
 
-// ──────────────────────────────────────────────────────────────
 struct UiSurfaceMeta {
     unsigned int y;
     unsigned int x;
@@ -421,7 +409,6 @@ struct UiSurfaceMeta {
     char title[MAXLEN];
 };
 
-// ──────────────────────────────────────────────────────────────
 struct UiSurface {
     union {
         struct { // DEPRECATED - will be removed
@@ -445,7 +432,6 @@ struct UiSurface {
     int sub_cnt;
 };
 
-// ──────────────────────────────────────────────────────────────
 union UiChannels {
     struct {
         union {
@@ -464,7 +450,6 @@ union UiChannels {
     uint64_t fb;
 };
 
-// ──────────────────────────────────────────────────────────────
 struct UiCell {
     union {
         uint32_t gcluster;
@@ -522,7 +507,6 @@ extern uint LINES, COLS;
 
 extern UiSurface *stdsfc;
 
-// ──────────────────────────────────────────────────────────────
 /** @brief Structure representing the configuration options for the UI library.
     @details The UiConfig structure contains various configuration parameters that can be set by the user to customize the behavior of the UI library. It includes options for border style, logging, mouse support, alternate screen usage, cursor visibility, and TTY path. This structure is used during the initialization of the UI library to configure its runtime environment according to the user's preferences.
 */
@@ -536,12 +520,10 @@ typedef struct {
     bool cursor_visible;
     char tty_path[MAXLEN];
 } UiConfig;
-// ──────────────────────────────────────────────────────────────
 typedef enum {
     UI_BACKEND_NCURSES = 0, /**< NCurses / NCursesW backend */
     UI_BACKEND_NOTCURSES    /**< NotCurses backend */
 } UiBackend;
-// ──────────────────────────────────────────────────────────────
 typedef struct {
     bool truecolor;       /**< backend can display 24-bit RGB colors */
     bool palette256;      /**< backend supports at least 256 palette entries */
@@ -556,7 +538,7 @@ extern int click_y; /**< the y coordinate of a mouse click */
 extern int click_x; /**< the x coordinate of a mouse click */
 
 /*╭──────────────────────────────────────────────────────────────╮
-  │ COLORS                                                       │
+  │ COLOR PAIRS                                                  │
   ╰──────────────────────────────────────────────────────────────╯*/
 extern ushort cp_default;   /**< default color pair index */
 extern ushort cp_box;       /**< box color pair index */
@@ -1019,6 +1001,7 @@ void ui_visual_destroy(UiMultiMedia *mm);
  *  ..w... .......   destination window or plane
  *  ...add .......   action
  *  ...... wch....   wide character cchar_t
+ *  ...... .ch....   chtype
  *  ...... ...n...   at most n characters
  *  ...... ....str   string
  *  @end verbatim
@@ -1033,8 +1016,6 @@ void ui_visual_destroy(UiMultiMedia *mm);
  *  @param m maximum number of characters
  *  @return 0 on success, or a negative error code on failure.
  */
-// int ui_mvwaddc(UiSurface *s, ss_t w, uint y, uint x, const char c);
-// int ui_wadd_ch(UiSurface *s, ss_t w, const char c);
 int ui_waddstr(UiSurface *s, ss_t w, const char *text);
 int ui_mvaddstr(UiSurface *s, ss_t w, uint y, uint x, const char *text);
 int ui_mvwaddstr(UiSurface *s, ss_t w, uint y, uint x, const char *text);
@@ -1071,6 +1052,8 @@ bool ui_init_clr_palette(SIO *sio);
 int ui_pair_from_hex(const char *fg, const char *bg);
 uint ui_rgb_to_xterm256_idx(RGB *rgb);
 RGB ui_xterm256_idx_to_rgb(uint idx);
+bool is_hex_str(char *str, uint len);
+bool unstr_hex_clr(char *dst, char *str);
 /*╭──────────────────────────────────────────────────────────────╮
   │ ERROR HANDLING                                               │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1165,11 +1148,8 @@ int ui_chg_pair(uint pair, uint fg, uint bg);
 int ui_color_content(uint color, uint *r, uint *g, uint *b);
 int ui_color_from_rgb(RGB *rgb);
 void ui_destroy_curses();
-
 int ui_getcchar(const UiCell *cell, wchar_t *wstr, attr_t *attrs, short *pair, const void *opts);
-
 int ui_setcchar(UiCell *cell, const wchar_t *wstr, const attr_t attrs, short pair, const void *opts);
-
 int ui_get_pair(uint pair, uint *fg, uint *bg);
 int ui_init_color(uint color, uint r, uint g, uint b);
 int ui_init_pair(uint pair, uint fg, uint bg);
