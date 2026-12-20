@@ -1,20 +1,234 @@
 ![lf A New Lightning Fast File Finder](../screenshots/lf_banner.png)
 
+
+<!-- mtoc-start -->
+
+* [lf](#lf)
+  * [Building lf](#building-lf)
+  * [Augmentation](#augmentation)
+  * [lf Examples:](#lf-examples)
+    * [Short format sorted](#short-format-sorted)
+    * [Long format sorted](#long-format-sorted)
+    * [lf as Pick input](#lf-as-pick-input)
+    * [lf with C-Menu Pick](#lf-with-c-menu-pick)
+      * [lf and Pick with Rustlings Exercises](#lf-and-pick-with-rustlings-exercises)
+      * [lf and Pick with Gimp](#lf-and-pick-with-gimp)
+  * [lf Help](#lf-help)
+  * [How can lf be so fast?](#how-can-lf-be-so-fast)
+  * [What Does lf Stand For?](#what-does-lf-stand-for)
+  * [File Finders - A brief Comparison of Find, fd, and lf](#file-finders---a-brief-comparison-of-find-fd-and-lf)
+    * [find (GNU findutils) version 4.11.0](#find-gnu-findutils-version-4110)
+    * [fd version 10.5.0](#fd-version-1050)
+    * [lf version 0.3.3](#lf-version-033)
+  * [Summary of The Three File Finders](#summary-of-the-three-file-finders)
+  * [Why lf?](#why-lf)
+  * [Benchmarks](#benchmarks)
+  * [Benchmark Comparison - Set A](#benchmark-comparison---set-a)
+    * [A1 - find /home/bill](#a1---find-homebill)
+    * [A2 - ./lf -F -H /home/bill](#a2---lf--f--h-homebill)
+    * [A3 - fd . -H -I /home/bill](#a3---fd---h--i-homebill)
+  * [Benchmark Comparison - Set B](#benchmark-comparison---set-b)
+    * [B1 - find /home/bill](#b1---find-homebill)
+    * [B2 - ./lf -F -H /home/bill](#b2---lf--f--h-homebill)
+    * [B3 - fd . -H -I /home/bill](#b3---fd---h--i-homebill)
+  * [Benchmark Notes and Disclaimer](#benchmark-notes-and-disclaimer)
+  * [Comparative Executable Sizes](#comparative-executable-sizes)
+    * [Find](#find)
+    * [fd](#fd)
+  * [For Advanced Developers](#for-advanced-developers)
+    * [lf Memory and Thread Safety](#lf-memory-and-thread-safety)
+    * [-fsanitize=thread and -fsanitize=address](#-fsanitizethread-and--fsanitizeaddress)
+    * [Valgrind and Helgrind](#valgrind-and-helgrind)
+    * [Helgrind Condensed Format](#helgrind-condensed-format)
+    * [Logging](#logging)
+    * [Build Shortcuts](#build-shortcuts)
+  * [Limitations](#limitations)
+
+<!-- mtoc-end -->
+
 # lf
 
-## File Finders - The Contenders
+## Building lf
+
+Initial build:
+
+Change to the source directory, lf/src, and:
+
+1. Generate the Build system inside the "build" folder.
+
+```bash
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+```
+
+2. Compile the project
+
+```bash
+cmake --build build
+```
+
+3. Install the binaries (Default prefix is /usr/local)
+
+```bash
+sudo cmake --install build
+```
+
+4. If you want to make sure that the lf you just installed is the same one in
+   your PATH, from lf/src, run the following command:
+
+```bash
+    which lf
+```
+
+---
+
+- To install lf in a custom path (the PREFIX variable from your Makefile), swap step 1 with:
+
+```bash
+    cmake -B build -DCMAKE_INSTALL_PREFIX=/your/custom/path \
+          -DCMAKE_BUILD_TYPE=Release
+```
+
+---
+
+## Augmentation
+
+For shell scripting, it is strongly recommended that you augment lf with xargs, an application that builds and executes command lines from standard input. See:
+
+```bash
+man xargs.
+```
+
+Usage:
+
+```bash
+lf [option ...] [path] | xargs [option ...] [command] [initial-argument ...]
+```
+
+## lf Examples:
+
+[lf manual page](docs/lf.1.md)
+
+### Short format sorted
+
+A simple lf command on a small subdirectory.
+
+-CA Colorize Always (including when STDOUT is redirected)
+-S  Sort alphabetically
+
+```bash
+    lf -C -S
+```
+
+![lf Screenshot](../screenshots/lf_dircolors.png)
+
+### Long format sorted
+
+![lf long form](../screenshots/lf_dircolors2.png)
+
+### lf as Pick input
+
+For a tui interface, augment lf with C-Menu Pick, which allows you to select individual or multiple files from the output of lf. See:
+
+```bash
+man pick
+```
+
+### lf with C-Menu Pick
+
+* If you have C-Menu installed, you can use pick to select files from the output of lf.
+
+This pick command displays lf output in pick window, and a preview of each file is displayed in a separate window as you move the selector bar. When you find the file you want, press the space bar to open in your editor. This makes going through the Rustlings exercises a breeze. The following command displays all Rust source files in the exercises directory, and opens the selected file in nvim.
+
+```bash
+!pick -S "lf rustlings -L \".*exercises.*\.rs$\" -d4 -S -T9" -v -n 1 -T "Rustlings Source - Edit" -c "nvim %%"
+```
+
+#### lf and Pick with Rustlings Exercises
+
+![lf Rustlings Exercises](../screenshots/rustlings-a2.png)
+
+
+#### lf and Pick with Gimp
+
+In the C-Menu description file, main.m, the following line displays lf output in
+a pick window previews each file in a separate window as you move the selector bar. To edit the file highlighted by the selector bar, press the space bar.
+
+```bash
+!pick -S "lf -S photos -d3" -v -n 1 -T "Mixed Files" -c "gimp %%"
+```
+
+![lf with pick](../screenshots/View_Photos.png)
+
+## lf Help
+
+The following is the output of the lf help command in C-Menu View:
+
+```bash
+    lf --help
+```
+
+![lf help Screenshot](../screenshots/lf_help.png)
+
+[lf manual page](docs/lf.1.md)
+
+## How can lf be so fast?
+
+Some of the optimizations that make lf so fast:
+
+* Written in C23, the latest version of the C programming language
+* Vyukov lock-free MPMC ring buffer
+* Atomic Compare and Switch (CAS) logic
+* Spin-locks with exponential backoff
+* Thread local staging and bulk enqueueing
+* Lock-free Treiber stack recycles free nodes
+* Demand paged virtual Arena memory management
+* Thread local memory pools
+* Branch prediction and CPU cache optimization
+
+## What Does lf Stand For?
+
+Some have suggested that lf stands for "lightweight finder", "lightning fast file finder", or "list files", while others have suggested that the name is derived from the "lock-free" structures that compose its memory model. The name is not an acronym, but rather a play on words. It is pronounced "el-eff", and it is a nod to the fact that lf is a file finder that is fast, efficient, and easy to use.
+
+## File Finders - A brief Comparison of Find, fd, and lf
 
 ### find (GNU findutils) version 4.11.0
 
-Considered to be the Gold standard, Find It is the most widely used file finder. It is rock-solid reliable and the most feature rich of the three file finders. For a single-threaded application, it is surprisingly fast. It's command line syntax can be complicated and somewhat unwieldy, especially for new users.
+Considered to be the Gold standard, Find It is the most widely used file finder on the planet. It's rock-solid stability and exceptional speed for a single-threaded finder make it the top choice of millions of users worldwide. Find is a great choice when reliability, compatibility, and a full set of features is important. Literally every Unix and Linux distribution ships with find, and it is the default file finder on most systems. No matter which distribution you use, many if its scripts and utilities rely on find. This is what you call a no-brainer. You must have find installed on your system, and that is not debatable. You might as well embrace it.
+kkkk
 
 ### fd version 10.5.0
 
-A modern and capable alternative to find, fd is written in Rust and is designed to be fast and user-friendly. It has a simpler syntax and is easier to use than find. Renowned for its incredible speed, fd is a popular choice for developers and system administrators who appreciate the time value of compute.
+A modern and capable alternative to find, fd is written in Rust and is designed to be fast and user-friendly. fd's command line syntax is different from find, and it is much easier to learn and use, yet it also has a rich feature set. It is a good choice for users who want a fast, multi-threaded file finder. Renowned for its incredible speed, fd is a popular choice for developers and system administrators who appreciate the time value of compute. Don't overlook one of fd's most outstanding feature, and that is its ability to ignore files and directories that are specified in .gitignore files. This makes it a good choice for developers who want to search for files in a git repository without having to worry about the files that are ignored by git.
 
 ### lf version 0.3.3
 
-lf is a new file finder with a user-friendly command line syntax and rich feature set. lf can be used as a drop-in replacement for find and fd. Nearing the absolute limits of the machine, lf is ten times faster than find and three times faster than fd. lf is, hands-down, the fastest file finder on the planet.
+lf is a new file finder that is designed to be fast, efficient, and easy to use. It is written in C23, the latest version of the C programming language, and it uses advanced software technologies to achieve its speed and efficiency. lf is a good choice for users who want a fast, multi-threaded file finder that is easy to use and has a small footprint.
+
+## Summary of The Three File Finders
+
+At the present time, each of these three file finders is at their lowest price ever, exactly $0.00, and they come with a money-back guarantee. With very large file trees, 
+it is comforting to double-check the results of one file finder with another. I
+have found that all three finders are very reliable, and they will produce
+identical results, assuming I don't make a mistake in the command line syntax.
+
+So, get all three file finders and try them out for yourself. You will find that each one has its own strong points. You will be pleasantly surprised at how fast they are, and you will be able to compare their features and performance for yourself.
+
+## Why lf?
+
+We can't rely on the next generation of hardware to magically make our software faster. If we want more for our money, we must recapture some of our hardware investment through software performance. It's not just about how long it takes a particular program to run, but how reducing the load frees up system resources so every other program can run faster. The hardware has carried the software for too long, and it's time for the software to carry the hardware. 
+
+We saw an opportunity using landmark C23 tools, to create a file finder that is ten times faster than find and three times faster than fd. That was the easy part. Because the competition is so good, it had to be easy to use, reliable, and useful. And because SSD's are no longer cheap, it is Just as important that it is small, and not just small, but ultra-small. We wanted a file finder so small it could be easily installed on any system, and would consume minimal disk space and memory. If we could do that, we knew it would be a winner. We concentrated on building and streamlining rock-solid core-logic, packed in the most advanced software technologies, and optimized it to be extremely performant.
+
+At the present time, lf conspicuously does not have an ignore files feature, and it's not because we don't think it's a good feature. We simply haven't settled on a design, and there are several ways we can go. We expect to add an ignore files in the not too distant future, but we will choose right over fast. In the meantime, there is certainly nothing wrong with fd if you need an ignore files feature. fd's ignore files feature is a well-designed and widely used implementation.
+
+lf provides an extremely useful and unique feature, the ability check for and report cyclic symbolic links while traversing directories, with barely any impact on performance. If you have ever had a cyclic symbolic link in your directory tree, you know how frustrating it can be to have a file finder get stuck in an infinite loop. Cyclic symbolic links are a common problem, and they can be difficult to detect. If you want a file finder that can perform a complete and thorough scan of your directory tree, reporting not only links to nowhere, but cyclic symbolic links as well, then you will want lf.
+
+------------------------------------------------
+
+## Benchmarks
+
+Always take benchmarks with a grain of salt. The results can vary depending on the hardware, operating system, and other factors. The following benchmarks were run on a Linux system with a 16 × Intel® Xeon® CPU E5-2670 0 @ 2.60GHz with 32 GiB of RAM and an Intel Optane NVMEe drive.
+
 
 ## Benchmark Comparison - Set A
 
@@ -77,13 +291,18 @@ expected 456484 files, found 456484 files
 
 ## Benchmark Notes and Disclaimer
 
-1. find counts the root directory as a file, while fd and lf do not. This
+1\. find counts the root directory as a file, while fd and lf do not. This
 accounts for the one-file difference in the file counts. This is not necessarily
 an error. Just subtract 1 from the find count to get an accurate result.
-1. By default, fd ignores errors, while find and lf report errors to stderr so that they do not get mixed in with normal output on stdout. A permission denied error, for example,  means that the user running the command does not have permission to access the directory. This is helpful information for the user, as it indicates that there may be files in that directory that are not being counted.
-1. We now use centiseconds (hundredths of a second) as the unit of time measurement for the benchmarks. That's because we used /bin/time, which reports elapsed time in centiseconds. In earlier benchmarks, we used milliseconds because centiseconds sounds odd, but we concluded that sounding odd was better than implying more precision than we actually had.
-1. fd was run after lf, just in case there was some caching effect, but
+
+2\. By default, fd ignores errors, while find and lf report errors to stderr so that they do not get mixed in with normal output on stdout. A permission denied error, for example,  means that the user running the command does not have permission to access the directory. This is helpful information for the user, as it indicates that there may be files in that directory that are not being counted.
+
+3\. We now use centiseconds (hundredths of a second) as the unit of time measurement for the benchmarks. That's because we used /bin/time, which reports elapsed time in centiseconds. In earlier benchmarks, we used milliseconds because centiseconds sounds odd, but we concluded that sounding odd was better than implying more precision than we actually had.
+
+4\. fd was run after lf, just in case there was some caching effect, but
 it didn't seem to make much difference.
+
+5\. These benchmarks were run with the script, benchlf, located in lf/src. It is a simple shell script that runs the three file finders in sequence and reports the results. It is not a rigorous benchmark, but it is sufficient to demonstrate the relative performance of the three file finders.
 
 ## Comparative Executable Sizes
 
@@ -102,143 +321,9 @@ objectionable nor surprising, given the incredibly generous feature set of find.
 
 ### fd
 
-Notice that the fd executable is roughly 60 times that of lf. That is a significant difference in size, ~and it is a testament to the efficiency of the lf implementation~ \[sic\]. I had to strike the second part of that sentence because someone might not realize that it was tongue-in-cheek. However, the first part of that sentence is true. The size differential here has little to do with coding efficiency. It's simply because fd was written in Rust and lf was written in C.
+This is the one thing about fd that is a little surprising. Notice that the fd executable is roughly 60 times that of lf. That is a significant difference in size, ~and it is a testament to the efficiency of the lf implementation~ \[sic\]. I struck the second part of that sentence for fear someone might not realize it was tongue-in-cheek. However, the first part is true. The size differential here has nothing to do with programmer skill or coding efficiency. It's simply because fd was written in Rust and lf was written in C.
 
 Don't get me wrong. I read the Rust book and worked all of the Rustlings exercises more than once. I have written several programs from scratch in Rust. Rust is a great language, but in its present state, it is not ideal for low-level system engineering applications such as file finders. One needs only to extrapolate the size of a Linux Kernel written in Rust to see that.
-
-------------------------------------------------
- 
-### How can lf be so fast?
-
-Some of the optimizations that make lf so fast:
-
-* Vyukov lock-free MPMC ring buffer
-* Atomic Compare and Switch (CAS) logic
-* Spin-locks with exponential backoff
-* Thread local staging and bulk enqueueing
-* Lock-free Treiber stack recycles free nodes
-* Demand paged virtual Arena memory management
-* Thread local memory pools
-* Branch prediction and CPU cache optimization
-
-## lf Help
-
-The following is the output of the lf help command in C-Menu View:
-
-```bash
-    lf --help
-```
-
-![lf help Screenshot](../screenshots/lf_help.png)
-
-
-## What Does lf Stand For?
-
-Some have suggested that lf stands for "lightweight finder", "lightning fast file finder", or "list files", while others have suggested that the name is derived from the "lock-free" structures that compose its memory model. The name is not an acronym, but rather a play on words. It is pronounced "el-eff", and it is a nod to the fact that lf is a file finder that is fast, efficient, and easy to use.
-
-## Building lf
-
-Initial build:
-
-Change to the source directory, lf/src, and:
-
-1. Generate the Build system inside the "build" folder.
-
-```bash
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-```
-
-2. Compile the project
-
-```bash
-cmake --build build
-```
-
-3. Install the binaries (Default prefix is /usr/local)
-
-```bash
-sudo cmake --install build
-```
-
----
-
-- To install lf in a custom path (the PREFIX variable from your Makefile), swap step 1 with:
-
-```bash
-    cmake -B build -DCMAKE_INSTALL_PREFIX=/your/custom/path \
-          -DCMAKE_BUILD_TYPE=Release
-```
-
----
-
-## Augmentation
-
-For shell scripting, it is strongly recommended that you augment lf with xargs, an application that builds and executes command lines from standard input. See:
-
-```bash
-man xargs.
-```
-
-Usage:
-
-```bash
-lf [option ...] [path] | xargs [option ...] [command] [initial-argument ...]
-```
-
-## lf Examples:
-
-[lf manual page](docs/lf.1.md)
-
-### Short format sorted
-
-A simple lf command on a small subdirectory.
-
--C Colorize Always (including when STDOUT is redirected)
--S  Sort alphabetically
-
-```bash
-    lf -C -S
-```
-
-![lf Screenshot](../screenshots/lf_dircolors.png)
-
-### Long format sorted
-
-![lf long form](../screenshots/lf_dircolors2.png)
-
-### lf as Pick input
-
-For a tui interface, augment lf with C-Menu Pick, which allows you to select individual or multiple files from the output of lf. See:
-
-```bash
-man pick
-```
-
-### lf with C-Menu Pick
-
-* If you have C-Menu installed, you can use pick to select files from the output of lf.
-
-This pick command displays lf output in pick window, and a preview of each file is displayed in a separate window as you move the selector bar. When you find the file you want, press the space bar to open in your editor. This makes going through the Rustlings exercises a breeze. The following command displays all Rust source files in the exercises directory, and opens the selected file in nvim.
-
-```bash
-!pick -S "lf rustlings -L \".*exercises.*\.rs$\" -d4 -S -T9" -v -n 1 -T "Rustlings Source - Edit" -c "nvim %%"
-```
-
-#### lf and Pick with Rustlings Exercises
-
-![lf Rustlings Exercises](../screenshots/rustlings-a2.png)
-
-
-#### lf and Pick with Gimp
-
-In the C-Menu description file, main.m, the following line displays lf output in
-a pick window previews each file in a separate window as you move the selector bar. To edit the file highlighted by the selector bar, press the space bar.
-
-```bash
-!pick -S "lf -S photos -d3" -v -n 1 -T "Mixed Files" -c "gimp %%"
-```
-
-![lf with pick](../screenshots/View_Photos.png)
 
 ## For Advanced Developers
 
@@ -369,11 +454,10 @@ or code editor to build and run lf, and to debug and profile it.
 
 The restriction of ~10 million files has been removed.
 
-
 ```
-C-Menu - A User Interface Toolkit
+lf - A lightning fast, lock-free, multi-threaded file finder for linux
 Copyright © Bill Waller 2025, 2026
-MIT License
+MIT_LICENSE
 billxwaller@gmail.com
-7t5x0xbwlf
+7t5v3xbwlf
 ```
