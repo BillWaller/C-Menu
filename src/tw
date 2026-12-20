@@ -1,0 +1,3 @@
+gdb -x cmds.gdb -q --args ./whence lm_sensors
+# -C90 -L50 view_engine.c
+# view_engine.c
