@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-20T09:18:04-06:00* - DOCUMENTATION UPDATES 
+
+*2026-12-20T08:39:52-06:00* - Update CHANGELOG.md 
+
 *2026-12-20T08:39:10-06:00* - FIX: chkinst was not working properly. This commit fixes that issue. 
 
 *2026-12-19T23:37:02-06:00* - Update CHANGELOG.md 
