@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-20T08:39:10-06:00* - FIX: chkinst was not working properly. This commit fixes that issue. 
+
+*2026-12-19T23:37:02-06:00* - Update CHANGELOG.md 
+
 *2026-12-19T23:35:33-06:00* - FIXES: Modified lf.c to make -DB and -DY options work correctly. 
 
 *2026-12-19T13:45:45-06:00* - Update CHANGELOG.md 
