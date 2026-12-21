@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-21T14:59:18-06:00* - FIX: timer.c had an unused variable that was causing a compiler warning. Remove the unused variable to clean up the code and eliminate the warning. 
+
+*2026-12-21T14:57:07-06:00* - Update CHANGELOG.md 
+
 *2026-12-21T14:49:59-06:00* - FIXES: Mouse wheel scrolling was not working in View using both NCurses and Notcurses because mousemask had been set, disabling terminal handling of mouse events. This affected Ghostty, Kitty, and Alacritty terminals. That is fixed now and both mouse wheel scrolling and text clipping with the mouse is working in View using both NCurses and Notcurses. An additional script, merge_ls_colors, has been added to C-Menu/src. This script merges the LS_COLORS environment variable with the definitions in 
 /.my_ls_colors, allowing users to easily customize their LS_COLORS settings without losing the default definitions. The script adds new definitions from 
 /.my_ls_colors and applies any changed definitions, overwriting the default definitions in LS_COLORS. 
