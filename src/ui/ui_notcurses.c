@@ -135,7 +135,7 @@ UiRuntime *ui_init(const UiConfig *cfg, SIO *sio) {
         ui = NULL;
         return NULL;
     }
-    notcurses_mice_enable(ui->nc, NCMICE_BUTTON_EVENT);
+    // notcurses_mice_enable(ui->nc, NCMICE_BUTTON_EVENT);
     notcurses_cursor_disable(ui->nc);
     notcurses_stddim_yx(ui->nc, &ui->lines, &ui->cols);
     stdsfc = calloc(1, sizeof(*stdsfc));
@@ -209,11 +209,12 @@ UiRuntime *ui_init(const UiConfig *cfg, SIO *sio) {
         }
     }
     ui->tty_fd = notcurses_inputready_fd(ui->nc);
+    // fwrite("\x1b[?1007h", 1, 8, stdout);
+    // fflush(stdout);
     ui_initialize_sio(sio);
     stdsfc = calloc(1, sizeof(*stdsfc));
     return ui;
 }
-
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_SURFACE_NEW                                               │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -255,7 +256,7 @@ UiSurface *ui_surface_new(ss_t w, UiSurface *parent, ss_t p, uint lines, uint co
     s->meta[w].cols = cols;
     s->meta[w].hidden = false;
     char tmp_str[MAXLEN];
-    strnz__cpy(tmp_str, *ss_n[w], MAXLEN - 1);
+    strnz__cpy(tmp_str, ss_n[w], MAXLEN - 1);
     if (parent && parent->mplane[p]) {
         s->mplane[w] = ncplane_create(parent->mplane[p], &plane_opts);
         if (!s->mplane[w]) {

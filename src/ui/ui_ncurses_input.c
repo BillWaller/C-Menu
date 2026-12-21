@@ -295,8 +295,6 @@ int ui_mousemask(int mask) {
         return -1;
     if (mask)
         mousemask(mask, nullptr);
-    else
-        mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, nullptr);
     return 0;
 }
 /*╭──────────────────────────────────────────────────────────────╮
@@ -311,7 +309,5 @@ int ui_mice_enable(int mask) {
         return -1;
     if (mask)
         mousemask(mask, nullptr);
-    else
-        mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, nullptr);
     return 0;
 }

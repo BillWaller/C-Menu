@@ -771,7 +771,7 @@ int get_cmd_char(View *view, off_t *n) {
         if (event.key == UIKEY_CHAR) {
             c = event.ch;
         } else if (event.key == UIKEY_MOUSE) {
-            c = UIKEY_MOUSE;
+            c = event.mouse_action;
             return c;
         }
         switch (c) {

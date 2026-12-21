@@ -88,6 +88,7 @@ int init_view_full_screen(Init *init) {
         view->sminrow = 0;
         view->smincol = 0;
     }
+    // ui_mousemask(UIKEY_BUTTON4_PRESSED | UIKEY_BUTTON5_PRESSED);
     ui_mousemask(0);
     return 0;
 }
@@ -248,6 +249,7 @@ int init_view_boxwin(Init *init) {
     ui_mvwaddstr(view->sfc, PAD, 1, 1, "-- PAD --");
 #endif
     ui_render();
+    // ui_mousemask(UIKEY_BUTTON4_PRESSED | UIKEY_BUTTON5_PRESSED);
     ui_mousemask(0);
     return (0);
 }

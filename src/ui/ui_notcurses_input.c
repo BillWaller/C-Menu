@@ -309,9 +309,6 @@ int ui_get_event_no_mouse(UiSurface *target, ss_t w, UiEvent *ev) {
         notcurses_get(ui->nc, NULL, &ni);
     } while (ni.id == NCKEY_INVALID);
     ev->key = translate_nckey(ni.id, &ni);
-    ev->alt = ncinput_alt_p(&ni);
-    ev->ctrl = ncinput_ctrl_p(&ni);
-    ev->shift = ncinput_shift_p(&ni);
     if (ev->key == UIKEY_CHAR)
         ev->ch = ni.id;
     return ni.id;
@@ -366,8 +363,6 @@ int ui_mousemask(int mask) {
         return 0;
     if (mask)
         notcurses_mice_enable(ui->nc, mask);
-    else
-        notcurses_mice_enable(ui->nc, NCMICE_BUTTON_EVENT);
     return 0;
 }
 /*╭──────────────────────────────────────────────────────────────╮
@@ -380,8 +375,5 @@ int ui_mousemask(int mask) {
 int ui_mice_enable(int mask) {
     if (mask)
         notcurses_mice_enable(ui->nc, mask);
-    else {
-        notcurses_mice_enable(ui->nc, NCMICE_BUTTON_EVENT);
-    }
     return 0;
 }

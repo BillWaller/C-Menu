@@ -176,8 +176,8 @@ struct UiRuntime *ui_init(const UiConfig *cfg, SIO *sio) {
     cbreak();
     noecho();
     keypad(stdscr, TRUE);
-    if (ui->mouse_enabled)
-        mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
+    // if (ui->mouse_enabled)
+    //     mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
     getmaxyx(stdscr, ui->lines, ui->cols);
 
     stdsfc = calloc(1, sizeof(*stdsfc));
@@ -224,7 +224,7 @@ struct UiRuntime *ui_init(const UiConfig *cfg, SIO *sio) {
     }
     ui_initialize_sio(sio);
     ui_log(INFO, _("ui_init: stdsfc->mwin[BOX]: %p, stdsfc->mpan[BOX]: %p"), (void *)stdsfc->mwin[BOX], (void *)stdsfc->mpan[BOX]);
-    mousemask(ALL_MOUSE_EVENTS, NULL);
+    // mousemask(ALL_MOUSE_EVENTS, NULL);
     return ui;
 }
 /*╭──────────────────────────────────────────────────────────────╮
