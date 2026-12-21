@@ -84,11 +84,11 @@ file (GLOB SOURCES "*.c" "ui/ui_*.c")
 # Pre-declare target shared library
 if(UI STREQUAL "NOTCURSES_UI")
     add_library(cm SHARED exec.c futil.c scriou.c sig.c
-        ui/ui_notcurses.c ui/ui_notcurses_draw.c ui/ui_notcurses_input.c
+        ui/ui_notcurses.c ui/ui_notcurses_display.c ui/ui_notcurses_input.c
         ui/ui_common.c)
 else()
     add_library(cm SHARED exec.c futil.c scriou.c sig.c
-        ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c
+        ui/ui_ncurses.c ui/ui_ncurses_display.c ui/ui_ncurses_input.c
         ui/ui_common.c)
 endif()
 set_target_properties(cm PROPERTIES VERSION ${PROJECT_VERSION}
@@ -125,7 +125,7 @@ target_link_libraries(menu cm ${LIBS} -lm)
 if(UI STREQUAL "NCURSES_UI")
     target_sources(cm PRIVATE
         ui/ui_ncurses.c
-        ui/ui_ncurses_draw.c
+        ui/ui_ncurses_display.c
         ui/ui_ncurses_input.c
         ui/ui_layout.c
         ui/ui_common.c
@@ -138,7 +138,7 @@ if(UI STREQUAL "NCURSES_UI")
 elseif(UI STREQUAL "NOTCURSES_UI")
     target_sources(cm PRIVATE
         ui/ui_notcurses.c
-        ui/ui_notcurses_draw.c
+        ui/ui_notcurses_display.c
         ui/ui_notcurses_input.c
         ui/ui_layout.c
         ui/ui_common.c
@@ -160,10 +160,10 @@ foreach(target_element cm CMenu menu)
 endforeach()
 
 # Process Translation Catalogs Automatically (.po -> .mo compilation step)
-file(GLOB PO_FILES "${PROJECT_SOURCE_DIR}/po/*.po")
-if(PO_FILES)
-    gettext_process_po_files(LANGUAGES ${PO_FILES} TARGET cm)
-endif()
+# file(GLOB PO_FILES "${PROJECT_SOURCE_DIR}/po/*.po")
+# if(PO_FILES)
+#     gettext_process_po_files(LANGUAGES ${PO_FILES} TARGET cm)
+# endif()
 
 # Core Target Executables
 add_executable(enterchr enterchr.c)
@@ -221,6 +221,10 @@ add_executable(whence whence.c)
 set_target_properties(whence PROPERTIES BUILD_WITH_INSTALL_RPATH TRUE)
 target_link_libraries(whence cm ${LIBS})
 
+add_executable(timer timer.c)
+set_target_properties(timer PROPERTIES BUILD_WITH_INSTALL_RPATH FALSE)
+target_link_libraries(timer cm ${LIBS})
+
 # Primary Installation Target Rules
 install(
   TARGETS menu
@@ -231,6 +235,7 @@ install(
           iloan
           lf
           stripansi
+          timer
           whence
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -292,7 +297,7 @@ endif()
 # ==============================================================================
 # Automation Target: Update Templates and Sync .po Files (make CMenu-pot)
 # ==============================================================================
-if(GETTEXT_FOUND)
+if(GETTEXT_FOUNDX)
     # Define explicitly tracked source file paths for scanning
     set(POT_SCAN_SRCS
         ${PROJECT_SOURCE_DIR}/menu.c
@@ -303,11 +308,12 @@ if(GETTEXT_FOUND)
         ${PROJECT_SOURCE_DIR}/lf.c
         ${PROJECT_SOURCE_DIR}/detach.c
         ${PROJECT_SOURCE_DIR}/stripansi.c
+        ${PROJECT_SOURCE_DIR}/timer.c
         ${PROJECT_SOURCE_DIR}/whence.c
         ${COMMON_SRCS}
         exec.c futil.c scriou.c sig.c
-        ui/ui_notcurses.c ui/ui_notcurses_draw.c ui/ui_notcurses_input.c
-        ui/ui_ncurses.c ui/ui_ncurses_draw.c ui/ui_ncurses_input.c
+        ui/ui_notcurses.c ui/ui_notcurses_display.c ui/ui_notcurses_input.c
+        ui/ui_ncurses.c ui/ui_ncurses_display.c ui/ui_ncurses_input.c
         ui/ui_layout.c ui/ui_common.c
     )
 
@@ -365,9 +371,9 @@ endif()
 # ==============================================================================
 # Automation Target: Translate .po Files using Local Ollama (make CMenu-translate)
 # ==============================================================================
-find_program(PYTHON_EXECUTABLE python3)
+# find_program(PYTHON_EXECUTABLE python3)
 
-if(GETTEXT_FOUND AND PYTHON_EXECUTABLE)
+if(GETTEXT_FOUNDX AND PYTHON_EXECUTABLE)
     # Define target language pairings for your discovered .po files
     # For example, if you have po/de.po, map 'de' to 'German'
     set(LLM_COMMANDS)

@@ -254,6 +254,8 @@ UiSurface *ui_surface_new(ss_t w, UiSurface *parent, ss_t p, uint lines, uint co
     s->meta[w].lines = lines;
     s->meta[w].cols = cols;
     s->meta[w].hidden = false;
+    char tmp_str[MAXLEN];
+    strnz__cpy(tmp_str, *ss_n[w], MAXLEN - 1);
     if (parent && parent->mplane[p]) {
         s->mplane[w] = ncplane_create(parent->mplane[p], &plane_opts);
         if (!s->mplane[w]) {

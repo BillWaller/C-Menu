@@ -1385,7 +1385,7 @@ static inline void write_all_stdout(GlobalContext *__G, const char *buf, size_t 
  * @param buf Pointer to the buffer containing data to be written.
  * @param len The length of the buffer in bytes.
  */
-static inline void fast_write_all_stdout(GlobalContext *__G, const char *buf, size_t len) {
+static inline void fast_write_all_stdout(const char *buf, size_t len) {
     if (len == 0)
         return;
     size_t written = 0;
@@ -1421,7 +1421,7 @@ void flush_output_buffer(GlobalContext *__G, ThreadLocal *__tl) {
     char output_buffer[128];
     memcpy(output_buffer, __tl->output_buffer->data, 128);
     if (__G->fast_output)
-        fast_write_all_stdout(__G, __tl->output_buffer->data,
+        fast_write_all_stdout(__tl->output_buffer->data,
                               __tl->output_buffer->len);
     else
         write_all_stdout(__G, __tl->output_buffer->data, __tl->output_buffer->len);
@@ -2160,7 +2160,7 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
               ╰──────────────────────────────────────────────────────────────╯*/
             if (__tl->effective_type == DT_DIR) {
                 __tl->depth = __G->queue[__tl->queue_idx].depth + 1;
-                if (__G->max_depth > 0 && __tl->depth + 1 > __G->max_depth)
+                if (__G->max_depth > 0 && __tl->depth >= __G->max_depth)
                     continue;
                 /*╭──────────────────────────────────────────────────────────╮
                   │ HIGH-PERFORMANCE CYCLE DETECTION (IF LINKS FOLLOWED)     │
@@ -2169,11 +2169,10 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                 if (actual_type == DT_LNK &&
                     (__G->follow_links || __G->cycle_check)) {
                     char target_path[MAX_PATH_LEN];
-                    bool f_build_path = true;
                     int len = readlinkat(__tl->dir_fd, entry->d_name, target_path,
                                          sizeof(target_path) - 1);
                     if (len < 0) {
-                        target_path[len] = '\0';
+                        target_path[0] = '\0';
                         atomic_fetch_add_explicit(&__G->error_count, 1,
                                                   memory_order_relaxed);
                         if (__G->only_errors && __G->badlink_check) {
@@ -2199,7 +2198,6 @@ void *finder(GlobalContext *__G, ThreadLocal *__tl) {
                     if (cycle_found) {
                         atomic_fetch_add_explicit(&__G->error_count, 1,
                                                   memory_order_relaxed);
-                        f_build_path = false;
                         if (!__G->only_errors) {
                             lf_log(CYCLE, "Target item: dev: %lu, ino: %lu, Name: %s/%s",
                                    effective_dev, effective_ino, __tl->path, entry->d_name);
@@ -2440,7 +2438,7 @@ int print_file(GlobalContext *__G, ThreadLocal *__tl) {
  * @param __G Pointer to the global context containing timestamp style settings.
  * @param log_ctx Pointer to the log context where the timestamp will be stored.
  */
-void iso8601_timestamp(GlobalContext *__G, LogCtx *log_ctx, bool local) {
+void iso8601_timestamp(LogCtx *log_ctx, bool local) {
     char buf[64];
     time_t tm = time(NULL);
     struct tm *tp;
@@ -2769,10 +2767,10 @@ void log_write_disp(const ll_e level, GlobalContext *__G, LogCtx *log_ctx, const
     va_start(args, fmt);
     switch (__G->disp_timestamp_style) {
     case ZULU_TIME:
-        iso8601_timestamp(__G, log_ctx, false);
+        iso8601_timestamp(log_ctx, false);
         break;
     case LOCAL_TIME:
-        iso8601_timestamp(__G, log_ctx, true);
+        iso8601_timestamp(log_ctx, true);
         break;
     case CODER_TIME:
         coders_timestamp(log_ctx);
@@ -2822,10 +2820,10 @@ void log_write_file(const ll_e level, GlobalContext *__G, LogCtx *log_ctx, const
     }
     switch (__G->file_timestamp_style) {
     case ZULU_TIME:
-        iso8601_timestamp(__G, log_ctx, false);
+        iso8601_timestamp(log_ctx, false);
         break;
     case LOCAL_TIME:
-        iso8601_timestamp(__G, log_ctx, true);
+        iso8601_timestamp(log_ctx, true);
         break;
     case CODER_TIME:
         coders_timestamp(log_ctx);
@@ -2855,8 +2853,6 @@ time_t parse_local_date_time(const char *s) {
     struct tm tmv;
     memset(&tmv, 0, sizeof tmv);
     tmv.tm_isdst = -1;
-    char buf[100] = {'\0'};
-    time_t t = 0;
     if (strptime(s, "%Y-%m-%dT%H:%M:%S", &tmv) == NULL) {
         if (strptime(s, "%H:%M:%S", &tmv) == NULL) {
             if (strptime(s, "%Y-%m-%d", &tmv) == NULL) {
@@ -3419,7 +3415,6 @@ static inline const char *lookup_ext_color(ThreadLocal *__tl, const DirColors *d
     char *dot = nullptr;
     size_t len = name_len;
     char *n = name;
-    char *t = __tl->tmp_name;
     while (1) {
         if (len > 2)
             dot = (char *)memchr(n + 1, '.', len - 1);

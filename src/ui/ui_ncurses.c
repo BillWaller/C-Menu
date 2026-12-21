@@ -265,6 +265,8 @@ UiSurface *ui_surface_new(ss_t w, UiSurface *parent, ss_t p, uint lines, uint co
     s->meta[w].cols = cols;
     s->meta[w].y = y;
     s->meta[w].x = x;
+    char tmp_str[MAXLEN];
+    strnz__cpy(tmp_str, ss_n[w], MAXLEN);
     UiLogLevel level = INFO;
     if (parent && parent->mwin[p]) {
         s->mwin[w] = derwin(parent->mwin[p], lines, cols, y, x);

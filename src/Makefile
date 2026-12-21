@@ -66,7 +66,7 @@ CX:=-std=gnu2y
 CC:=gcc $(CX) $(INCLUDE_DIRS)
 
 BINEXES:=menu form pick view ckeys whence rsh rsh_static rsh_pam \
-		 iloan amort enterchr enterstr lf stripansi detach
+		 iloan amort enterchr enterstr lf stripansi detach timer
 
 ifeq ($(UI), -DNOTCURSES_UI)
  	BINEXES+=ui/ui_hello ui/ui_visual ui/ui_conformance_notcurses
@@ -203,6 +203,9 @@ enterstr: enterstr.c
 stripansi: stripansi.c
 	$(CC) $< -o $@ -Wl,-rpath,$(RPATH)
 
+timer: timer.c
+	$(CC) $< -o $@ -Wl,-rpath,$(RPATH)
+
 detach: detach.c
 	$(CC) $< -o $@ -Wl,-rpath,$(RPATH)
 
@@ -319,7 +322,7 @@ install:
 	rm -f	$(INSTALL_LIB_DIR)/libcm*
 	install -CDp 	$(COMMON_HDRS)	-t $(PREFIX)/include
 	install -CDp	menu whence lf lfsort detach enterchr enterstr \
-		iloan amort stripansi -t $(INSTALL_BIN_DIR)
+		iloan amort stripansi timer -t $(INSTALL_BIN_DIR)
 	install -Dp -o root -g root -m 6711	rsh rsh_static rsh_pam -t $(INSTALL_BIN_DIR)
 	install -CDp $(LIB_STATIC) -t $(INSTALL_LIB_DIR)
 	install	-CDp $(LIB_SHARED) -T $(INSTALL_LIB_DIR)/$(LIB_SHARED).$(VERSION)
@@ -372,5 +375,6 @@ uninstall:
 	$(INSTALL_BIN_DIR)/enterchr \
 	$(INSTALL_BIN_DIR)/enterstr \
 	$(INSTALL_BIN_DIR)/stripansi \
+	$(INSTALL_BIN_DIR)/timer \
 	$(INSTALL_BIN_DIR)/lf \
 	$(INSTALL_LIB_DIR)/libcm.so
