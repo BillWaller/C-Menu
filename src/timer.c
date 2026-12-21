@@ -45,6 +45,7 @@ int main(int argc, char **argv) {
         printf("Usage: %s <command> [args...]\n", argv[0]);
         return 1;
     }
+    char *eargstr = argv[1];
     char *eargv[MAXARGS];
     struct timespec start, end;
     FILE *out_fp = stdout;
@@ -98,7 +99,7 @@ int main(int argc, char **argv) {
         return EXIT_FAILURE;
     }
     if (pid == 0) {
-        execv(eargv[0], eargv);
+        execvp(eargv[0], eargv);
         perror("execvp");
         _exit(errno == ENOENT ? 127 : 126);
     }

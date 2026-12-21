@@ -49,7 +49,8 @@ rsh
 rsh_static
 rsh_pam
 stripansi
-whence"); do
+whence
+timer"); do
     install_path=$PREFIX/bin/$file
     while [ "$install_path" != "$found_path" ]; do
         found_path=$(whence $file)
