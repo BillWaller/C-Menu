@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-21T09:59:09-06:00* - FIXES: timer.c changed from execv() to execvp() to allow for PATH based file resolution. execv was used originally because it was assumed that a full path to the binary would always be provided to avoid the overhead associated with resolution, but its too much trouble when used repeatedly, and the time added is insignificant. 
+
+*2026-12-21T09:45:30-06:00* - Update CHANGELOG.md 
+
 *2026-12-21T09:44:16-06:00* - FEATURE UPGRADE: lf.c - added "-n", "--null" option to terminate lines with a null character instead of a newline character. This feature is useful for processing files with names that contain special characters or whitespace, as it allows for more robust handling of file names in scripts and pipelines. The implementation includes updates to the command-line argument parsing and the output formatting logic to support this new option. Compatible with xargs -0, --null option. 
 
 *2026-12-21T08:16:07-06:00* - Update CHANGELOG.md 
