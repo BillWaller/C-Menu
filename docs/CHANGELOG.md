@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-21T08:14:23-06:00* - FIXES several compiler warnings about unused variables cleared. Errors in CMakeLists.txt fixed. 
+
+*2026-12-20T09:18:14-06:00* - Update CHANGELOG.md 
+
 *2026-12-20T09:18:04-06:00* - DOCUMENTATION UPDATES 
 
 *2026-12-20T08:39:52-06:00* - Update CHANGELOG.md 
