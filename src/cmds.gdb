@@ -1,2 +1,2 @@
-b ui_ncurses_input.c:130
+b view_engine.c:130
 run
