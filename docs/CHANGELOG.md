@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-21T19:47:36-06:00* - GENERAL-CLEAN-UP: Making sure everything is in order and ready for the next commit. 
+
+*2026-12-21T15:00:13-06:00* - Update CHANGELOG.md 
+
 *2026-12-21T14:59:18-06:00* - FIX: timer.c had an unused variable that was causing a compiler warning. Remove the unused variable to clean up the code and eliminate the warning. 
 
 *2026-12-21T14:57:07-06:00* - Update CHANGELOG.md 
