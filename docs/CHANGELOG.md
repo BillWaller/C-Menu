@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-22T14:59:56-06:00* - FIXES: lf was not parsing certain entries in .ls_colors, probably because some of them are not valid, but still popular and worth having. 
+
+*2026-12-21T19:48:15-06:00* - Update CHANGELOG.md 
+
 *2026-12-21T19:47:36-06:00* - GENERAL-CLEAN-UP: Making sure everything is in order and ready for the next commit. 
 
 *2026-12-21T15:00:13-06:00* - Update CHANGELOG.md 
