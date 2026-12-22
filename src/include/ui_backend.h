@@ -1004,7 +1004,7 @@ void ui_visual_destroy(UiMultiMedia *mm);
  *  ...... .ch....   chtype
  *  ...... ...n...   at most n characters
  *  ...... ....str   string
- *  @end verbatim
+ *  @endverbatim
  *  @param s The UiSurface to display on.
  *  @param w The sub-surface identifier (ss_t) to display on.
  *  @param y

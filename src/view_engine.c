@@ -2013,6 +2013,7 @@ int go_to_line(View *view, off_t line_idx) {
 /** @brief Go to Specific File Position
     @ingroup view_navigation
     @param view data Structure
+    @param pos file position to go to
     @param go_to_pos
 */
 void go_to_position(View *view, off_t pos) {
@@ -2025,7 +2026,7 @@ void go_to_position(View *view, off_t pos) {
 /** @brief Get Line Number for a Given File Position
     @ingroup view_navigation
     @param view data structure
-    @param target file position
+    @param position file position
     @returns line number corresponding to the given file position
     @details This function performs a binary search on the line table (view->ln_tbl)
    to find the line number corresponding to the specified file position (target).
@@ -2129,6 +2130,7 @@ void increment_ln(View *view) {
 /** @brief Synchronize Line Table with Current File Position
     @ingroup view_navigation
     @param view data Structure
+    @param ln_no line number to synchronize to
     @details The line table (view->ln_tbl) is an array that stores the file
    position of each line. The index (view->ln_no + 1) corresponds to the
    current line number.

@@ -256,12 +256,11 @@ int ui_getch() {
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_GET_EVENT_NO_MOUSE                                        │
   ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief
- *  Wait for an input event on @p target (or stdscr if NULL) without mouse support.
-   @param ui         UI runtime context (unused — event comes from the window).
-   @param target     Surface to read from, or NULL for stdscr.
-   @param ev         Output UiEvent structure.
-   @return 0 on success, -1 if @p ev is NULL.
+/** @brief Wait for an input event on the specified surface and window, ignoring mouse events.
+   @param s         Surface to read from.
+   @param w         Window index within the surface.
+   @param ev        Output UiEvent structure.
+   @return The UAL_UI key code, or -1 on error.
 */
 int ui_get_event_no_mouse(UiSurface *s, ss_t w, UiEvent *ev) {
     int ch;

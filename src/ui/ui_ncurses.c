@@ -29,7 +29,7 @@
 #include <string.h>
 #include <unistd.h>
 
-/** @defgroup ui_ncurses
+/** @defgroup ui_ncurses NCurses UI Backend
    @ingroup ui_backend
    @brief NCurses UI backend — lifecycle, surface management, and capabilities.
 

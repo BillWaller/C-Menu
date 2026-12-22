@@ -4,6 +4,11 @@
     MIT License
     billxwaller@gmail.com
  */
+
+/** @defgroup ui_notcurses Notcurses functions
+ * Functions for the Notcurses backend of the UAL_UI library.
+ */
+
 /**
    @ingroup ui_notcurses
    @brief NotCurses UI backend — lifecycle, surface management, and capabilities.

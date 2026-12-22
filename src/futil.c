@@ -351,6 +351,11 @@ size_t trim(char *s) {
   │ VSSNPRINTF                                                   │
   ╰──────────────────────────────────────────────────────────────╯*/
 /**
+ * @ingroup utility_functions
+ * @param buf - buffer to receive formatted string
+ * @param buf_size - size of buffer
+ * @param format - format string (printf-style)
+ * @param args - variable argument list
  * @brief Custom safe string formatting utility (va_list version).
  */
 size_t vssnprintf(char *buf, size_t buf_size, const char *format, va_list args) {

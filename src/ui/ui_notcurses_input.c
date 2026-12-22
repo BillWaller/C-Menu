@@ -163,12 +163,13 @@ void ui_flush_input() {
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_GET_EVENT                                                 │
   ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Wait for an input event from the NotCurses context.
-   @param ui         UI runtime context.
-   @param target     Unused for NotCurses (events are global to the context).
+/** @brief Wait for an input event from the NotCurses context, with optional timeout.
+   @param s          The UiSurface to check for mouse clicks.
+   @param w          The index of the plane to check for mouse clicks.
+   @param chyron     Optional UiChyron to check for mouse clicks on the chyron.
    @param ev         Output UiEvent structure.
-   @param timeout_ms Milliseconds to wait; -1 = block indefinitely.
-   @return 0 on success, -1 if @p ui or @p ev is NULL.
+   @param timeout_ms Timeout in milliseconds. If negative, wait indefinitely.
+   @return           The NotCurses key code, or -1 if @p ui or @p ev is NULL.
 */
 int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeout_ms) {
     if (!ui || !ev)

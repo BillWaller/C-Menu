@@ -23,16 +23,20 @@ extern "C" {
 #include "../include/ui_backend.h"
 #include <notcurses/notcurses.h>
 
-/** @brief Return the raw @c struct notcurses* for the NotCurses session.
-   @param ui The UiRuntime returned by ui_init().
-   @return The NotCurses context pointer, or NULL if @p ui is NULL.
-*/
+/** @brief Return the raw @c struct notcurses* underlying a UiContext.
+   @param ctx The UiContext to inspect.
+   @return The notcurses pointer, or NULL if @p ctx is NULL.
+ */
 struct notcurses *ui_notcurses_get_nc();
 
-/** @brief Return the raw @c struct ncplane* underlying a surface.
+/** @brief Return the raw @c struct ncplane* underlying a UiSurface.
    @param s The UiSurface to inspect.
-   @return The ncplane pointer, or NULL if @p s is NULL.
-*/
+   @param w The width of the plane to return.  If the surface has multiple
+            planes, this parameter selects which one to return.  If the
+            surface has fewer than @p w planes, NULL is returned.
+   @return The ncplane pointer, or NULL if @p s is NULL or if @p w is out of
+           bounds.
+ */
 struct ncplane *ui_notcurses_surface_get_plane(const UiSurface *s, ss_t w);
 
 #ifdef __cplusplus

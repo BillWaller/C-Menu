@@ -229,6 +229,9 @@ STDRGB std_color[] = {
     {255, 255, 255}};
 
 bool ui_init_clr_palette(SIO *sio);
+/** @defgroup window_support Window Supprort
+ * @brief Functions for managing UI windows and surfaces
+ */
 /*╭──────────────────────────────────────────────────────────────╮
   │ INITIALIZATION                                               │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -585,7 +588,8 @@ int ui_border_display(UiSurface *sfc, ss_t w) {
 /** ui_border_ysplit
     @brief Display a box with a separator line around the specified window
     @ingroup window_support
-    @param box Pointer to the window to display the box around
+    @param sfc Pointer to the surface containing the window
+    @param w Pointer to the window to display the box around
     @param y Line number where the separator line should be displayed
     @details This function displays a box around the specified window, similar to
    border_display(), but it also includes a horizontal separator line that divides the box
@@ -610,8 +614,8 @@ int ui_border_ysplit(UiSurface *sfc, ss_t w, uint y) {
 /** ui_border_ysplit_text
     @brief Display a box with a separator line and text around the specified window
     @ingroup window_support
-    @param box Pointer to the window to display the box around
-    @param text Text to display in the middle of the separator line
+    @param sfc Pointer to the surface to display the box around
+    @param text_in Text to display in the middle of the separator line
     @param separator_line Line number where the separator line should be displayed
     @details This function displays a box around the specified window, similar to
    border_display(), but it also includes a horizontal separator line that divides the box
@@ -722,6 +726,10 @@ UiChyron *ui_new_chyron(UiSurface *sfc, ss_t w) {
     }
     return chyron;
 }
+
+/** @defgroup UiChyron Chyron functions
+ * @brief Functions for managing chyron structures and their associated keys
+ */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_ASSIGN_CHYRON_WIN                                         │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -731,6 +739,7 @@ UiChyron *ui_new_chyron(UiSurface *sfc, ss_t w) {
     @param chyron pointer to UiChyron structure
     @param sfc pointer to UiSurface structure
     @param win window index (WIN or BOX)
+    @param w window identifier for the chyron
     @param y line number for chyron display
     @return 0 on success, -1 on error
     @details This function assigns the specified surface and window to the chyron
@@ -875,7 +884,6 @@ void ui_activate_chyron_key(UiChyron *chyron, uint k) {
     @brief Deactivate chyron key
     @ingroup UiChyron
     @param chyron structure
-    @param k chyron_key index
 */
 void ui_activate_all_chyron_keys(UiChyron *chyron) {
     for (int k = 0; k < CHYRON_KEYS; k++)
@@ -1016,6 +1024,9 @@ int ui_get_chyron_key(UiChyron *chyron, uint x) {
     }
     return chyron->key[k]->keycode;
 }
+/** @defgroup color_management Color Management
+ * @brief Functions for managing colors and color conversions
+ */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_RGB_TO_XTERM256_IDX                                       │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1531,6 +1542,9 @@ bool ui_action_disposition(char *title, char *action_str) {
 /*╭──────────────────────────────────────────────────────────────╮
   │ LOGGING                                                      │
   ╰──────────────────────────────────────────────────────────────╯*/
+/** @defgroup logging Logging functions
+ * @brief Functions for logging messages to a log file
+ */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_ISO_8601_TIMESTAMP                                        │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1665,7 +1679,9 @@ void ui_log_write(const UiLogLevel level, const char *file, const char *func, co
 /*╭──────────────────────────────────────────────────────────────╮
   │ FORMATTING                                                   │
   ╰──────────────────────────────────────────────────────────────╯*/
-
+/** defgroup formatting Formatting functions
+ * @brief Functions for parsing and applying ANSI escape sequences
+ */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_PARSE_ANSI                                                │
   ╰──────────────────────────────────────────────────────────────╯*/

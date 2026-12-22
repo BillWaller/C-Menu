@@ -417,7 +417,7 @@ int ui_wadd_wchstr(UiSurface *s, ss_t w, const UiCell *cmplx_buf) {
     @param x The x-coordinate (column) to display the complex character string.
     @param cmplx_buf The complex character string (array of UiCell) to display.
     @return 0 on success, -1 on error.
- */
+*/
 int ui_mvwadd_wchstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cmplx_buf) {
     if (!s || !cmplx_buf)
         return -1;

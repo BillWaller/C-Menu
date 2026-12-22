@@ -122,6 +122,7 @@ int main(int argc, char **argv) {
    environment variable
     @param file_spec_p The file specification to search for
     @param flags Flags to control the behavior of the search (e.g., verbose
+    @param path_p The PATH environment variable string to search through
    mode, list all matches)
     @details This function takes a file specification, extracts the directory
    and file name components, and searches through the directories specified in

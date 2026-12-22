@@ -34,6 +34,7 @@ extern "C" {
 
 /** @brief Return the raw NCurses @c WINDOW* underlying a surface.
    @param s The UiSurface to inspect.
+   @param w UiSurface window
    @return The WINDOW pointer, or NULL if @p s is NULL.
 */
 WINDOW *ui_ncurses_surface_get_win(const UiSurface *s, ss_t w);

@@ -36,14 +36,18 @@
 
 bool f_erase_remainder = true;
 
-/** @brief Accepts input for a field in a C-Menu window
-    @param UiSurface *sfc The surface to accept input from
-    @param win The window to accept input from
-    @param accept_s The string to accept input into
-    @param flin The line number of the field
-    @param fcol The column number of the field
-    @param flen The length of the field
-    @return The key pressed to exit the field (UIKEY_ENTER, UIKEY_F09, etc.)
+/** @brief Accepts user input for a field in a C-Menu interface
+    @param sfc Pointer to the UiSurface structure representing the UI surface
+    @param w Window identifier for the UI surface
+    @param accept_s Pointer to the string buffer where user input will be stored
+    @param flin Line number where the field is displayed
+    @param fcol Column number where the field starts
+    @param flen Maximum length of the field (buffer size)
+    @return Returns an integer indicating the result of the input operation:
+            - UIKEY_ENTER: User pressed Enter to accept input
+            - UIKEY_F09: User pressed F9 to cancel input
+            - UIKEY_MOUSE: User clicked with the mouse
+            - Other key codes for specific actions (e.g., navigation, editing)
  */
 int cf_accept(UiSurface *sfc, ss_t w, char *accept_s, uint flin, uint fcol, uint flen) {
     bool f_insert = false;
