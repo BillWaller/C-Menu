@@ -1,33 +1,51 @@
 ![C-Menu Introduction](screenshots/C-Menu-Introduction.png)
 
+
+<!-- mtoc-start -->
+
+* [C-Menu - User Interface Toolkit](#c-menu---user-interface-toolkit)
+  * [Installation](#installation)
+    * [Install the C-Menu Application Directory](#install-the-c-menu-application-directory)
+    * [Check Build Requirements](#check-build-requirements)
+    * [Prepare the Build Environment](#prepare-the-build-environment)
+    * [Build the C-Menu Executables, Libraries, and Manual Pages](#build-the-c-menu-executables-libraries-and-manual-pages)
+      * [CMake Build](#cmake-build)
+      * [Makefile Build](#makefile-build)
+    * [Install the C-Menu Executables, Libraries, and Manual Pages](#install-the-c-menu-executables-libraries-and-manual-pages)
+      * [CMake Install](#cmake-install)
+      * [Makefile Install](#makefile-install)
+    * [Start C-Menu](#start-c-menu)
+  * [Why C-Menu?](#why-c-menu)
+  * [Components](#components)
+  * [Quick Start](#quick-start)
+  * [Core Concepts](#core-concepts)
+  * [Examples](#examples)
+    * [Menu](#menu)
+    * [Form](#form)
+    * [Pick](#pick)
+    * [View](#view)
+    * [lf](#lf)
+    * [rsh](#rsh)
+  * [Documentation](#documentation)
+  * [Why the Design Works](#why-the-design-works)
+  * [For Developers](#for-developers)
+  * [C-Menu for Project Development](#c-menu-for-project-development)
+  * [The C-Menu Self-contained Environment](#the-c-menu-self-contained-environment)
+    * [Troubleshooting](#troubleshooting)
+    * [Modification](#modification)
+  * [Platform and Requirements](#platform-and-requirements)
+  * [Contributing](#contributing)
+  * [See also](#see-also)
+  * [Provenance](#provenance)
+  * [License](#license)
+
+<!-- mtoc-end -->
+
+
 # C-Menu - User Interface Toolkit
 
-## The Basics
-
-C-Menu is a fast, modular toolkit for building terminal-based user interfaces on Linux. Its components can be combined to create responsive menus, forms, pick lists, viewers, file-finding workflows, and administrative tools without the overhead of a heavyweight GUI stack. And, with C-Menu, you can build applications without ever touching a single line of C code. The C-Menu components are designed to be combined with shell scripts, external commands, and other utilities to create powerful workflows that are easy to use and easy to maintain. And, C-Menu's learning curve is gentle enough that even hobbyists with no programming background can be completing menu driven front-ends in an afternoon.
-
-You can take a group of programs or scripts and turn them into a menu-driven
-application in minutes, with no C code. You can let users pick from lists or
-fill out forms, and then dispatch the results to other programs or scripts. You can even use C-Menu to build a complete application with multiple menus, forms, pick lists, and viewers, all without writing a single line of C code.
-
-C-Menu is written in C and designed for speed. It just snaps. It works well for developer tools, system administration workflows, kiosk-style interfaces, and resource-constrained environments. There is simply no easier or faster way to build useful, powerful, portable, and efficient TUI applications.
-
-Because C-Menu uses the Uniform Abstraction Layer for User Interfaces (UAL_UI), you don't have to choose between the battle-tested NCurses backend or the more modern and feature-rich Notcurses backend. You get both.
-
-## For More Advanced Developers
-
-For more sophisticated developers, complex applications can be be built using the C-Menu and UAL_UI APIs. These APIs are fully integrated with modern editors and IDEs. As you type C-Menu and UAL_UI function names, you automatically get auto-completion and inline documentation, making it easy to learn and use. That's why C-Menu is an indispensable tool for skill levels ranging from shell script hobbyists to professional developers and system administrators.
-
-The UAL_UI abstracts away the arcane nuances of back-end user interface libraries and gives you access to high-level capabilities, so you can focus on building your application rather than the underlying implementation. C-Menu is full of practical examples and documentation to jump-start your trek into building high performance, user friendly applications.
-
----
-
-## lf - File Finder
-
+![Screenshot of C-Menu Pick, and View in Action](screenshots/View_Photos.png)
 ![lf](screenshots/lf_banner.png)
-
-lf is included with the C-Menu distribution, and also under a separate github
-repository at Bill Waller's github page.
 
 [Introduction to the lf File Finder](docs/lf.md)
 
@@ -35,121 +53,42 @@ repository at Bill Waller's github page.
 
 ---
 
-## Uniform Abstraction Layer for User Interfaces
-
 ![Uniform Abstraction Layer for User Interfaces](screenshots/UAL_UI_header.png)
-
-C-Menu has fully integrated the new Uniform Abstraction Layer (UAL) for UI Backends. Currently, NCurses and Notcurses are fully supported, and additional backends such as GTK and qt can be added in the future. The UAL allows C-Menu to provide a consistent interface across different terminal environments, while also enabling advanced features such as mouse support, color management, and improved performance. This makes C-Menu more versatile and adaptable to a wider range of use cases.
-
-The core C-Menu components are visually and functionally identical across both NCurses and Notcurses backends, and the same code drives both backends through the UAL. This means that you can develop your application using the Notcurses backend, and then deploy it using the NCurses backend without any changes to your code. This is a powerful feature that allows you to take advantage of the advanced features of Notcurses during development, while still being able to deploy your application on systems that only support NCurses.
-
-The UAL_UI is currently included in the C-Menu source code under the directory
-"C-Menu/src/ui" and a header file, "C-Menu/src/include/ui_backend.h". It will
-eventually be moved to a separate repository and distributed as a standalone library. 
-
-For more in-depth information:
 
 [UAL_UI User Guide](docs/UAL_UI_USER.md)
 
 [UAL_UI API Reference](docs/UAL_UI_API.md)
 
----
+## Installation
 
-## Preview Screenshots
-
-The screenshot below uses the C-Menu components, Menu, lf, Pick, and View to show off the new UAL_UI. This demonstrates how the components of C-Menu can be combined to create a powerful and flexible user interface that is both visually appealing and highly functional. The screenshot shows a menu-driven application that allows the user to navigate through a file system, select files, and view their contents. This demo is available in Main menu, "menuapp/msrc/main.m" of the C-Menu example menuapp directory under "Edit Photos".
-
-To use this demo, you will need to have a directory containing a mix of files, including images in the directory from which you start C-Menu. The great thing about C-Menu is that you can use any directory you want for this demo, simply by editing the "~/menuapp/msrc/main.m" file and specifying the directory of your choice.
-
-Once you start the demo, you will see a menu with the option to "Edit Photos". Selecting this option will launch the lf file finder, which will display a list of files in the specified directory. As you move the selector bar, the highlighted files are opened in a preview window just below the Pick window. Once you have made your selection, press the space bar to open the selected file in in gimp.
-
-No doubt, you can create something better. Just write a simple shell script to open the selected file with an appropriate application based on the file extension or magic number, modify ~/menuapp/msrc/main.m to call it, and contribute your script to the C-Menu repository so others can use it too.
-
-![Menu, lf, Pick, and View in Action](screenshots/View_Photos.png)
-
-
-See: [C-Menu Web Page](https://decision-inc.com)
-
----
-
-## Preface to Installation
-
-C-Menu is not just an application, but also an API designed for developers. Before installing C-Menu for the first time, it may be helpful to understand how C-Menu is structured and how it can be used as a development environment.
-
-To use C-Menu as a development environment, start a new project by duplicating the C-Menu source and application directories. For example:
-
-```bash
-cp -Rpdu C-Menu C-Menu-p1
-cp ~/menuapp ~/menuapp-p1
-```
-
-To use the new C-Menu-p1, change the CMENU_HOME environment variable to point to the new application directory and add ~/menuapp-p1/bin to the PATH environment variable.
-
-```bash
-export CMENU_HOME=~/menuapp-p1
-PATH=~/menuapp-p1/bin:$PATH
-```
-
-Then modify the C-Menu-p1 source and/or the application files in \~/menuapp-p1 as needed per the requirements of your project.
-
-In the C-Menu-p1 source directory, modify Prefix.mk to point to \~/menuapp-p1:
-
-```bash
-PREFIX=/home/user/menuapp-p1
-```
-
-To use C-Menu-p1, change the CMENU_HOME environment variable to point to the new application directory, ~/menuapp-p1. Then modify the C-Menu-p1 source and/or the application files in \~/menuapp-p1 per the requirements of your project. In the C-Menu-p1 source directory, modify the Makefile or CMake PREFIX to install the executables and libraries in the \~/menuapp-p1 application directory. Keep the original C-Menu source and application directories as masters for creating new projects.
-
-Installing and accessing the C-Menu executables, libraries, and man pages from
-the self-contained application directories makes it very easy to:
-
-- manage multiple versions of C-Menu
-- create discrete new projects based on the C-Menu source code
-- share your C-Menu applications with others
-- compare your modified version with the original
-
-Just set your environment variables to point to the application you want, and run the executables.
-
-## Installing the Example C-Menu Application
-
-The C-Menu Application Directory contains user data and the C-Menu executables and libraries. The application directory is a self-contained environment that can be copied to another system and used immediately, assuming the target system has the required libraries and dependencies installed.
-
-Install the Example C-Menu Application Directory Before building the C-Menu executables and libraries. That's important because the C-Menu executables, libraries, and man pages are installed in the self-contained application directories.
-
-To run C-Menu, set the environment variable, CMENU_HOME, and prepend the C-Menu binary directory to your PATH environment variable. See step 2 below.
-
-The default directory for initial installation is ~/menuapp. You can choose a different directory if you prefer. Just adjust the environment variable accordingly. See step 2 below.
+### Install the C-Menu Application Directory
 
 Follow these steps to install the example C-Menu application directory:
 
-1. Download the C-Menu source code from the github repository.
+1\. Download the C-Menu source code from the github repository.
 
-2. In your .bashrc or .zshrc, add the following lines to set the CMENU_HOME environment variable and prepend the C-Menu binary directory to your PATH environment variable:
+2\. In your .bashrc or .zshrc, add the following lines to set the CMENU_HOME environment variable and prepend the C-Menu binary directory to your PATH environment variable:
 
 ```bash
 export CMENU_HOME=~/menuapp
 export PATH=$CMENU_HOME/bin:$PATH
 ```
 
-3. Change to the C-Menu directory downloaded from github and type:
+3\. Change to the C-Menu directory downloaded from github and type:
 
 ```bash
 cp -Rpdu menuapp $CMENU_HOME
 ```
 
-If there were no errors, you are ready to build C-Menu.
-
-NOTE: Alternatively, there is a script, "C-Menu/install.sh" that will install the example C-Menu application directory in $CMENU_HOME. This script has not completed testing, so use it with caution for now.
-
-## Build Requirements
+### Check Build Requirements
 
 - CMake 3.10 or higher, or GNU Make 4.0 or higher
 - A C compiler that supports C23 (e.g., GCC or Clang)
 - NCursesw v6.1 or higher, or Notcurses v3.0 or higher
 - A terminal that supports 256 colors and mouse input
-  Recommended: Ghostty, Kitty, or Alacritty
+- Recommended terminals: Ghostty, Kitty, or Alacritty
 
-## To Build C-Menu
+### Prepare the Build Environment
 
 Change to the source directory, C-Menu/src, and type:
 
@@ -170,9 +109,8 @@ PREFIX=/home/user/menuapp
 
 The first time you run the script, or after make clean, it will return a message
 saying, "menu not found - linkage check not possible". This is normal, as there
-is no menu executable yet. The script will also check for the presence of the ncurses and notcurses libraries, and will report which one is being used. If both libraries are present, you can choose which one to use by running the script with the "-s" option.
+is no menu executable yet. The script will also check for the presence of the ncurses and notcurses libraries, and will report which one is being used.
 
-If these are the options you want, proceed with the build:
 To switch from NCURSES to NOTCURSES or vice versa, run the ./chkbuild script again
 with the "-s" option.
 
@@ -180,7 +118,7 @@ with the "-s" option.
 ./chkbuild -s
 ```
 
-The script should respond with a message similar to the following:
+The script will respond with a message similar to the following:
 
 ```bash
 menu linked with ncurses
@@ -193,106 +131,56 @@ CMENU_SRC=/usr/local/src/C-Menu
 PREFIX=/home/user/menuapp
 ```
 
----
+### Build the C-Menu Executables, Libraries, and Manual Pages
+
+#### CMake Build
 
 To build with CMake, remain in the source directory, C-Menu/src, and type:
+
 ```bash
 ./cmake.sh
 ```
+
 This will create a build directory if it doesn't already exist. After the
 cmake.sh script finishes, change to the build directory and type:
 
 ```bash
 make
-make install
 ```
 
----
+#### Makefile Build
 
 To build with GNU Makefile, remain in the source directory, C-Menu/src, and type:
+
 ```bash
 make
-make install
 ```
 
----
+### Install the C-Menu Executables, Libraries, and Manual Pages
 
-### Install the Example C-Menu Application
+#### CMake Install
 
-
-
-
-
-
-
-### Troubleshooting
-
-The chkinst script checks if the cmenu executables, man pages, and libraries are correctly installed in the specified prefix directory and are the first in the PATH, MANPATH, and LIBPATH respectively.
-
-Cd to the C-Menu/src directory and type:
+Change to the C-Menu/src/build directory and type:
 
 ```bash
-./chkinst
+sudo make install
 ```
 
+#### Makefile Install
 
-You should see a list of installed files similar to the following:
-
-```./chkinst /home/bill/menuapp
-/home/bill/menuapp/bin/form ok
-/home/bill/menuapp/bin/lf ok
-/home/bill/menuapp/bin/menu ok
-/home/bill/menuapp/bin/pick ok
-/home/bill/menuapp/bin/view ok
-/home/bill/menuapp/bin/rsh ok
-/home/bill/menuapp/bin/rsh_static ok
-/home/bill/menuapp/bin/rsh_pam ok
-/home/bill/menuapp/bin/stripansi ok
-/home/bill/menuapp/bin/whence ok
-/home/bill/menuapp/man/man1/cmenu.1.gz ok
-/home/bill/menuapp/man/man1/form.1.gz ok
-/home/bill/menuapp/man/man1/lf.1.gz ok
-/home/bill/menuapp/man/man1/pick.1.gz ok
-/home/bill/menuapp/man/man1/rsh.1.gz ok
-/home/bill/menuapp/man/man1/view.1.gz ok
-/home/bill/menuapp/man/man1/whence.1.gz ok
-/home/bill/menuapp/lib64/libcm.so.0.2.9 ok
-cmenu installation check passed
-```
-
-If the executables are not found, check your PATH environment variable and make sure it includes the directory where the C-Menu binaries were installed. You may also find that you have multiple copies of the executables installed, and the one that is being found first in your path is not the one you just built. You can check which executable is being found by typing:
+Change to the C-Menu/src directory and type:
 
 ```bash
-which menu
-which form
-which pick
-which view
-which lf
+sudo make install
 ```
 
-Simply remove the unneeded copies of the executables from your path, or adjust your PATH environment variable to point to the correct directory.
+### Start C-Menu
 
-One particularly pervasive problem is that programs like nvim and vim may be referenced by a symbolic link, /usr/bin/view. If that link occurs before the C-Menu binary directory in your PATH, then it will obscure the C-Menu executable from the shell. You can check for this by typing:
+Type:
 
 ```bash
-which view
+menu
 ```
-
-If this command returns /usr/bin/view, then you have that problem. You can fix it by removing the /usr/bin/view link, or preferably, by adjusting your PATH environment variable to point to the C-Menu binary directory before /usr/bin.
-
-A good solution to this kind of issue is to prepend your C-Menu binary path,
-normally ~/menuapp/bin, to your PATH environment variable. See C-Menu_bashrc.md for an example of how to do this in your .bashrc file.
-
-Also confirm that libcm.so is in your library path as represented by /etc/ld.so.conf. Then, with root privileges, run the ldconfig command to update the shared library cache.
-
-### Modification
-
-The user is free to modify the source code and build their own version of
-C-Menu. It is highly recommended that you use the CMake build system, as it is more flexible and easier to use than the GNU Makefile system. The CMake build system also provides better support for cross-compilation and building on different platforms.
-
-Additionally, modification should be done in a separate branch or fork of the C-Menu source code, to avoid conflicts with the mainline development. This will also make it easier to merge changes from the mainline into your own version of C-Menu.
-
-Valgrind and Helgrind are recommended for checking for memory leaks and threading issues. The C-Menu source code has been tested with Valgrind and Helgrind, and any issues found have been fixed. However, it is always a good idea to run these tools on your own modified version of C-Menu, to ensure that there are no new issues introduced.
 
 ## Why C-Menu?
 
@@ -538,24 +426,154 @@ Additional documentation is available in the `docs` directory:
 - [VALGRIND](docs/valgrind.md) - memory-checking notes
 - [HTML Documentation](https://decision-inc.com) - published documentation site
 
-## Configuration
+## Why the Design Works
 
-Many C-Menu options can be set either:
+C-Menu’s design is effective because it keeps the UI layer simple and composable.
 
-- on the command line, or
-- in the configuration file `~/.minitrc`
+Rather than forcing a single monolithic framework, it lets you connect:
 
-Command-line options override configuration-file settings.
+- plain text configuration
+- terminal-native interaction
+- Unix pipelines
+- external executables
+- lightweight focused tools
 
-Examples:
+That makes it a strong fit for:
+
+- custom internal tools
+- developer utilities
+- interactive scripts
+- operations workflows
+- systems with limited resources
+
+## For Developers
+
+For more sophisticated developers, complex applications can be be built using the C-Menu and UAL_UI APIs. These APIs are fully integrated with modern editors and IDEs. As you type C-Menu and UAL_UI function names, you automatically get auto-completion and inline documentation, making it easy to learn and use. That's why C-Menu is an indispensable tool for skill levels ranging from shell script hobbyists to professional developers and system administrators.
+
+The UAL_UI abstracts away the arcane nuances of back-end user interface libraries and gives you access to high-level capabilities, so you can focus on building your application rather than the underlying implementation. C-Menu is full of practical examples and documentation to jump-start your trek into building high performance, user friendly applications.
+
+## C-Menu for Project Development
+
+C-Menu is not just an application, but also an API designed for developers. Before installing C-Menu for the first time, it may be helpful to understand how C-Menu is structured and how it can be used as a development environment.
+
+To use C-Menu as a development environment, start a new project by cloning the C-Menu source and application directories. For example:
 
 ```bash
-# .minitrc
-fill_character=_
-brackets=[]
+cp -Rpdu C-Menu C-Menu-p1
+cp ~/menuapp ~/menuapp-p1
 ```
 
-Configuration can be used to control display behavior and tailor the interface to your workflow.
+To use the new C-Menu-p1, change the CMENU_HOME environment variable to point to the new application directory and add ~/menuapp-p1/bin to the PATH environment variable.
+
+```bash
+export CMENU_HOME=~/menuapp-p1
+PATH=~/menuapp-p1/bin:$PATH
+```
+
+Then modify the C-Menu-p1 source and/or the application files in \~/menuapp-p1 as needed per the requirements of your project.
+
+In the C-Menu-p1 source directory, modify Prefix.mk to point to \~/menuapp-p1:
+
+```bash
+PREFIX=/home/user/menuapp-p1
+```
+
+To use C-Menu-p1, change the CMENU_HOME environment variable to point to the new application directory, ~/menuapp-p1. Then modify the C-Menu-p1 source and/or the application files in \~/menuapp-p1 per the requirements of your project. In the C-Menu-p1 source directory, modify the Makefile or CMake PREFIX to install the executables and libraries in the \~/menuapp-p1 application directory. Keep the original C-Menu source and application directories as masters for creating new projects.
+
+TIP: Set up aliases in your shell configuration file to quickly switch between different C-Menu projects. For example:
+
+```bash
+alias cmenu1='export CMENU_HOME=~/menuapp-p1; export PATH=~/menuapp-p1/bin:$PATH'
+alias cmenu2='export CMENU_HOME=~/menuapp-p2; export PATH=~/menuapp-p2/bin:$PATH'
+```
+
+Installing and accessing the C-Menu executables, libraries, and man pages from
+the self-contained application directories makes it very easy to:
+
+- build, test, and deploy customized C-Menu applications
+- manage multiple versions of C-Menu
+- compare your modified version with the original
+- run different versions of C-Menu simultaneously on the same system without
+  conflicts
+
+Just set your environment variables to point to the application you want, and run the executables.
+
+## The C-Menu Self-contained Environment
+
+The C-Menu Application Directory contains user data and the C-Menu executables and libraries. The application directory is a self-contained environment that can be copied to another system and used immediately, assuming the target system has the requisite libraries and dependencies installed.
+
+The C-Menu executables, libraries, and man pages are installed with the application files in self-contained application directories.
+
+To run C-Menu, just set the environment variable, CMENU_HOME, and prepend the C-Menu binary directory to your PATH environment variable.
+
+### Troubleshooting
+
+The chkinst script checks if the cmenu executables, man pages, and libraries are correctly installed in the specified prefix directory and are the first in the PATH, MANPATH, and LIBPATH respectively.
+
+Cd to the C-Menu/src directory and type:
+
+```bash
+./chkinst
+```
+
+
+You should see a list of installed files similar to the following:
+
+```./chkinst /home/bill/menuapp
+/home/bill/menuapp/bin/form ok
+/home/bill/menuapp/bin/lf ok
+/home/bill/menuapp/bin/menu ok
+/home/bill/menuapp/bin/pick ok
+/home/bill/menuapp/bin/view ok
+/home/bill/menuapp/bin/rsh ok
+/home/bill/menuapp/bin/rsh_static ok
+/home/bill/menuapp/bin/rsh_pam ok
+/home/bill/menuapp/bin/stripansi ok
+/home/bill/menuapp/bin/whence ok
+/home/bill/menuapp/man/man1/cmenu.1.gz ok
+/home/bill/menuapp/man/man1/form.1.gz ok
+/home/bill/menuapp/man/man1/lf.1.gz ok
+/home/bill/menuapp/man/man1/pick.1.gz ok
+/home/bill/menuapp/man/man1/rsh.1.gz ok
+/home/bill/menuapp/man/man1/view.1.gz ok
+/home/bill/menuapp/man/man1/whence.1.gz ok
+/home/bill/menuapp/lib64/libcm.so.0.2.9 ok
+cmenu installation check passed
+```
+
+If the executables are not found, check your PATH environment variable and make sure it includes the directory where the C-Menu binaries were installed. You may also find that you have multiple copies of the executables installed, and the one that is being found first in your path is not the one you just built. You can check which executable is being found by typing:
+
+```bash
+which menu
+which form
+which pick
+which view
+which lf
+```
+
+Simply remove the unneeded copies of the executables from your path, or adjust your PATH environment variable to point to the correct directory.
+
+One particularly pervasive problem is that programs like nvim and vim may be referenced by a symbolic link, /usr/bin/view. If that link occurs before the C-Menu binary directory in your PATH, then it will obscure the C-Menu executable from the shell. You can check for this by typing:
+
+```bash
+which view
+```
+
+If this command returns /usr/bin/view, then you have that problem. You can fix it by removing the /usr/bin/view link, or preferably, by adjusting your PATH environment variable to point to the C-Menu binary directory before /usr/bin.
+
+A good solution to this kind of issue is to prepend your C-Menu binary path,
+normally ~/menuapp/bin, to your PATH environment variable. See C-Menu_bashrc.md for an example of how to do this in your .bashrc file.
+
+Also confirm that libcm.so is in your library path as represented by /etc/ld.so.conf. Then, with root privileges, run the ldconfig command to update the shared library cache.
+
+### Modification
+
+The user is free to modify the source code and build their own version of
+C-Menu. It is highly recommended that you use the CMake build system, as it is more flexible and easier to use than the GNU Makefile system. The CMake build system also provides better support for cross-compilation and building on different platforms.
+
+Additionally, modification should be done in a separate branch or fork of the C-Menu source code, to avoid conflicts with the mainline development. This will also make it easier to merge changes from the mainline into your own version of C-Menu.
+
+Valgrind and Helgrind are recommended for checking for memory leaks and threading issues. The C-Menu source code has been tested with Valgrind and Helgrind, and any issues found have been fixed. However, it is always a good idea to run these tools on your own modified version of C-Menu, to ensure that there are no new issues introduced.
 
 ## Platform and Requirements
 
@@ -576,40 +594,6 @@ Optional integrations may depend on additional external tools such as:
 - `pygments`
 
 Refer to [INSTALLATION](docs/INSTALL.md) for the exact build and runtime details.
-
-## Security Notes
-
-Some C-Menu components can be used in privileged or security-sensitive workflows, especially `rsh`.
-
-Before using `rsh` or integrating C-Menu into elevated workflows, make sure you clearly define:
-
-- who is allowed to authenticate
-- how authentication is performed
-- what level of privilege is granted
-- what auditing or logging is required
-- whether the environment is appropriate for passwordless or key-based elevation
-
-Administrative tooling should be reviewed carefully before use in production or multi-user environments.
-
-## Why the Design Works
-
-C-Menu’s design is effective because it keeps the UI layer simple and composable.
-
-Rather than forcing a single monolithic framework, it lets you connect:
-
-- plain text configuration
-- terminal-native interaction
-- Unix pipelines
-- external executables
-- lightweight focused tools
-
-That makes it a strong fit for:
-
-- custom internal tools
-- developer utilities
-- interactive scripts
-- operations workflows
-- systems with limited resources
 
 ## Contributing
 

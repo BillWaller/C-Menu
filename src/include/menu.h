@@ -225,6 +225,7 @@ typedef struct {
                                    its type, text, choice letter, command type,
                                    and command string, and to manage the menu
                                    lines in the menu display */
+    char letters[52];
 } Menu;
 // extern Menu *menu;
 

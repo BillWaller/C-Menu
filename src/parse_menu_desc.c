@@ -211,6 +211,7 @@ unsigned int parse_menu_description(Init *init) {
                 }
             }
         }
+
         menu->line[menu->line_idx]->choice_letter = ltr;
         menu->line[menu->line_idx]->choice_text[1] = ltr;
     }

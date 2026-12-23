@@ -49,6 +49,7 @@ src/lf4
 src/lf5
 src/fixes
 src/FlameGraph
+src/timer
 src/ui_hello
 src/ui_visual
 src/view_engine_hl.c
