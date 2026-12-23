@@ -110,7 +110,7 @@ the self-contained application directories makes it very easy to:
 
 Just set your environment variables to point to the application you want, and run the executables.
 
-## Install the Example C-Menu Application Directory
+## Installing the Example C-Menu Application
 
 The C-Menu Application Directory contains user data and the C-Menu executables and libraries. The application directory is a self-contained environment that can be copied to another system and used immediately, assuming the target system has the required libraries and dependencies installed.
 
@@ -134,12 +134,20 @@ export PATH=$CMENU_HOME/bin:$PATH
 3. Change to the C-Menu directory downloaded from github and type:
 
 ```bash
-cp -Rpdu menuapp 
+cp -Rpdu menuapp $CMENU_HOME
 ```
 
 If there were no errors, you are ready to build C-Menu.
 
 NOTE: Alternatively, there is a script, "C-Menu/install.sh" that will install the example C-Menu application directory in $CMENU_HOME. This script has not completed testing, so use it with caution for now.
+
+## Build Requirements
+
+- CMake 3.10 or higher, or GNU Make 4.0 or higher
+- A C compiler that supports C23 (e.g., GCC or Clang)
+- NCursesw v6.1 or higher, or Notcurses v3.0 or higher
+- A terminal that supports 256 colors and mouse input
+  Recommended: Ghostty, Kitty, or Alacritty
 
 ## To Build C-Menu
 
@@ -159,6 +167,10 @@ CMENU_HOME=/home/user/menuapp
 CMENU_SRC=/usr/local/src/C-Menu
 PREFIX=/home/user/menuapp
 ```
+
+The first time you run the script, or after make clean, it will return a message
+saying, "menu not found - linkage check not possible". This is normal, as there
+is no menu executable yet. The script will also check for the presence of the ncurses and notcurses libraries, and will report which one is being used. If both libraries are present, you can choose which one to use by running the script with the "-s" option.
 
 If these are the options you want, proceed with the build:
 To switch from NCURSES to NOTCURSES or vice versa, run the ./chkbuild script again
