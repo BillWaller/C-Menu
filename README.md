@@ -29,7 +29,7 @@
   * [Documentation](#documentation)
   * [Why the Design Works](#why-the-design-works)
   * [For Developers](#for-developers)
-  * [C-Menu for Project Development](#c-menu-for-project-development)
+  * [Managing Multiple Independent C-Menu Projects](#managing-multiple-independent-c-menu-projects)
   * [The C-Menu Self-contained Environment](#the-c-menu-self-contained-environment)
     * [Troubleshooting](#troubleshooting)
     * [Modification](#modification)
@@ -45,6 +45,7 @@
 # C-Menu - User Interface Toolkit
 
 ![Screenshot of C-Menu Pick, and View in Action](screenshots/View_Photos.png)
+
 ![lf](screenshots/lf_banner.png)
 
 [Introduction to the lf File Finder](docs/lf.md)
@@ -452,15 +453,17 @@ For more sophisticated developers, complex applications can be be built using th
 
 The UAL_UI abstracts away the arcane nuances of back-end user interface libraries and gives you access to high-level capabilities, so you can focus on building your application rather than the underlying implementation. C-Menu is full of practical examples and documentation to jump-start your trek into building high performance, user friendly applications.
 
-## C-Menu for Project Development
+## Managing Multiple Independent C-Menu Projects
 
 C-Menu is not just an application, but also an API designed for developers. Before installing C-Menu for the first time, it may be helpful to understand how C-Menu is structured and how it can be used as a development environment.
 
-To use C-Menu as a development environment, start a new project by cloning the C-Menu source and application directories. For example:
+To use C-Menu as a multi-project development environment, start each new project by cloning the C-Menu application directories. If you intend to modify the C-Menu source for the project, also clone the C-Menu/src and C-Menu/docs directories. For example:
 
 ```bash
 cp -Rpdu C-Menu C-Menu-p1
 cp ~/menuapp ~/menuapp-p1
+cp C-Menu ~/menuapp-p1/src
+cp C-Menu ~/menuapp-p1/docs
 ```
 
 To use the new C-Menu-p1, change the CMENU_HOME environment variable to point to the new application directory and add ~/menuapp-p1/bin to the PATH environment variable.
@@ -468,14 +471,15 @@ To use the new C-Menu-p1, change the CMENU_HOME environment variable to point to
 ```bash
 export CMENU_HOME=~/menuapp-p1
 PATH=~/menuapp-p1/bin:$PATH
+export CMENU_SRC=~/menuapp-p1/src
 ```
 
-Then modify the C-Menu-p1 source and/or the application files in \~/menuapp-p1 as needed per the requirements of your project.
+Then modify the source and/or the application files in \~/menuapp-p* as needed per the requirements of your project.
 
-In the C-Menu-p1 source directory, modify Prefix.mk to point to \~/menuapp-p1:
+In ~/menuapp-p1/src, modify Prefix.mk to point to \~/menuapp-p1:
 
 ```bash
-PREFIX=/home/user/menuapp-p1
+echo PREFIX=/home/user/menuapp-p1 >Prefix.mk
 ```
 
 To use C-Menu-p1, change the CMENU_HOME environment variable to point to the new application directory, ~/menuapp-p1. Then modify the C-Menu-p1 source and/or the application files in \~/menuapp-p1 per the requirements of your project. In the C-Menu-p1 source directory, modify the Makefile or CMake PREFIX to install the executables and libraries in the \~/menuapp-p1 application directory. Keep the original C-Menu source and application directories as masters for creating new projects.
@@ -486,6 +490,30 @@ TIP: Set up aliases in your shell configuration file to quickly switch between d
 alias cmenu1='export CMENU_HOME=~/menuapp-p1; export PATH=~/menuapp-p1/bin:$PATH'
 alias cmenu2='export CMENU_HOME=~/menuapp-p2; export PATH=~/menuapp-p2/bin:$PATH'
 ```
+
+If you have bash, you can add the following configuration to your ~/.bashrc, so
+you can quickly change to the project directory and change your CMENU_HOME
+environment variable by typing p1.
+
+```bash
+# prepend a directory to the PATH environment variable if not already present
+prepend_path() {
+    case ":${PATH}:" in
+    *:"$1":*) ;;
+    *)
+        PATH="$1:$PATH"
+        ;;
+    esac
+}
+p1() {
+    export CMENU_HOME="$HOME/menuapp""-p1"
+    export CMENU_SRC="$CMENU_HOME"/src"
+    [ -d "$CMENU_HOME/bin" ] && prepend_path "$CMENU_HOME/bin"
+    cd "$CMENU_SRC"
+    ls || return
+}
+```
+
 
 Installing and accessing the C-Menu executables, libraries, and man pages from
 the self-contained application directories makes it very easy to:
