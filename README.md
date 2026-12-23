@@ -65,19 +65,88 @@ Once you start the demo, you will see a menu with the option to "Edit Photos". S
 
 No doubt, you can create something better. Just write a simple shell script to open the selected file with an appropriate application based on the file extension or magic number, modify ~/menuapp/msrc/main.m to call it, and contribute your script to the C-Menu repository so others can use it too.
 
-![Menu, lf, Pick, and View in Acation](screenshots/View_Photos.png)
+![Menu, lf, Pick, and View in Action](screenshots/View_Photos.png)
 
 
 See: [C-Menu Web Page](https://decision-inc.com)
 
 ---
 
+## Preface to Installation
+
+C-Menu is not just an application, but also an API designed for developers. Before installing C-Menu for the first time, it may be helpful to understand how C-Menu is structured and how it can be used as a development environment.
+
+To use C-Menu as a development environment, start a new project by duplicating the C-Menu source and application directories. For example:
+
+```bash
+cp -Rpdu C-Menu C-Menu-p1
+cp ~/menuapp ~/menuapp-p1
+```
+
+To use the new C-Menu-p1, change the CMENU_HOME environment variable to point to the new application directory and add ~/menuapp-p1/bin to the PATH environment variable.
+
+```bash
+export CMENU_HOME=~/menuapp-p1
+PATH=~/menuapp-p1/bin:$PATH
+```
+
+Then modify the C-Menu-p1 source and/or the application files in \~/menuapp-p1 as needed per the requirements of your project.
+
+In the C-Menu-p1 source directory, modify Prefix.mk to point to \~/menuapp-p1:
+
+```bash
+PREFIX=/home/user/menuapp-p1
+```
+
+To use C-Menu-p1, change the CMENU_HOME environment variable to point to the new application directory, ~/menuapp-p1. Then modify the C-Menu-p1 source and/or the application files in \~/menuapp-p1 per the requirements of your project. In the C-Menu-p1 source directory, modify the Makefile or CMake PREFIX to install the executables and libraries in the \~/menuapp-p1 application directory. Keep the original C-Menu source and application directories as masters for creating new projects.
+
+Installing and accessing the C-Menu executables, libraries, and man pages from
+the self-contained application directories makes it very easy to:
+
+- manage multiple versions of C-Menu
+- create discrete new projects based on the C-Menu source code
+- share your C-Menu applications with others
+- compare your modified version with the original
+
+Just set your environment variables to point to the application you want, and run the executables.
+
+## Install the Example C-Menu Application Directory
+
+The C-Menu Application Directory contains user data and the C-Menu executables and libraries. The application directory is a self-contained environment that can be copied to another system and used immediately, assuming the target system has the required libraries and dependencies installed.
+
+Install the Example C-Menu Application Directory Before building the C-Menu executables and libraries. That's important because the C-Menu executables, libraries, and man pages are installed in the self-contained application directories.
+
+To run C-Menu, set the environment variable, CMENU_HOME, and prepend the C-Menu binary directory to your PATH environment variable. See step 2 below.
+
+The default directory for initial installation is ~/menuapp. You can choose a different directory if you prefer. Just adjust the environment variable accordingly. See step 2 below.
+
+Follow these steps to install the example C-Menu application directory:
+
+1. Download the C-Menu source code from the github repository.
+
+2. In your .bashrc or .zshrc, add the following lines to set the CMENU_HOME environment variable and prepend the C-Menu binary directory to your PATH environment variable:
+
+```bash
+export CMENU_HOME=~/menuapp
+export PATH=$CMENU_HOME/bin:$PATH
+```
+
+3. Change to the C-Menu directory downloaded from github and type:
+
+```bash
+cp -Rpdu menuapp 
+```
+
+If there were no errors, you are ready to build C-Menu.
+
+NOTE: Alternatively, there is a script, "C-Menu/install.sh" that will install the example C-Menu application directory in $CMENU_HOME. This script has not completed testing, so use it with caution for now.
+
 ## To Build C-Menu
 
 Change to the source directory, C-Menu/src, and type:
 
 ```bash
-./chkui
+./chkbuild
 ```
 
 The script should respond with a message similar to the following:
@@ -86,14 +155,17 @@ The script should respond with a message similar to the following:
 menu linked with ncurses
 CMake - NCURSES
 Makefile - NCURSES
+CMENU_HOME=/home/user/menuapp
+CMENU_SRC=/usr/local/src/C-Menu
+PREFIX=/home/user/menuapp
 ```
 
 If these are the options you want, proceed with the build:
-To switch from NCURSES to NOTCURSES or vice versa, run the chkui script again
+To switch from NCURSES to NOTCURSES or vice versa, run the ./chkbuild script again
 with the "-s" option.
 
 ```bash
-./chkui -s
+./chkbuild -s
 ```
 
 The script should respond with a message similar to the following:
@@ -104,6 +176,9 @@ CMake - NCURSES
 Makefile - NCURSES
 CMake switching to NOTCURSES
 Makefile switching to NOTCURSES
+CMENU_HOME=/home/user/menuapp
+CMENU_SRC=/usr/local/src/C-Menu
+PREFIX=/home/user/menuapp
 ```
 
 ---
@@ -129,6 +204,14 @@ make install
 ```
 
 ---
+
+### Install the Example C-Menu Application
+
+
+
+
+
+
 
 ### Troubleshooting
 

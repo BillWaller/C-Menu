@@ -1,16 +1,16 @@
-#   Makefile
-#   C-Menu - A User Interface Toolkit
+#   Makefile C-Menu - A User Interface Toolkit
 #   Copyright © Bill Waller 2025, 2026
 #   MIT License
 #   billxwaller@gmail.com
 #   7t5x0xbwlf
 #
-PREFIX=/home/bill/menuapp
+PREFIX=$(HOME)/menuapp
 # BUILD_TYPE=Release
 BUILD_TYPE=Debug
 # UI?=-DNCURSES_UI
 # UI?=-DNOTCURSES_UI
 include UI.mk
+include Prefix.mk
 # EXP1=""
 # EXP2=""
 DEBUG_FLAGS=

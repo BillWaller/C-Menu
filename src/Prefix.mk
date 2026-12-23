@@ -1,0 +1,1 @@
+PREFIX=/home/bill/menuapp

@@ -8,36 +8,30 @@ fi
 cd build
 
 # To build C-Menu with the NCurses library:
-# echo "cmake .. -D UI=UAL_UI">UI.cmk
+# echo "cmake .. -D UI=NCURSES_UI">UI.cmk
 
 # To build C-Menu with the Notcurses library
 # echo "cmake .. -D UI=NOTCURSES_UI">UI.cmk
 
+if [ "../Prefix.mk" == "" ] || [ ! -f "../Prefix.mk" ]; then
+    echo "Please specify the Prefix option in Prefix.mk"
+    echo "example: PREFIX=$HOME/menuapp"
+    exit 1
+fi
+. ../Prefix.mk
 . ../UI.cmk
-
+echo cmake .. -D CMAKE_INSTALL_PREFIX="$PREFIX" $UI -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+exit 0
+cmake .. -D CMAKE_INSTALL_PREFIX="$PREFIX" $UI -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 # compile_commands.json is needed for clangd to work properly
 cp compile_commands.json ..
 UI="$(sed 's/^.*=//' ../UI.cmk)"
 # copy compile_commands.json to ncurses or notcurses version to
-# facilitate chkui -s
-if [ "$UI" == "UAL_UI" ] || [ "$UI" == "NCURSES_UI" ]; then
+# facilitate chkui -s / chkbuild -s
+if [ "$UI" == "NCURSES_UI" ]; then
     cp compile_commands.json ../compile_commands_ncurses.json
 else
     cp compile_commands.json ../compile_commands_notcurses.json
 fi
-# Using GNU Makefile
-#
-# Edit the Makefile and uncomment:
-
-# to build with the NCurses library
-
-# UI=UAL_UI
-
-# to build with the Notcurses library
-
-# UI=NOTCURSES_UI
-
-# Then run:
-
 # make
 # make install
