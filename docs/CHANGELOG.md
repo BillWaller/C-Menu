@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-23T11:47:48-06:00* - UPGRADE: Two sections have been added to README.md, Preface to installation, and Installing the Example C-Menu Application. Both the Makefile and CMake scripts have been modified to include the new Prefix.mk file. The new install.sh script has been added to facilitate the installation of the C-Menu library and the example application. The chkbuild script has been added to check the build environment and ensure that all necessary dependencies are installed. 
+
+*2026-12-23T08:03:39-06:00* - Update CHANGELOG.md 
+
 *2026-12-23T08:01:10-06:00* - FIXES: ui_notcurses.c - updated ui_color_from_rgb to conform with ui_ncurses.c 
 
 *2026-12-22T22:46:04-06:00* - Update CHANGELOG.md 
