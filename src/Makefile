@@ -118,9 +118,10 @@ CC+=$(CFLAGS)
 COMMON_OBJS=$(COMMON_SRCS:.c=.o)
 LDFLAGS:=$(LINKOPT) -L. -lcm -lm $(shell pkg-config --libs $(PACKAGES)) \
 		 $(NCLIBS) -Wl,-rpath,$(RPATH)
-SHARED_LDFLAGS:=-Wl,-ffunction-sections \
-		-Wl,-fdata-sections \
-		-Wl,--gc-sections
+SHARED_LDFLAGS:=
+# -Wl,-ffunction-sections \
+#		-Wl,-fdata-sections \
+#		-Wl,--gc-sections
 # -Wl,-Map=output.map
 
 .PHONY: all config help install man install_man clean uninstall helgrind valgrind

@@ -80,7 +80,7 @@ extern bool f_notcurses_open;
   ╰──────────────────────────────────────────────────────────────╯*/
 #define CCHARW_MAX 5
 #define UI_COLORS 512
-#define UI_PAIRS 512
+#define UI_PAIRS 4096
 #define ALLWINS (uint)1000
 #define UI_SFC_MAX 30
 #define SFC_MAX 30

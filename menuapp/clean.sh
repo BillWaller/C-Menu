@@ -21,6 +21,7 @@ rm -f bin/rsh_pam
 rm -f bin/stripansi
 rm -f bin/testfail
 rm -f bin/testok
+rm -f bin/timer
 rm -f bin/view
 rm -f bin/whence
 rm -f bin/optpsp

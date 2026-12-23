@@ -176,10 +176,7 @@ struct UiRuntime *ui_init(const UiConfig *cfg, SIO *sio) {
     cbreak();
     noecho();
     keypad(stdscr, TRUE);
-    // if (ui->mouse_enabled)
-    //     mousemask(ALL_MOUSE_EVENTS | REPORT_MOUSE_POSITION, NULL);
     getmaxyx(stdscr, ui->lines, ui->cols);
-
     stdsfc = calloc(1, sizeof(*stdsfc));
     if (!stdsfc)
         return NULL;
@@ -1230,28 +1227,32 @@ uint ui_add_pair(uint fg, uint bg) {
     int rc;
     uint i;
     uint pfg, pbg;
+
     for (i = 1; i < ui_pair_cnt; i++) {
-        ui_pair_content(i, &pfg, &pbg);
-        if (pfg == fg && pbg == bg)
+        if (ui_pair_content(i, &pfg, &pbg) == OK && pfg == fg && pbg == bg)
             return i;
     }
     if (i + 1 >= UI_PAIRS) {
-        ssnprintf(em0, MAXLEN - 1, _("%s, line: %d"), __FILE__, __LINE__ - 1);
+        ssnprintf(em0, MAXLEN - 1, _("%s, line: %d"), __FILE__, __LINE__ - 5);
         ssnprintf(em1, MAXLEN - 1, _("ui_add_pair failed for pair: %d"), i);
         strerror_r(errno, em2, MAXLEN);
         ui_display_error(em0, em1, em2, nullptr);
-        return (EXIT_FAILURE);
+        return 0;
     }
-    rc = init_extended_pair(i, fg, bg);
+
+    int nfg = (fg == CLR_NT_FG || fg >= (uint)COLORS) ? -1 : (int)fg;
+    int nbg = (bg == CLR_NT_BG || bg >= (uint)COLORS) ? -1 : (int)bg;
+
+    rc = init_extended_pair((int)i, nfg, nbg);
     if (rc == ERR) {
-        ssnprintf(em0, MAXLEN - 1, _("%s, line: %d"), __FILE__, __LINE__ - 1);
+        ssnprintf(em0, MAXLEN - 1, _("%s, line: %d"), __FILE__, __LINE__ - 2);
         ssnprintf(em1, MAXLEN - 1, _("init_extended_pair failed for pair: %d"), i);
-        ssnprintf(em2, MAXLEN - 1, _("fg: %d, bg: %d, ui_pair_cnt: %d"), fg, bg, ui_pair_cnt);
+        ssnprintf(em2, MAXLEN - 1, _("fg: %d, bg: %d, ui_pair_cnt: %d"), nfg, nbg, ui_pair_cnt);
         ui_display_error(em0, em1, em2, nullptr);
-        return (EXIT_FAILURE);
+        return 0;
     }
     ui_pair_cnt++;
-    return (int)(ui_pair_cnt - 1);
+    return i;
 }
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_CHG_PAIR                                                  │
@@ -1278,40 +1279,63 @@ int ui_chg_pair(uint pair, uint fg, uint bg) {
  * @return Color index in curses color table, or 0 on failure.
  */
 int ui_color_from_rgb(RGB *rgb) {
-    if (rgb->r == rgb->g && rgb->g == rgb->b && rgb->b == 0)
+    if (rgb->r == 0 && rgb->g == 0 && rgb->b == 0)
         return 0;
-    // #ifdef DEBUG_COLOR
+
     if (rgb->r > 255 || rgb->g > 255 || rgb->b > 255) {
         ssnprintf(em0, MAXLEN - 1, _("%s, line: %d"), __FILE__, __LINE__ - 1);
         ui_log(ERROR, "%s", em0);
         ssnprintf(em1, MAXLEN - 1, _("ui_color_from_rgb failed for RGB: %d,%d,%d"), rgb->r, rgb->g, rgb->b);
-        ui_log(ERROR, "%s", em0);
-        // return (EXIT_FAILURE);
+        ui_log(ERROR, "%s", em1);
+        return 0;
     }
-    // #endif
-    uint i;
+
+    uint max_colors = (COLORS > 0 && COLORS < UI_COLORS) ? (uint)COLORS : UI_COLORS;
+    RGB c = *rgb;
     RGB tmp;
-    ui_apply_gamma(rgb);
-    rgb->r = (rgb->r * 1000) / 255;
-    rgb->g = (rgb->g * 1000) / 255;
-    rgb->b = (rgb->b * 1000) / 255;
-    for (i = 0; i < ui_color_cnt && i < UI_COLORS; i++) {
-        extended_color_content(i, &tmp.r, &tmp.g, &tmp.b);
-        if (rgb->r == tmp.r && rgb->g == tmp.g && rgb->b == tmp.b)
-            return i;
+
+    ui_apply_gamma(&c);
+    RGB c255 = c; // preserve 0..255 range for std_color[]
+
+    c.r = (c.r * 1000) / 255;
+    c.g = (c.g * 1000) / 255;
+    c.b = (c.b * 1000) / 255;
+
+    uint i;
+    for (i = 0; i < ui_color_cnt && i < max_colors; i++) {
+        extended_color_content((int)i, &tmp.r, &tmp.g, &tmp.b);
+        if (c.r == tmp.r && c.g == tmp.g && c.b == tmp.b)
+            return (int)i;
     }
-    if (i < UI_COLORS) {
+
+    if (i < max_colors) {
         if (i < 16) {
-            std_color[i].r = rgb->r;
-            std_color[i].g = rgb->g;
-            std_color[i].b = rgb->b;
+            std_color[i].r = c255.r;
+            std_color[i].g = c255.g;
+            std_color[i].b = c255.b;
+            // std_color[i] = c255;
         }
-        init_extended_color(i, rgb->r, rgb->g, rgb->b);
-        if (ui_color_cnt + 1 < UI_COLORS)
+        if (init_extended_color((int)i, c.r, c.g, c.b) == OK) {
             ui_color_cnt++;
-        return ui_color_cnt - 1;
+            return (int)i;
+        }
     }
-    return 0;
+
+    // Palette full (all 256 slots used): find nearest existing color in 0..max_colors-1
+    uint best_idx = 0;
+    uint best_dist = UINT_MAX;
+    for (uint j = 0; j < ui_color_cnt && j < max_colors; j++) {
+        extended_color_content((int)j, &tmp.r, &tmp.g, &tmp.b);
+        int dr = c.r - tmp.r;
+        int dg = c.g - tmp.g;
+        int db = c.b - tmp.b;
+        uint dist = (uint)(dr * dr + dg * dg + db * db);
+        if (dist < best_dist) {
+            best_dist = dist;
+            best_idx = j;
+        }
+    }
+    return (int)best_idx;
 }
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_GET_COLOR                                                 │
@@ -1390,12 +1414,12 @@ int ui_init_color(uint color, uint r, uint g, uint b) {
  * @return 0 on success, or -1 on failure.
  */
 int ui_pair_content(uint pair, uint *fg, uint *bg) {
-    int _pair = (int)pair;
-    int _fg, _bg;
-    extended_pair_content(_pair, &_fg, &_bg);
-    *fg = (uint)_fg;
-    *bg = (uint)_bg;
-    return 0;
+    int _fg = -1, _bg = -1;
+    if (extended_pair_content((int)pair, &_fg, &_bg) == ERR)
+        return ERR;
+    *fg = (_fg < 0) ? CLR_NT_FG : (uint)_fg;
+    *bg = (_bg < 0) ? CLR_NT_BG : (uint)_bg;
+    return OK;
 }
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_INIT_PAIR                                                 │

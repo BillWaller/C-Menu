@@ -1027,6 +1027,13 @@ int ui_get_chyron_key(UiChyron *chyron, uint x) {
 /** @defgroup color_management Color Management
  * @brief Functions for managing colors and color conversions
  */
+static inline uint cube_idx(uint c) {
+    if (c < 48)
+        return 0;
+    if (c < 115)
+        return 1;
+    return (c - 35) / 40; // maps 115..154->2, 155..194->3, 195..234->4, 235..255->5
+}
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_RGB_TO_XTERM256_IDX                                       │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1043,15 +1050,14 @@ uint ui_rgb_to_xterm256_idx(RGB *rgb) {
     if (rgb->r == rgb->g && rgb->g == rgb->b) {
         if (rgb->r < 8)
             return 16;
-        if (rgb->r > 248)
+        if (rgb->r > 243)
             return 231;
-        return ((rgb->r - 8) / 10) + 231;
-    } else {
-        uint r_index = (rgb->r < 45) ? 0 : (rgb->r - 60) / 40 + 1;
-        uint g_index = (rgb->g < 45) ? 0 : (rgb->g - 60) / 40 + 1;
-        uint b_index = (rgb->b < 45) ? 0 : (rgb->b - 60) / 40 + 1;
-        return 16 + (36 * r_index) + (6 * g_index) + b_index;
+        return ((rgb->r - 3) / 10) + 232; // maps 8..12->232, ..., 238..242->255
     }
+    uint r_index = cube_idx(rgb->r);
+    uint g_index = cube_idx(rgb->g);
+    uint b_index = cube_idx(rgb->b);
+    return 16 + (36 * r_index) + (6 * g_index) + b_index;
 }
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_XTERM256_IDX_TO_RGB                                       │
@@ -1425,12 +1431,13 @@ int ui_display_error(char *msg0, char *msg1, char *msg2, char *msg3) {
     ui_display_text(sfc, WIN, 2, 1, msg2);
     ui_display_text(sfc, WIN, 3, 1, msg3);
     ui_display_chyron(sfc, WIN, chyron, 4, chyron->l + 1);
+    int ch = 0;
     do {
         event.y = event.x = -1;
-        cmd_key = ui_get_event(sfc, WIN, chyron, &event, -1);
+        ch = ui_get_event(sfc, WIN, chyron, &event, -1);
         if (event.key == UIKEY_CHAR)
-            cmd_key = event.ch;
-        if (cmd_key == UIKEY_F09 || cmd_key == UIKEY_F10 || cmd_key == 'q' || cmd_key == 'Q')
+            ch = event.ch;
+        if (ch == UIKEY_F09 || ch == UIKEY_F10 || ch == 'q' || ch == 'Q')
             break;
     } while (1);
     ui_cm_surface_destroy(sfc);

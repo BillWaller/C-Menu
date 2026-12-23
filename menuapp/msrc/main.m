@@ -37,6 +37,8 @@
 !pick -n1 -S "lf -S -d 5 . \".*\.(rs|c|h|sh|lua|py|cpp|js|html|css)$\"" -T "Select Source File to Highlight" -c "view -L 60 -C 85 -S \"tree-sitter highlight %%\""
 :   View LSP Log
 !view -w -L60 -C80 ~/.local/state/nvim/logs/lsp.log
+:   View XTerm 256 Color Chart
+!view -Nf -L40 -C40 ~/menuapp/data/colors.txt
 :     Help Menu
 !menu help.m
 :     -BMenu Description With Bat Syntax Highlighting
