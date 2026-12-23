@@ -1516,26 +1516,46 @@ UiCell ui_cell_from_ucp(const wchar_t *ucp, const uint32_t *fg, const uint32_t *
  * it returns -1.
  */
 uint ui_color_from_rgb(RGB *rgb) {
-    uint i;
+    if (rgb->r == 0 && rgb->g == 0 && rgb->b == 0)
+        return 0;
+    uint max_colors = UI_COLORS;
+    RGB c = *rgb;
     RGB tmp;
+    ui_apply_gamma(&c);
+    RGB c255 = c; // preserve 0..255 range for std_color[]
+    uint i;
     ui_apply_gamma(rgb);
-    for (i = 0; i < ui_color_cnt && i < UI_COLORS; i++) {
-        ui_color_content(i, &tmp.r, &tmp.g, &tmp.b);
-        if (rgb->r == tmp.r && rgb->g == tmp.g && rgb->b == tmp.b)
-            return i;
+    for (i = 0; i < ui_color_cnt && i < max_colors; i++) {
+        ui_color_content((int)i, &tmp.r, &tmp.g, &tmp.b);
+        if (c.r == tmp.r && c.g == tmp.g && c.b == tmp.b)
+            return (int)i;
     }
-    if (i < UI_COLORS) {
+    if (i < max_colors) {
         if (i < 16) {
-            std_color[i].r = rgb->r;
-            std_color[i].g = rgb->g;
-            std_color[i].b = rgb->b;
+            std_color[i].r = c255.r;
+            std_color[i].g = c255.g;
+            std_color[i].b = c255.b;
         }
         ui_init_color(i, rgb->r, rgb->g, rgb->b);
         if (ui_color_cnt + 1 < UI_COLORS)
             ui_color_cnt++;
-        return ui_color_cnt - 1;
+        return i;
     }
-    return -1;
+    // Palette full (all 256 slots used): find nearest existing color in 0..max_colors-1
+    uint best_idx = 0;
+    uint best_dist = UINT_MAX;
+    for (uint j = 0; j < ui_color_cnt && j < max_colors; j++) {
+        ui_color_content((int)j, &tmp.r, &tmp.g, &tmp.b);
+        int dr = c.r - tmp.r;
+        int dg = c.g - tmp.g;
+        int db = c.b - tmp.b;
+        uint dist = (uint)(dr * dr + dg * dg + db * db);
+        if (dist < best_dist) {
+            best_dist = dist;
+            best_idx = j;
+        }
+    }
+    return (int)best_idx;
 }
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_ADD_PAIR                                                  │
@@ -1565,12 +1585,14 @@ uint ui_add_pair(uint fg, uint bg) {
         ui_display_error(em0, em1, em2, nullptr);
         return (EXIT_FAILURE);
     }
+    // int nfg = (fg == CLR_NT_FG || fg >= (uint)UI_COLORS) ? -1 : (int)fg;
+    // int nbg = (bg == CLR_NT_BG || bg >= (uint)UI_COLORS) ? -1 : (int)bg;
     if (i < UI_PAIRS) {
         ui_pair[i].fg = fg;
         ui_pair[i].bg = bg;
         ui_pair_cnt++;
     }
-    return ui_pair_cnt - 1;
+    return i;
 }
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_GET_PAIR                                                  │
@@ -1733,10 +1755,11 @@ int ui_init_color(uint16_t color, uint8_t r, uint8_t g, uint8_t b) {
  * background color indices. If the pair index is out of bounds, it returns -1.
  */
 int ui_pair_content(uint16_t pair, uint *fg, uint *bg) {
+    int _fg = -1, _bg = -1;
     if (pair + 1 >= UI_PAIRS)
         return -1;
-    *fg = ui_pair[pair].fg;
-    *bg = ui_pair[pair].bg;
+    *fg = (_fg < 0) ? CLR_NT_FG : (uint)_fg;
+    *bg = (_bg < 0) ? CLR_NT_BG : (uint)_bg;
     return 0;
 }
 /*╭──────────────────────────────────────────────────────────────╮

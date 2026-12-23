@@ -1,3 +1,2 @@
-b ui_common.c:1178
-b ui_ncurses.c:1247
+b view_engine.c:2803
 run
