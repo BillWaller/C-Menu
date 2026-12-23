@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-23T08:01:10-06:00* - FIXES: ui_notcurses.c - updated ui_color_from_rgb to conform with ui_ncurses.c 
+
+*2026-12-22T22:46:04-06:00* - Update CHANGELOG.md 
+
 *2026-12-22T22:43:01-06:00* - FIXES: An error in the color management module for NCurses allowed the background color to go out of range, causing a crash in specific circumstances. This commit corrects the color handling logic to ensure that the background color remains within the valid range, preventing crashes and improving stability. 
 
 *2026-12-22T15:00:07-06:00* - Update CHANGELOG.md 
