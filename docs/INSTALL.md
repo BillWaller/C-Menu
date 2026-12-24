@@ -1,177 +1,156 @@
-# C-Menu - A User Interface Toolkit
+![C-Menu Introduction](screenshots/C-Menu-Introduction.png)
 
-![Installation Guide](../screenshots/Installation_hdr.png)
+# Installation
 
+### Install the C-Menu Application Directory
 
-
-## C-Menu INSTALLATION
-
-The instructions below will guide you through the process of installing C-Menu on your Linux system.
+Follow these steps to install the example C-Menu application directory:
 
 ---
+1\. Download the C-Menu source code from the github repository. 
 
-## Environment Configuration
+For the purpose of these instructions, we will make the following assumptions.
 
-- Configure your environment to use the C-Menu binaries and libraries:
+C-Menu distribution is installed in /usr/local/src/C-Menu
+C-Menu home will be ~/menuapp
+SHELL: bash
+The C-Menu distribution is in its default state (NCURSES_UI is selected), and the NCursesw library is installed.
 
-Prepend the C-Menu bin directory to your PATH environment variable by adding the following line to your shell profile (e.g., ~/.bashrc or ~/.zshrc). Assuming you extracted the menuapp directory to your home directory, the line would look like this:
+If you use different directories or a different shell, adjust the instructions accordingly. See step 3 below to switch between NCurses and Notcurses libraries.
+
+---
+2\. Add the following lines to ~/.bashrc and source it:
 
 ```bash
-export PATH="$HOME"/menuapp/bin:"$PATH"
+bill@bw1(1)~▶echo "export CMENU_HOME=~/menuapp" >> ~/.bashrc
+bill@bw1(1)~▶echo "export PATH=$CMENU_HOME/bin:$PATH" ~/.bashrc
+bill@bw1(1)~▶source ~/.bashrc
+```
+
+---
+3\. Change to the C-Menu distribution directory and copy the menuapp directory
+to your home directory:
+
+```bash
+bill@bw1(1)~▶cd /usr/local/src/C-Menu
+bill@bw1(1)~▶cp -Rpdu menuapp $CMENU_HOME
 ```
 
 ---
 
-### Download and Install C-Menu Source
+### Check Build Requirements
 
-Currently, building from source is the recommended way to install C-Menu, as it ensures that you have the latest features and bug fixes.
-
-```bash
-gh repo clone BillWaller/C-Menu
-```
-
-- Copy the menuapp directory to your desired location:
-
-```bash
-cp -r C-Menu/src/menuapp /home/yourusername/
-```
+- CMake 3.10 or higher, or GNU Make 4.0 or higher
+- A C compiler that supports C23 (e.g., GCC or Clang)
+- NCursesw v6.1 or higher, or Notcurses v3.0 or higher
+- A terminal that supports 256 colors and mouse input
+- Recommended terminals: Ghostty, Kitty, or Alacritty
 
 ---
+### Prepare the Build Environment
 
-#### Prerequisites
-
-- One of:
-  - CMake 3.20 or higher, or
-  - GNU Make 4.3 or higher
-- A C compiler that supports C23 or later (e.g., GCC 13 or later, Clang 15 or later)
-- GNU GLIBC development files
-- GNU Math Library (libm) development files
-
-One or both:
-- NCursesw development libraries 6.5 or later
-- Notcurses development libraries v3.0.17 or later
-
----
-
-## To Build the C-Menu Binaries and Libraries
-
-Change to the source directory, C-Menu/src, and type:
+Change to the C-Menu source directory, and verify the build type. If NCURSES_UI is selected, the ./chkbuild will respond with a message similar to the following:
 
 ```bash
-./chkui
-```
-
-The script should respond with a message similar to the following:
-
-```bash
+bill@bw1(1)~▶cd src
+bill@bw1(1)~▶./chkbuild
 menu linked with ncurses
 CMake - NCURSES
 Makefile - NCURSES
+CMENU_HOME=/home/user/menuapp
+CMENU_SRC=/usr/local/src/C-Menu
+PREFIX=/home/user/menuapp
 ```
 
-If these are the options you want, proceed with the build:
-To switch from NCURSES to NOTCURSES or vice versa, run the chkui script again
-with the "-s" option.
+The first time you run the script, or after make clean, it will return a message
+saying, "menu not found - linkage check not possible". This is normal, as there
+is no menu executable yet. The script will also check for the presence of the ncurses and notcurses libraries, and will report which one is being used.
+
+If the NCURSES_UI is selected, and you want to build with the NOTCURSES library, run the ./chkbuild script again with the "-s" option. This toggles the build type to NOTCURSES.
 
 ```bash
-./chkui -s
-```
-
-The script should respond with a message similar to the following:
-
-```bash
+bill@bw1(1)~▶./chkbuild -s
 menu linked with ncurses
 CMake - NCURSES
 Makefile - NCURSES
 CMake switching to NOTCURSES
 Makefile switching to NOTCURSES
+CMENU_HOME=/home/user/menuapp
+CMENU_SRC=/usr/local/src/C-Menu
+PREFIX=/home/user/menuapp
+```
+
+If you want to switch back to NCURSES later, run the script again with the "-s" option.
+
+### Build and Install
+
+---
+#### CMake
+
+Change to the C-Menu source directory:
+
+```bash
+bill@bw1(1)~▶cd /usr/local/src/C-Menu/src
+```
+
+If the C-Menu/src/build directory already exists:
+
+```bash
+bill@bw1(1)~▶rm -r build
+```
+
+Then run the cmake.sh script:
+
+```bash
+bill@bw1(1)~▶./cmake.sh
+```
+
+This will create a build directory. Change to the build directory make the
+executables and C-Menu library.
+
+```bash
+bill@bw1(1)~▶cd build
+bill@bw1(1)~▶make
+```
+
+When the build is complete, install.
+
+```bash
+bill@bw1(1)~▶sudo make install
 ```
 
 ---
+#### Makefile
 
-To build with CMake, remain in the source directory, C-Menu/src, and type:
+To build with GNU Makefile, change to the C-Menu source directory.
+
 ```bash
-./cmake.sh
+bill@bw1(1)~▶cd /usr/local/src/C-Menu/src
 ```
-This will create a build directory if it doesn't already exist. After the
-cmake.sh script finishes, change to the build directory and type:
+
+If C-Menu executables, C-Menu library, or *.o files already exist, remove them.
 
 ```bash
-make
-make install
+bill@bw1(1)~▶make clean
+```
+
+Make the executables and C-Menu library.
+
+```bash
+bill@bw1(1)~▶make
+```
+
+When the build is complete, install.
+
+```bash
+bill@bw1(1)~▶sudo make install
 ```
 
 ---
-
-To build with GNU Makefile, remain in the source directory, C-Menu/src, and type:
-```bash
-make
-make install
-```
-
----
-
-### Finish the installation
-
-- Vrify that the C-Menu libraries and binaries have been installed to the
-  correct directories (e.g., /home/yourusername/menuapp/lib64 and
-  /home/yourusername/menuapp/bin) and that the permissions are set correctly.
+### Start C-Menu
 
 ```bash
-ls -l "$HOME"/menuapp/lib64 "$HOME"/menuapp/bin
+bill@bw1(1)~▶menu
 ```
 
-![Directory Listing](../screenshots/postmakels.png)
-
-- Register the C-Menu libraries with the dynamic linker by running the
-  following command:
-
-```bash
-sudo ldconfig -v "$HOME"/menuapp/lib64
-```
-
-- Add the C-Menu bin directory to your PATH environment variable by adding the
-  following line to your shell profile (e.g., ~/.bashrc or ~/.zshrc):
-
-```bash
-export PATH="/home/yourusername/menuapp/bin:"$PATH"
-```
-
-(replace /home/yourusername with the actual path to your menuapp directory) and
-save the file. 😆
-
-- Copy the sample minitrc from the C-Menu/menuapp directory to your home directory:
-
-```bash
-cp "$HOME"/menuapp/minitrc "$HOME"/.minitrc
-```
-
-- Edit the ~/.minitrc file to customize your C-Menu configuration as needed.
-
-```bash
-vi ~/.minitrc
-```
-
-- Source your shell profile to apply the changes to your PATH:
-
-```bash
-source ~/.bashrc
-```
-
-- Start C-Menu by running the following command in your terminal:
-
-```bash
-menu
-```
-
-![C-Menu Running](../screenshots/applications_menu.png)
-
-
-
-```
-C-Menu - A User Interface Toolkit
-Copyright © Bill Waller 2025, 2026
-MIT License
-billxwaller@gmail.com
-7t5x0xbwlf
-```
+Enjoy your C-Menu experience!
