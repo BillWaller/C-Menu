@@ -1,4 +1,4 @@
-![C-Menu Installation](../screenshots/C-Menu-Introduction.png)
+![C-Menu Installation](../screenshots/Installation_hdr.png)
 
 # Installation
 
