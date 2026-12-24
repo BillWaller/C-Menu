@@ -69,6 +69,10 @@ Follow these steps to install the example C-Menu application directory:
 
 1\. Download the C-Menu source code from the github repository.
 
+```bash
+gh repo clone BillWaller/C-Menu
+```
+
 2\. In your .bashrc or .zshrc, add the following lines to set the CMENU_HOME environment variable and prepend the C-Menu binary directory to your PATH environment variable:
 
 ```bash

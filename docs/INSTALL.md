@@ -9,6 +9,10 @@ Follow these steps to install the example C-Menu application directory:
 ---
 1\. Download the C-Menu source code from the github repository. 
 
+```bash
+gh repo clone BillWaller/C-Menu
+```
+
 For the purpose of these instructions, we will make the following assumptions.
 
 C-Menu distribution is installed in /usr/local/src/C-Menu
