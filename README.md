@@ -648,7 +648,7 @@ If you contribute examples, documentation improvements, or fixes, keeping exampl
 - [whence Manual Page](docs/whence.1.md)
 - [UAL_UI User Guide](docs/UAL_UI_USER.md)
 - [UAL_UI_API Reference](docs/UAL_UI_API.md)
-- [C-Menu Augmentation](docs/extras.md)
+- [C-Menu Augmentation](docs/Augmentation_Guide.md)
 - [C-Menu FAQ](docs/FAQ.md)
 
 ## Provenance
