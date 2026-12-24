@@ -66,9 +66,12 @@ int main(int argc, char **argv) {
     printf("PASS: compile-time type checks\n");
     test_lifecycle(argc, argv);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ COMPILE_TIME_CHECKS                                          │
-  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Compile-time checks for UAL_UI API conformance
+    This function performs compile-time checks to ensure that all public types
+    and function signatures in ui_backend.h compile correctly against the
+    compiled-in backend. It does not perform any runtime checks or produce any
+    output.
+ */
 static void compile_time_checks(void) {
     UiConfig cfg = {
         .enable_mouse = false,
@@ -104,9 +107,14 @@ static void compile_time_checks(void) {
     (void)(UI_BACKEND_NCURSES + UI_BACKEND_NOTCURSES);
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ TEST_LIFECYCLE                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Test the init/shutdown lifecycle of the UAL_UI API
+    This function tests the initialization and shutdown lifecycle of the UAL_UI
+    API. It initializes the UI, retrieves screen size, backend identity, and
+    capabilities, and then shuts down the UI. It prints the results to stdout.
+    @param argc The argument count from main().
+    @param argv The argument vector from main().
+    @return 0 on success, non-zero on failure
+ */
 static int test_lifecycle(int argc, char **argv) {
     Init *init = new_init(argc, argv);
     mapp_initialization(init, argc, argv);
@@ -115,15 +123,8 @@ static int test_lifecycle(int argc, char **argv) {
         .log_file = NULL,
         .log_level = INFO};
 
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ UI_INIT                                                      │
-      ╰──────────────────────────────────────────────────────────────╯*/
     ui_init(&ui_config, init->sio);
 
-    /* Screen size */
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ UI_GET_SCREEN_SIZE                                           │
-      ╰──────────────────────────────────────────────────────────────╯*/
     uint lines = 0, cols = 0;
     ui_get_screen_size(&lines, &cols);
     if (lines <= 0 || cols <= 0) {
@@ -133,19 +134,11 @@ static int test_lifecycle(int argc, char **argv) {
     }
     printf("PASS: screen size %d lines x %d cols\n", lines, cols);
 
-    /* Backend identity */
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ UI_GET_BACKEND                                               │
-      ╰──────────────────────────────────────────────────────────────╯*/
     UiBackend be = ui_get_backend();
     printf("PASS: backend = %s\n",
            be == UI_BACKEND_NCURSES ? "ncurses" : be == UI_BACKEND_NOTCURSES ? "notcurses"
                                                                              : "unknown");
 
-    /* Capabilities */
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ UI_GET_CAPS                                                  │
-      ╰──────────────────────────────────────────────────────────────╯*/
     UiCaps caps;
     ui_get_caps(&caps);
     printf("PASS: caps truecolor=%d palette256=%d mouse=%d unicode=%d resize=%d pairs=%d\n",
@@ -155,9 +148,6 @@ static int test_lifecycle(int argc, char **argv) {
     return 0;
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ POPUP_CKEYS                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display Curses Keys
     Responds to curses keys and mouse events, displaying the key code and
     description.

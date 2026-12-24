@@ -21,9 +21,6 @@
 
 static inline bool is_standalone_modifier(uint32_t id);
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ TRANSLATE_NCKEY                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Translate a NotCurses key code into a UiKey.
    @param id  NotCurses key code.
    @param ni  NotCurses input event (for context).
@@ -150,9 +147,6 @@ static inline bool is_standalone_modifier(uint32_t id) {
         return false;
     }
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_FLUSH_INPUT                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Flush any pending input events from the NotCurses context.
    This function discards any input events that have been queued but not yet processed.
 */
@@ -160,9 +154,6 @@ void ui_flush_input() {
     int fd = notcurses_inputready_fd(ui->nc);
     tcflush(fd, TCIOFLUSH);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GET_EVENT                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Wait for an input event from the NotCurses context, with optional timeout.
    @param s          The UiSurface to check for mouse clicks.
    @param w          The index of the plane to check for mouse clicks.
@@ -272,9 +263,6 @@ int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeou
     }
     return ev->key;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GETCH                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Wait for a single input character from the NotCurses context.
    @return The NotCurses key code, or -1 if @p ui is NULL.
 */
@@ -290,9 +278,6 @@ int ui_getch() {
              ni.id == NCKEY_SIGNAL);
     return ni.id;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GET_EVENT_NO_MOUSE                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Wait for an input event from the NotCurses context, ignoring mouse events.
    @param target Unused for NotCurses (events are global to the context).
    @param ev     Output UiEvent structure.
@@ -314,9 +299,6 @@ int ui_get_event_no_mouse(UiSurface *target, ss_t w, UiEvent *ev) {
         ev->ch = ni.id;
     return ni.id;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GET_PLANE_IDX                                             │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get the index of a given ncplane in the UiSurface's plane array.
    @param s     The UiSurface containing the planes.
    @param plane The ncplane to find.
@@ -329,9 +311,6 @@ uint ui_get_plane_idx(UiSurface *s, struct ncplane *plane) {
     }
     return -1;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_NCPLANE_CLICKED                                           │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Determine which ncplane was clicked based on the mouse event coordinates.
    @param s  The UiSurface containing the planes.
    @param w  The index of the plane to check for clicks.
@@ -352,9 +331,6 @@ NcPlane *ui_ncplane_clicked(UiSurface *s, ss_t w, ncinput *ni) {
     }
     return NULL;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MOUSEMASK                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Set the mouse event mask for the NotCurses context.
    @param mask The mouse event mask to set. If 0, all mouse events are enabled.
    @return 0 on success, or -1 if @p ui is NULL.
@@ -366,9 +342,6 @@ int ui_mousemask(int mask) {
         notcurses_mice_enable(ui->nc, mask);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MICE_ENABLE                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Enable or disable mouse events for the NotCurses context.
    @param mask The mouse event mask to enable. If 0, all mouse events are enabled.
    @return 0 on success, or -1 if @p ui is NULL.

@@ -36,9 +36,6 @@ Menu *menu;
 Pick *pick;
 Form *form;
 View *view;
-/*╭──────────────────────────────────────────────────────────────╮
-  │ NEW_INIT                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Create and initialize Init structure
     @ingroup mem
     @param argc, argv - arguments
@@ -86,9 +83,6 @@ Init *new_init(int argc, char **argv) {
     return init;
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ DESTROY_INIT                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Destroy Init structure
     @ingroup mem
     @param init structure
@@ -119,9 +113,6 @@ Init *destroy_init(Init *init) {
     init_cnt--;
     return init;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ NEW_MENU                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Create and initialize Menu structure
     @ingroup mem
     @param init structure
@@ -148,9 +139,6 @@ Menu *new_menu(Init *init, int argc, char **argv, uint begy, uint begx) {
     menu->begx = begx;
     return init->menu;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ DESTROY_MENU                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Destroy Menu structure
     @ingroup mem
     @param init structure
@@ -177,9 +165,6 @@ Menu *destroy_menu(Init *init) {
     init->menu_cnt--;
     return init->menu;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ NEW_PICK                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Create and initialize Pick structure
     @ingroup mem
     @param init structure
@@ -224,9 +209,6 @@ Pick *new_pick(Init *init, int argc, char **argv, uint begy, uint begx) {
     pick->begx = begx;
     return init->pick;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ DESTROY_PICK                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Destroy Pick structure
     @ingroup mem
     @param init structure
@@ -249,9 +231,6 @@ Pick *destroy_pick(Init *init) {
     init->pick_cnt--;
     return init->pick;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ NEW_FORM                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Create and initialize Form structure
     @ingroup mem
     @param init structure
@@ -280,9 +259,6 @@ Form *new_form(Init *init, int argc, char **argv, uint begy, uint begx) {
     form->begx = begx;
     return init->form;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ DESTROY_FORM                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Destroy Form structure
     @ingroup mem
     @param init structure
@@ -308,9 +284,6 @@ Form *destroy_form(Init *init) {
     init->form_cnt--;
     return init->form;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ NEW_VIEW                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Create and initialize View structure
     @ingroup mem
     @param init structure
@@ -356,9 +329,6 @@ View *new_view(Init *init) {
     }
     return view;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ DESTROY_VIEW                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Destroy View structure
     @ingroup mem
     @param init structure
@@ -376,9 +346,6 @@ View *destroy_view(Init *init) {
     init->view_cnt--;
     return init->view;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ VERIFY_SPEC_ARG                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Verify file specification argument
     @ingroup mem
     @param spec - menu->spec, form->spec, etc.
@@ -505,9 +472,6 @@ bool verify_spec_arg(char *spec, char *org_spec, char *dir, char *alt_dir,
     }
     return false;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ INIT_MENU_FILES                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize Menu file specifications
     @ingroup mem
     @param init structure
@@ -555,9 +519,6 @@ bool init_menu_files(Init *init, int argc, char **argv) {
     }
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ INIT_PICK_FILES                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize Pick file specifications
     @ingroup mem
     @param init structure
@@ -663,9 +624,6 @@ bool init_pick_files(Init *init, int argc, char **argv) {
     pick->p_view_files = init->p_view_files;
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ INIT_FORM_FILES                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize Form file specifications
     @ingroup mem
     @param init pointer to init structure
@@ -781,9 +739,6 @@ bool init_form_files(Init *init, int argc, char **argv) {
     form->f_multiple_cmd_args = init->f_multiple_cmd_args;
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ INIT_VIEW_FILES                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize View file specifications
     @ingroup mem
     @param init structure

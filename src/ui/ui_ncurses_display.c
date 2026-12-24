@@ -18,9 +18,6 @@
 #include <string.h>
 #include <wchar.h>
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WCLRTOBOT                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Clear to the bottom of the window in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -32,9 +29,6 @@ int ui_wclrtobot(UiSurface *s, ss_t w) {
     wclrtobot(s->mwin[w]);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WCLRTOEOL                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Clear to the end of the line in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -46,9 +40,6 @@ int ui_wclrtoeol(UiSurface *s, ss_t w) {
     wclrtoeol(s->mwin[w]);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DISPLAY_CH                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display a character in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -61,9 +52,6 @@ int ui_display_ch(UiSurface *s, ss_t w, const char c) {
     waddch(s->mwin[w], c);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DISPLAY_CH_YX                                             │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display a character at a specific position in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -78,9 +66,6 @@ int ui_display_ch_yx(UiSurface *s, ss_t w, uint y, uint x, const char c) {
     mvwaddch(s->mwin[w], y, x, c);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DISPLAY_TEXT                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display a text string in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -93,9 +78,6 @@ int ui_display_text(UiSurface *s, ss_t w, uint y, uint x, const char *text) {
     mvwaddstr(s->mwin[w], y, x, text);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DISPLAY_TEXT_N                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 
 /** @brief Display a text string in a surface window, with a maximum length.
     @param s The surface to modify.
@@ -112,9 +94,6 @@ int ui_display_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, in
     mvwaddnstr(s->mwin[w], y, x, text, (int)n);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DISPLAY                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display a text string at a specific position in a surface window,
     filling   the remaining space with spaces if the string is shorter than m.
 s - surface to modify.
@@ -129,10 +108,8 @@ int ui_display(UiSurface *s, ss_t w, uint y, uint x, const char *text, int n) {
     ui_display_text_fill(s, w, y, x, text, n);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DISPLAY_TEXT_FILL                                         │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Display a text string at a specific position in a surface window, filling the remaining space with spaces if the string is shorter than n.
+/** @brief Display a text string at a specific position in a surface window,
+ * filling the remaining space with spaces if the string is shorter than n.
     @param s The surface to modify.
     @param w The window index within the surface.
     @param y The y-coordinate (row) to display the text.
@@ -161,9 +138,6 @@ int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text,
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADDCH (chtype)                                           │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Draw a character in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -176,9 +150,13 @@ int ui_waddch(UiSurface *s, ss_t w, const char c) {
     waddch(s->mwin[w], c);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADDCH (chtype)                                         │
-  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Display a text string in a surface window, with a maximum length.
+    @param s The surface to modify.
+    @param w The window index within the surface.
+    @param text The text string to display.
+    @param m The maximum number of characters to display from the text string.
+    @return 0 on success, -1 on error.
+*/
 /** @brief Draw a character in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -191,9 +169,6 @@ int ui_mvwaddch(UiSurface *s, ss_t w, uint y, uint x, const char c) {
     mvwaddch(s->mwin[w], y, x, c);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADDSTR (char *)                                          │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display a text string in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -206,9 +181,6 @@ int ui_waddstr(UiSurface *s, ss_t w, const char *text) {
     waddstr(s->mwin[w], text);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADDNSTR (char *)                                         │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display a text string in a surface window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -222,9 +194,6 @@ int ui_waddnstr(UiSurface *s, ss_t w, const char *text, int m) {
     waddnstr(s->mwin[w], text, m);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADDSTR (char *)                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display a text string at a specific position in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -239,10 +208,8 @@ int ui_mvwaddstr(UiSurface *s, ss_t w, uint y, uint x, const char *text) {
     mvwaddstr(s->mwin[w], y, x, text);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADDNSTR (char *)                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Display a text string at a specific position in a surface window, with a maximum length.
+/** @brief Display a text string at a specific position in a surface window,
+ * with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
     @param y The y-coordinate (row) to display the text.
@@ -257,10 +224,8 @@ int ui_mvwaddnstr(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m)
     mvwaddnstr(s->mwin[w], y, x, text, m);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADDSTR_FILL (char *)                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Display a text string at a specific position in a surface window, filling the remaining space with spaces if the string is shorter than m.
+/** @brief Display a text string at a specific position in a surface window,
+ * filling the remaining space with spaces if the string is shorter than m.
     @param s The surface to modify.
     @param w The window index within the surface.
     @param y The y-coordinate (row) to display the text.
@@ -290,9 +255,6 @@ int ui_mvwaddstr_fill(UiSurface *s, ss_t w, uint y, uint x, const char *str, int
     mvwaddnstr(s->mwin[w], y, x, tmp_str, m);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADDWSTR (wchar_t *)                                      │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display a wide-character string in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -305,10 +267,8 @@ int ui_waddwstr(UiSurface *s, ss_t w, const wchar_t *wstr) {
     waddwstr(s->mwin[w], wstr);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │  UI_MVWADDWSTR (wchar_t *)                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Display a wide-character string at a specific position in a surface window.
+/** @brief Display a wide-character string at a specific position in a surface
+ * window.
     @param s The surface to modify.
     @param w The window index within the surface.
     @param y The y-coordinate (row) to display the wide-character string.
@@ -322,10 +282,8 @@ int ui_mvwaddwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr) {
     mvwaddwstr(s->mwin[w], y, x, wstr);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADDNWSTR (wchar_t *)                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Display a wide-character string in a surface window, with a maximum length.
+/** @brief Display a wide-character string in a surface window, with a maximum
+ * length.
     @param s The surface to modify.
     @param w The window index within the surface.
     @param wstr The wide-character string to display.
@@ -338,10 +296,8 @@ int ui_waddnwstr(UiSurface *s, ss_t w, const wchar_t *wstr, int m) {
     waddnwstr(s->mwin[w], wstr, m);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADDNWSTR (wchar_t *)                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Display a wide-character string at a specific position in a surface window, with a maximum length.
+/** @brief Display a wide-character string at a specific position in a surface
+ * window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
     @param y The y-coordinate (row) to display the wide-character string.
@@ -356,13 +312,7 @@ int ui_mvwaddnwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr, in
     mvwaddnwstr(s->mwin[w], y, x, wstr, m);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UiCell (UiCell *)                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADD_WCH (UiCell *)                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display a complex character in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -375,10 +325,8 @@ int ui_wadd_wch(UiSurface *s, ss_t w, const UiCell *cell) {
     wadd_wchnstr(s->mwin[w], cell, 1);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADD_WCH (UiCell *)                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Display a complex character at a specific position in a surface window.
+/** @brief Display a complex character at a specific position in a surface
+ * window.
     @param s The surface to modify.
     @param w The window index within the surface.
     @param y The y-coordinate (row) to display the complex character.
@@ -392,9 +340,6 @@ int ui_mvwadd_wch(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell) {
     mvwadd_wch(s->mwin[w], y, x, cell);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADD_WCHSTR (UiCell *)                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display a complex character string in a surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
@@ -407,10 +352,8 @@ int ui_wadd_wchstr(UiSurface *s, ss_t w, const UiCell *cmplx_buf) {
     wadd_wchstr(s->mwin[w], cmplx_buf);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADD_WCHSTR (UiCell *)                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Display a complex character string at a specific position in a surface window.
+/** @brief Display a complex character string at a specific position in a
+ * surface window.
     @param s The surface to modify.
     @param w The window index within the surface.
     @param y The y-coordinate (row) to display the complex character string.
@@ -424,10 +367,8 @@ int ui_mvwadd_wchstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cmplx_b
     mvwadd_wchstr(s->mwin[w], y, x, cmplx_buf);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADD_WCHNSTR (UiCell *)                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Display a complex character string in a surface window, with a maximum length.
+/** @brief Display a complex character string in a surface window, with a
+ * maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
     @param cmplx_buf The complex character string (array of UiCell) to display.
@@ -440,10 +381,8 @@ int ui_wadd_wchnstr(UiSurface *s, ss_t w, const UiCell *cmplx_buf, uint n) {
     wadd_wchnstr(s->mwin[w], cmplx_buf, n);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADD_WCHNSTR (UiCell *)                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Display a complex character string at a specific position in a surface window, with a maximum length.
+/** @brief Display a complex character string at a specific position in a
+ * surface window, with a maximum length.
     @param s The surface to modify.
     @param w The window index within the surface.
     @param y The y-coordinate (row) to display the complex character string.
@@ -458,9 +397,6 @@ int ui_mvwadd_wchnstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cmplx_
     mvwadd_wchnstr(s->mwin[w], y, x, cmplx_buf, n);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DISPLAY_IMAGE                                             │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display an image in the UI.
     @param mm The multimedia context.
     @param image_file The path to the image file to display.
@@ -481,18 +417,12 @@ void *ui_display_image(UiMultiMedia *mm, const char *image_file, int y, int x, i
     ui_display_error(msg, NULL, NULL, NULL);
     return NULL;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DESTROY_VISUAL                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Destroy the multimedia context.
     @param mm The multimedia context to destroy.
 */
 void ui_visual_destroy(UiMultiMedia *mm) {
     (void)mm;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_RESTORE_WINS                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Restore the state of all windows in the UI.
     This function refreshes the standard screen and all surface windows, ensuring that their contents are displayed correctly.
 */

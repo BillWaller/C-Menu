@@ -20,9 +20,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WCLRTOEOL                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief clear the window from the current cursor position to the end of the window
  * @param s surface
  * @param w window
@@ -39,9 +36,6 @@ int ui_wclrtoeol(UiSurface *s, ss_t w) {
     ncplane_erase_region(s->mplane[w], y, x, ylen, xlen);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WCLRTOBOT                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief clear from current cursor position to bottom of window
  * @param s surface
  * @param w window
@@ -62,9 +56,6 @@ int ui_wclrtobot(UiSurface *s, ss_t w) {
     return 0;
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_CHIMERA                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief create a cell with specified character, using background cell style
  * and channels
  * @param cell pointer to UiCell
@@ -78,9 +69,6 @@ int mk_chimera(UiCell *cell, char c) {
     cell->channels = bkgd_cell.channels;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DRAW_CH (char)                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, at current location, add character
  * @param s surface
  * @param w window
@@ -94,9 +82,6 @@ int ui_display_ch(UiSurface *s, ss_t w, char c) {
     ncplane_putc_yx(s->mplane[w], -1, -1, &cell);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DRAW_CH_YX (char)                                         │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, move to y, x, add character
  * @param s surface
  * @param w window
@@ -112,9 +97,6 @@ int ui_display_ch_yx(UiSurface *s, ss_t w, uint y, uint x, char c) {
     ncplane_putc_yx(s->mplane[w], y, x, &cell);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DRAW_TEXT (char *)                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, move to y, x, add string
  * @param s surface
  * @param w window
@@ -129,9 +111,6 @@ int ui_display_text(UiSurface *s, ss_t w, uint y, uint x, const char *text) {
     ncplane_putstr_yx(s->mplane[w], y, x, text);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DRAW_TEXT_N (char *)                                      │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, move to y, x, add string, at most m columns
  * @param s surface
  * @param w window
@@ -147,9 +126,6 @@ int ui_display_text_n(UiSurface *s, ss_t w, uint y, uint x, const char *text, in
     ncplane_putnstr_yx(s->mplane[w], y, x, m, text);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DDISPLAY (char *)                                         │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display a text string at a specific position in a surface window,
     filling   the remaining space with spaces if the string is shorter than m.
 s - surface to modify.
@@ -164,9 +140,6 @@ int ui_display(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m) {
     ui_display_text_fill(s, w, y, x, text, m);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DRAW_TEXT_FILL (char *)                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, move to y, x, add string, at most m columns,
  * fill with spaces if text is shorter than m
  * @param s surface
@@ -191,9 +164,6 @@ int ui_display_text_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text,
     ui_render();
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADDCH (chtype)                                         │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, move to y, x, add character
  * @param s surface
  * @param w window
@@ -209,9 +179,6 @@ int ui_mvwaddch(UiSurface *s, ss_t w, uint y, uint x, const char c) {
     ncplane_putc_yx(s->mplane[w], y, x, &cell);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADDSTR (char *)                                          │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, at current location, add string
  * @param s surface
  * @param w window
@@ -224,9 +191,6 @@ int ui_waddstr(UiSurface *s, ss_t w, const char *text) {
     ncplane_putstr(s->mplane[w], text);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADDNSTR (char *)                                         │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, at current location, add string, at most m columns
  * @param s surface
  * @param w window
@@ -240,9 +204,6 @@ int ui_waddnstr(UiSurface *s, ss_t w, const char *text, int m) {
     ncplane_putnstr(s->mplane[w], m, text);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADDSTR (char *)                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, move to y, x, add string
  * @param s surface
  * @param w window
@@ -257,9 +218,6 @@ int ui_mvwaddstr(UiSurface *s, ss_t w, uint y, uint x, const char *text) {
     ncplane_putstr_yx(s->mplane[w], y, x, text);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADDNSTR (char *)                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, move to y, x, add string, at most m columns
  * @param s surface
  * @param w window
@@ -275,9 +233,6 @@ int ui_mvwaddnstr(UiSurface *s, ss_t w, uint y, uint x, const char *text, int m)
     ncplane_putnstr_yx(s->mplane[w], y, x, m, text);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADDSTR_FILL (char *)                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, move to y, x, add string, at most m columns, fill with spaces if text is shorter than m
  * @param s surface
  * @param w window
@@ -305,9 +260,6 @@ int ui_mvwaddstr_fill(UiSurface *s, ss_t w, uint y, uint x, const char *text, in
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADDNSTR (wchar_t *)                                      │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, at current location, add wchar_t string
  * @param s surface
  * @param w window
@@ -321,9 +273,6 @@ int ui_waddwstr(UiSurface *s, ss_t w, const wchar_t *wstr) {
         ncplane_putwc_yx(s->mplane[w], -1, -1, *wstr++);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADDWSTR (wchar_t *)                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, move to y, x, add wchar_t string
  * @param s surface
  * @param w window
@@ -337,9 +286,6 @@ int ui_mvwaddwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr) {
         ncplane_putwc_yx(s->mplane[w], y, x++, *wstr++);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADDNWSTR (wchar_t *)                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, at current location, add wchar_t string, at most
  * m columns
  * @param s surface
@@ -363,9 +309,6 @@ int ui_waddnwstr(UiSurface *s, ss_t w, const wchar_t *wstr, int m) {
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADDNWSTR (wchar *)                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, move to y, x, add string, at most m columns
  * @param s surface
  * @param w window
@@ -391,9 +334,6 @@ int ui_mvwaddnwstr(UiSurface *s, ss_t w, uint y, uint x, const wchar_t *wstr, in
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADD_WCH (UiCell *)                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, at current location, add cell
  * @param s surface
  * @param w window
@@ -406,9 +346,6 @@ int ui_wadd_wch(UiSurface *s, ss_t w, const UiCell *cell) {
     ncplane_putc(s->mplane[w], cell);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADD_WCH (UiCell *)                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, move to y, x, add cell
  * @param s surface
  * @param w window
@@ -424,9 +361,6 @@ int ui_mvwadd_wch(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell) {
     return 0;
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADD_WCHSTR (UiCell *)                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, at current location, add cell string
  * @param s surface
  * @param w window
@@ -442,9 +376,6 @@ int ui_wadd_wchstr(UiSurface *s, ss_t w, const UiCell *cell) {
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADD_WCHSTR (UiCell *)                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, move to y, x, add cell string
  * @param s surface
  * @param w window
@@ -463,9 +394,6 @@ int ui_mvwadd_wchstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell) {
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WADD_WCHNSTR (UiCell *)                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, add cell string, at most m columns
  * @param s surface
  * @param w window
@@ -484,9 +412,6 @@ int ui_wadd_wchnstr(UiSurface *s, ss_t w, const UiCell *cell, uint m) {
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MVWADD_WCHNSTR (UiCell *)                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief on specified window, move to y, x, add cell string, at most m columns
  * @param s surface
  * @param w window
@@ -508,9 +433,6 @@ int ui_mvwadd_wchnstr(UiSurface *s, ss_t w, uint y, uint x, const UiCell *cell, 
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_RESTORE_WINS                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 void ui_restore_wins() {
     //  for (int s = 0; s <= sfc_ptr; s++) {
     //      for (int w = 0; w < 8; w++)
@@ -519,9 +441,6 @@ void ui_restore_wins() {
     //  }
     //  ui_render(ui);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DISPLAY_IMAGE (UiMultimedia *)                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief display an image on the terminal using NotCurses
  * @param nc NotCurses context
  * @param mm UiMultiMedia structure to hold the image and surface

@@ -36,9 +36,6 @@ struct termios shell_in_tioctl, program_in_tioctl;
 struct termios shell_out_tioctl, program_out_tioctl;
 struct termios shell_err_tioctl, program_err_tioctl;
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ CAPTURE_SHELL_TIOCTL                                         │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief capture_shell_tioctl() - capture shell terminal settings
     @ingroup screen_io
     @return - true on success
@@ -53,9 +50,6 @@ bool capture_shell_tioctl() {
     f_have_shell_tioctl = true;
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ RESTORE_SHELL_TIOCTL                                         │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief restore_shell_tioctl() - restore shell terminal settings
     @ingroup screen_io
     @return - true on success
@@ -69,9 +63,6 @@ bool restore_shell_tioctl() {
     tcsetattr(2, TCSANOW, &shell_err_tioctl);
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ CAPTURE_PROGRAM_TIOCTL                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief capture_program_tioctl() - capture program terminal settings
     @ingroup screen_io
     @return - true on success
@@ -86,9 +77,6 @@ bool capture_program_tioctl() {
     f_have_program_tioctl = true;
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ RESTORE_PROGRAM_TIOCTL                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief restore_program_tioctl() - restore program terminal settings
     @ingroup screen_io
     @return - true on success
@@ -103,9 +91,6 @@ bool restore_program_tioctl() {
 
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ SET_SANE_TIOCTL                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief set_sane_tioctl() - set terminal to sane settings for C-MENU
     @ingroup screen_io
     @param t_p - pointer to termios structure to modify
@@ -126,9 +111,6 @@ bool set_sane_tioctl(struct termios *t_p) {
     tcsetattr(0, TCSANOW, t_p);
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ MK_RAW_TIOCTL                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief mk_raw_tioctl() - set terminal to raw mode
     @ingroup screen_io
     @param t_p - pointer to termios structure to modify
@@ -166,9 +148,6 @@ bool mk_raw_tioctl(struct termios *t_p) {
     tcsetattr(2, TCSAFLUSH, t_p);
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ DI_GETCH                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief get single character from terminal in raw mode
     @ingroup screen_io
     @return - the character read from terminal

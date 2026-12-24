@@ -32,9 +32,6 @@ int full_screen_shell(char *);
 int shell(char *);
 int fork_exec(char **);
 int fork_detach_execvp(char **);
-/*╭──────────────────────────────────────────────────────────────╮
-  │ FULL_SCREEN_FORK_EXEC                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Execute a command in full screen mode
     @ingroup exec
     @param argv - array of arguments for the command to execute
@@ -49,9 +46,6 @@ int full_screen_fork_exec(char **argv) {
     rc = fork_exec(argv);
     return (rc);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ FULL_SCREEN_SHELL                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Execute a shell command in full screen mode
     @ingroup exec
     @param shellCmdPtr - pointer to the shell command string
@@ -70,9 +64,6 @@ int full_screen_shell(char *shellCmdPtr) {
     ui_restore_wins();
     return (rc);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ SHELL                                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Execute a shell command
     @ingroup exec
     @param shellCmdPtr - pointer to the shell command string
@@ -97,9 +88,6 @@ int shell(char *shellCmdPtr) {
     free(Eargv[0]);
     return (rc);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ FORK_EXEC                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Fork and exec a command
     @ingroup exec
     @param argv - array of arguments for the command to execute
@@ -180,9 +168,6 @@ int fork_exec(char **argv) {
     ui_restore_wins();
     return (rc);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ FORK_DETACH_EXECVP                                           │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Fork, detach, and exec a command
     @ingroup exec
     @param eargv - array of arguments for the command to execute

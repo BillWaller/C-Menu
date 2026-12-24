@@ -18,9 +18,6 @@
 #include <stddef.h>
 #include <string.h>
 #include <termios.h>
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UIKEY                                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Translate a raw NCurses key code into a UiKey.
    @param ch Raw NCurses key code.
    @return Corresponding UiKey, or UIKEY_NONE if unrecognized.
@@ -100,9 +97,6 @@ static UiKey translate_key(int ch) {
         return UIKEY_NONE;
     }
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_FLUSH_INPUT                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Flush any pending input events from the TTY.
    This is useful to discard any buffered input before waiting for new events.
 */
@@ -111,9 +105,6 @@ void ui_flush_input() {
         tcflush(ui->tty_fd, TCIFLUSH);
     }
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GET_EVENT                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Wait for an input event on the specified surface and window.
    @param s         Surface to read from.
    @param w         Window index within the surface.
@@ -131,9 +122,6 @@ int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeou
     if (timeout_ms < 0)
         timeout_ms = -1; // Block waiting for input
     if (timeout_ms > 0) {
-        /*╭──────────────────────────────────────────────────────────────╮
-          │ POLL FOR INPUT                                               │
-          ╰──────────────────────────────────────────────────────────────╯*/
         struct pollfd fds[1 + MAX_EXT_FDS];
         int token_id;
         int reg_idx;
@@ -232,9 +220,6 @@ int ui_get_event(UiSurface *s, ss_t w, UiChyron *chyron, UiEvent *ev, int timeou
     curs_set(0);
     return ch;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GETCH                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Wait for a single input character
    @return The UAL_UI key code
 */
@@ -253,10 +238,8 @@ int ui_getch() {
     curs_set(0);
     return ch;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GET_EVENT_NO_MOUSE                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Wait for an input event on the specified surface and window, ignoring mouse events.
+/** @brief Wait for an input event on the specified surface and window, ignoring
+ * mouse events.
    @param s         Surface to read from.
    @param w         Window index within the surface.
    @param ev        Output UiEvent structure.
@@ -282,9 +265,6 @@ int ui_get_event_no_mouse(UiSurface *s, ss_t w, UiEvent *ev) {
     return ch;
 }
 // ui_ncplane_clicked(UiSurface *s, ss_t w, UiEvent *ev);
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MOUSEMASK                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Enable or disable mouse support.
    @param mask Mouse event mask (0 to disable, non-zero to enable).
    @return 0 on success, -1 if UI is not initialized.
@@ -296,9 +276,6 @@ int ui_mousemask(int mask) {
         mousemask(mask, nullptr);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MICE_ENABLE                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Enable or disable mouse support.
    @param mask Mouse event mask (0 to disable, non-zero to enable).
    @return 0 on success, -1 if UI is not initialized.

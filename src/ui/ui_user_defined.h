@@ -4,9 +4,6 @@
     MIT_LICENSE
     billxwaller@gmail.com
  */
-/*╭──────────────────────────────────────────────────────────────╮
-  │ USER_DEFINED_SUB_SURFACE_LIST                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 #ifndef USER_DEFINED_SUB_SURFACE_LIST_H
 #define USER_DEFINED_SUB_SURFACE_LIST_H
 #define USER_DEFINED_SUB_SURFACE_LIST(X) \

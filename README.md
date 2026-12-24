@@ -45,6 +45,7 @@
 # C-Menu - User Interface Toolkit
 
 ![Screenshot of C-Menu Pick, and View in Action](screenshots/View_Photos.png)
+![Screenshots of C-Menu](screenshots/color_chart.png)
 
 ![lf](screenshots/lf_banner.png)
 

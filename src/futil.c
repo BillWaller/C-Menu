@@ -138,9 +138,6 @@ error_info_t error_info;
 error_source_t error_source;
 int wait_timeout;
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ IS_NEWER                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Checks if the file specified by "fut" is newer than the file specified by "control".
     @ingroup utility_functions
     @param control - path to the control file
@@ -157,9 +154,6 @@ bool is_newer(char *control, char *fut) {
                 return true;
     return false;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ GET_ARGP_DOC_BY_NAME                                         │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Retrieves the documentation string for a given key name from an argp
    options array.
     @ingroup utility_functions
@@ -193,9 +187,6 @@ bool get_argp_doc_by_name(char *comment, const struct argp_option *options,
     }
     return false; // Key not found in the argp structure
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ PARSE_LOCAL_TIMESTAMP                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Parses an ISO 8601 timestamp string in local time and converts it to
  * time_t.
     @ingroup utility_functions
@@ -219,9 +210,6 @@ bool parse_local_timestamp(const char *s, time_t *out) {
     *out = t;
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ FORMAT_LOCAL_TIMESTAMP                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Formats a time_t as an ISO 8601 string in local time.
     @ingroup utility_functions
     @param t - time to format
@@ -236,9 +224,6 @@ char *format_local_timestamp(time_t t, char *buf, size_t n) {
     strftime(buf, n, "%Y-%m-%dT%H:%M:%S", &tmv);
     return buf;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ GET_LOCAL_TIMESTAMP                                          │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Returns the current local time as an ISO 8601 formatted string.
     @ingroup utility_functions
     @returns pointer to static buffer containing the current local timestamp in ISO 8601 format
@@ -250,9 +235,6 @@ char *get_local_timestamp() {
     format_local_timestamp(t, buf, sizeof buf);
     return buf;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ GET_USER_STR                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Retrieves the current user's name and UID, and formats it into a string.
     @ingroup utility_functions
     @param user_str - buffer to receive formatted string
@@ -268,9 +250,6 @@ char *get_user_str(char *user_str, size_t maxlen) {
     ssnprintf(user_str, maxlen - 1, "%s (%u)", pw->pw_name, (uint)uid);
     return user_str;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ RTRIM                                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**  @brief Trims trailing spaces from string s in place.
      @param s - string to trim
      @returns length of trimmed string */
@@ -283,9 +262,6 @@ size_t rtrim(char *s) {
     *(p + 1) = '\0';
     return (size_t)(p - s + 1);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ GET_IP_ADDRESS                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Retrieves the IP addresses of the local machine and formats them into a string.
     @ingroup utility_functions
     @param ip_str - buffer to receive formatted string of IP addresses
@@ -326,9 +302,6 @@ char *get_ip_addresses(char *ip_str, uint maxlen) {
     freeifaddrs(ifaddr); // Clean up the memory allocated by getifaddrs
     return ip_str;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ TRIM                                                         │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Trims leading and trailing spaces from string s in place.
     @ingroup utility_functions
     @param s - string to trim
@@ -347,9 +320,6 @@ size_t trim(char *s) {
     *d = '\0';
     return (size_t)(d - s);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ VSSNPRINTF                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @ingroup utility_functions
  * @param buf - buffer to receive formatted string
@@ -375,9 +345,6 @@ size_t vssnprintf(char *buf, size_t buf_size, const char *format, va_list args) 
     return bytes_written;
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ SSNPRINTF                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @brief Custom safe string formatting utility (Variadic version).
  */
@@ -392,9 +359,6 @@ size_t ssnprintf(char *buf, size_t buf_size, const char *format, ...) {
     va_end(args);
     return result;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STR_TO_ARGS                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Converts a string into an array of argument strings.
     @ingroup utility_functions
     @param argv - array of pointers to arguments
@@ -453,9 +417,6 @@ int str_to_args(char **argv, char *arg_str, uint max_args) {
     argv[argc] = nullptr;
     return argc;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ DESTROY_ARGV                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Deallocates memory allocated for argument strings in argv.
     @ingroup utility_functions
     @param argc - count of allocated vectors in argv
@@ -474,9 +435,6 @@ int destroy_argv(uint argc, char **argv) {
     argc = 0;
     return argc;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STR_TO_LOWER                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Converts a string to lowercase.
     @ingroup utility_functions
     @param s - string to convert
@@ -491,9 +449,6 @@ bool str_to_lower(char *s) {
     }
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STR_TO_UPPER                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Converts a string to uppercase.
     @ingroup utility_functions
     @param s - string to convert
@@ -508,9 +463,6 @@ bool str_to_upper(char *s) {
     }
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRNZ__CPY                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief safer alternative to strncpy
     @ingroup utility_functions
     @details copies string s to d, ensuring that the total length of d does not
@@ -543,9 +495,6 @@ size_t strnz__cpy(char *d, const char *s, size_t max_len) {
     *d = '\0';
     return len;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRNZ__CAT                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief safer alternative to strncat
     @ingroup utility_functions
     @param d - destination string
@@ -580,9 +529,6 @@ size_t strnz__cat(char *d, const char *s, size_t max_len) {
     return len;
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRNZ__PCAT                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 size_t strnz__pcat(char *d, size_t pos, const char *s, size_t max_len) {
     if (d == nullptr || s == nullptr)
         return 0;
@@ -599,9 +545,6 @@ size_t strnz__pcat(char *d, size_t pos, const char *s, size_t max_len) {
     *d = '\0';
     return len;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRNZ                                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Terminates string at new line or carriage return
     @ingroup utility_functions
     @param s string to terminate
@@ -617,9 +560,6 @@ size_t strz(char *s) {
     *s = '\0';
     return l;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRNZ                                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**  @brief terminates string at New Line, Carriage Return, or max_len
     @ingroup utility_functions
      @param s string to terminate
@@ -648,9 +588,6 @@ size_t strnz(char *s, size_t max_len) {
     *s = '\0';
     return (len);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRNLF                                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief terminates string with line feed
     @ingroup utility_functions
     @param s string to terminate
@@ -673,9 +610,6 @@ size_t strnlf(char *s, size_t max_len) {
     *s = '\0';
     return (len);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRNZ_DUP                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**  @brief Allocates memory for and duplicates string s up to length l or until
    line feed or carriage return
     @ingroup utility_functions
@@ -700,9 +634,6 @@ char *strnz_dup(char *s, size_t l) {
     }
     return ms;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STR_SUBC                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Replaces "ReplaceChr" in "s" with "Withstr" in "d" won't copy more
    than "l" bytes to "d" Replaces all occurrences of a character in a string
    with another string, copying the result to a destination buffer.
@@ -744,9 +675,6 @@ bool str_subc(char *d, char *s, char ReplaceChr, char *Withstr, uint l) {
     *d = '\0';
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRIP_QUOTES                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief removes leading and trailing double quotes if present
     @ingroup utility_functions
     @param s - string to strip quotes from
@@ -764,9 +692,6 @@ bool strip_quotes(char *s) {
     }
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRIPZ_QUOTES                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief removes leading and trailing double quotes if present
     @ingroup utility_functions
     @param s - string to strip quotes from
@@ -785,9 +710,6 @@ bool stripz_quotes(char *s) {
     }
     return false;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRERROR_R                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief A thread-safe alternative to strerror() that writes the error message
    corresponding to errnum into the provided buffer.
     @ingroup utility_functions
@@ -811,9 +733,6 @@ char *strerror__r(int errnum, char *buf, size_t buflen) {
         snprintf(buf, buflen, "error %d: %s", errnum, tmp_str);
     return buf;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ CHREP                                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Replaces all occurrences of old_chr in s with new_chr in place.
     @ingroup utility_functions
     @param s - string to modify
@@ -830,9 +749,6 @@ bool chrep(char *s, char old_chr, char new_chr) {
     }
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ A_TOI                                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief a safer alternative to atoi() for converting ASCII strings to
    integers.
     @ingroup utility_functions
@@ -858,9 +774,6 @@ int a_toi(char *s, bool *a_toi_error) {
     }
     return rc;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ A_TO_UL                                                      │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Converts a string to an unsigned long long integer, with support for
    suffixes K, M, and G for kilobytes, megabytes, and gigabytes respectively.
     @ingroup utility_functions
@@ -889,9 +802,6 @@ unsigned long a_to_ul(const char *str) {
         return value;
     }
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRIP_ANSI                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Strips ANSI SGR escape sequences (ending in 'm') from string s to d
     @ingroup utility_functions
     @param d Destination string
@@ -933,9 +843,6 @@ size_t strip_ansi(char *d, char *s) {
     *d = '\0';
     return l;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ NORMALIZE_FILE_SPEC                                          │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**  @brief replace backslashes with forward lashes
     @ingroup utility_functions
      @param fs - file specification to normalize
@@ -950,9 +857,6 @@ bool normalize_file_spec(char *fs) {
     }
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ FILE_SPEC_PATH                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief extracts the path component of a file specification
     @ingroup utility_functions
     @param fp - path component to return
@@ -981,9 +885,6 @@ bool file_spec_path(char *fp, char *fs) {
         *l = '\0';
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ FILE_SPEC_NAME                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**  @brief extracts the file name component of a file specification
     @ingroup utility_functions
      @param file_name - name component to return
@@ -1014,9 +915,6 @@ bool file_spec_name(char *file_name, char *fs) {
     *d = '\0';
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STR_TO_DOUBLE                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**  @brief converts string to double
     @ingroup utility_functions
      @param s - string to convert
@@ -1034,9 +932,6 @@ double str_to_double(char *s) {
     d = strtod(s, &e);
     return d;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STR_TO_BOOL                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**  @brief Converts String to boolean true or false
      @param s - string to convert
      @returns boolean true or false */
@@ -1064,9 +959,6 @@ bool str_to_bool(const char *s) {
     }
     return false;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ EXPAND_TILDE                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Replaces "~/" in string with the user's home directory.
     @ingroup utility_functions
     @param str - string to modify
@@ -1086,9 +978,6 @@ bool expand_tilde(char *str, uint path_maxlen) {
     free(tmp);
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ TRIM_PATH                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Trims trailing spaces and slashes from directory path in place.
     @ingroup utility_functions
     @param dir - directory path to trim
@@ -1114,9 +1003,6 @@ bool trim_path(char *dir) {
     }
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ TRIM_EXT                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief trims the file extension from "filename" and copies the result to
    "buf"
     @ingroup utility_functions
@@ -1150,9 +1036,6 @@ bool trim_ext(char *buf, char *filename) {
         return false;
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ FDNAME                                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Retrieves the file path associated with a given file descriptor.
     @ingroup utility_functions
     @param fd - file descriptor
@@ -1175,9 +1058,6 @@ char *fdname(int fd, char *out_path) {
     out_path[len] = '\0';
     return out_path;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STDIO_NAMES                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 char *stdio_names(char *stdio_str, char *id) {
     if (!stdio_str)
         return nullptr;
@@ -1203,9 +1083,6 @@ char *stdio_names(char *stdio_str, char *id) {
 
     return stdio_str;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STDIO_FDNAMES                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 char *stdio_fdnames(char *stdio_str, char *id) {
     if (!stdio_str)
         return nullptr;
@@ -1222,9 +1099,6 @@ char *stdio_fdnames(char *stdio_str, char *id) {
     }
     return stdio_str;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ BASE_NAME                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**  @brief Returns the base name of a file specification.
     @ingroup utility_functions
      @param buf - buffer to receive result
@@ -1252,9 +1126,6 @@ bool base_name(char *buf, char *path) {
         return false;
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ DIR_NAME                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**  @brief Returns the directory name of a file specification.
     @ingroup utility_functions
      @param buf - buffer to receive result
@@ -1289,9 +1160,6 @@ bool dir_name(char *buf, char *path) {
         return false;
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ VERIFY_DIR                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**  @brief Verifies that the directory specified by "spec" exists and is
    accessible with the permissions specified by "imode".
     @ingroup utility_functions
@@ -1343,9 +1211,6 @@ bool verify_dir(char *spec, uint imode) {
     }
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ VERIFY_FILE                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**  @brief Verifies that the file specified by "in_spec" exists and is
    accessible with the permissions specified by "imode".
     @ingroup utility_functions
@@ -1400,9 +1265,6 @@ bool verify_file(char *in_spec, uint imode) {
     }
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ LOCATE_FILE_IN_PATH                                          │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**  @brief Locates a file in the system PATH.
     @ingroup utility_functions
      @param file_spec - buffer to receive located file specification
@@ -1438,9 +1300,6 @@ bool locate_file_in_path(char *file_spec, char *file_name) {
     }
     return false;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ MK_DIR                                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief If directory doesn't exist, make it
     @ingroup utility_functions
     @param dir directory name
@@ -1462,9 +1321,6 @@ bool mk_dir(char *dir) {
     }
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ CANONICALIZE_FILE_SPEC                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**  @brief Removes quotes and trims at first space
     @ingroup utility_functions
      @param spec - file specification to canonicalize
@@ -1494,9 +1350,6 @@ size_t canonicalize_file_spec(char *spec) {
     l = strlen(spec);
     return l;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ IS_DIRECTORY                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Checks if the given path is a directory
     @ingroup utility_functions
     @param path - path to check
@@ -1510,9 +1363,6 @@ bool is_directory(const char *path) {
             return true;
     return false;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ IS_SYMLINK_TO_DIR                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Checks if the given path is a symbolic link to a directory
     @ingroup utility_functions
     @param path - path to check
@@ -1530,9 +1380,6 @@ bool is_symlink_to_dir(const char *path) {
                     return true; // symbolic link to a directory
     return false;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │                                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Checks if the given regular expression pattern is valid
     @ingroup utility_functions
     @param pattern - regular expression pattern to check
@@ -1545,9 +1392,6 @@ bool is_valid_regex(const char *pattern) {
         return true;
     return false;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ REP_SUBSTRING                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Replace all occurrences of "tgt_s" in "org_s" with "rep_s"
     @ingroup utility_functions
     @param org_s - original string
@@ -1622,9 +1466,6 @@ char *rep_substring(const char *org_s, const char *tgt_s, const char *rep_s) {
 /** @defgroup String_Objects String Objects
     @brief Simple String Object Library
  */
-/*╭──────────────────────────────────────────────────────────────╮
-  │                                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief String functions provide a simple string library to facilitate
    string manipulation in C, allowing developers to easily create, copy,
    concatenate, and free strings without having to manage memory manually.
@@ -1657,9 +1498,6 @@ char *rep_substring(const char *org_s, const char *tgt_s, const char *rep_s) {
    are null-terminated. If any input string is not null-terminated, the
    behavior is undefined.
  */
-/*╭──────────────────────────────────────────────────────────────╮
-  │ TO_STRING                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Convert C string to String struct
     @ingroup String_Objects
     @param s C string
@@ -1680,9 +1518,6 @@ String to_string(const char *s) {
     strcpy(str.s, s);
     return str;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ MK_STRING                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Create a String struct with a dynamically allocated string @param
    l length of string to create including null terminator
    @returns String struct
@@ -1703,9 +1538,6 @@ String mk_string(size_t l) {
     str.s[0] = '\0';
     return str;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ FREE_STRING                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Free the dynamically allocated String
     @ingroup String_Objects
     @param string to free
@@ -1720,9 +1552,6 @@ String free_string(String string) {
     string.s = nullptr;
     return string;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRING_CPY                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Copy src String to dest String, allocating additional memory for
    dest String if necessary
     @ingroup String_Objects
@@ -1740,9 +1569,6 @@ size_t string_cpy(String *dest, const String *src) {
     strcpy(dest->s, src->s);
     return src->l;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRING_CAT                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Concatenates src String to dest String, allocating additional
    memory for dest String if necessary
     @ingroup String_Objects
@@ -1761,9 +1587,6 @@ size_t string_cat(String *dest, const String *src) {
     strcat(dest->s, src->s);
     return new_len;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRING_NCAT                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Concatenates up to n characters from src String to dest String,
    allocating additional memory for dest String if necessary
     @ingroup String_Objects
@@ -1786,9 +1609,6 @@ size_t string_ncat(String *dest, const String *src, size_t n) {
     strncat(dest->s, src->s, cat_len);
     return new_len;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRING_NCPY                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief copies up to n characters from src String to dest String,
    allocating additional memory for dest String if necessary
     @ingroup String_Objects
@@ -1814,9 +1634,6 @@ size_t string_ncpy(String *dest, const String *src, size_t n) {
     @brief Functions for Testing Only
  */
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ SEGMENTATION_FAULT                                           │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Function to intentionally cause a segmentation fault for testing
    purposes
     @ingroup testing_functions
@@ -1831,9 +1648,6 @@ int segmentation_fault() {
     return 0;
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ LEFT_JUSTIFY                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 void left_justify(char *s) { trim(s); }
 void right_justify(char *s, uint fl) {
     char *p = s;
@@ -1850,9 +1664,6 @@ void right_justify(char *s, uint fl) {
         *(--d) = ' ';
     }
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ IS_VALID_DATE                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 bool is_valid_date(uint yyyy, uint mm, uint dd) {
     if (yyyy < 1 || mm < 1 || mm > 12 || dd < 1)
         return false;
@@ -1863,17 +1674,11 @@ bool is_valid_date(uint yyyy, uint mm, uint dd) {
         return false;
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ IS_VALID_TIME                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 bool is_valid_time(uint hh, uint mm, uint ss) {
     if (hh > 23 || mm > 59 || ss > 59)
         return false;
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │                                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 void numeric(char *d, char *s) {
     while (*s != '\0') {
         if (*s == '-' || *s == '.' || (*s >= '0' && *s <= '9'))
@@ -1884,9 +1689,6 @@ void numeric(char *d, char *s) {
     *d = '\0';
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ FILL_FIELD                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 char *fill_field(char *accept_s, char *display_s, char fill_char, uint flen) {
     char *s = accept_s;
     char *d = display_s;
@@ -1899,9 +1701,6 @@ char *fill_field(char *accept_s, char *display_s, char fill_char, uint flen) {
     return display_s;
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ FILE_TYPE                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 FileType file_type(const char *filename) {
     FILE *file = fopen(filename, "rb");
     if (!file) {

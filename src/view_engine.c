@@ -28,9 +28,6 @@
 #include <time.h>
 #include <unistd.h>
 
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ CORE MACROS                                                  │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief read the next characater from the virtual file
     @ingroup view_engine
    @details Line numbers are tracked when reading forward and stored in a line
@@ -153,9 +150,6 @@ void sync_pos(View *, off_t pos);
 off_t line_number(View *, off_t);
 char err_msg[MAXLEN];
 
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ VIEW_FILE                                                    │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Start view
     @ingroup view_engine
     @param init Pointer to the Init structure containing initialization
@@ -212,9 +206,6 @@ int view_file(Init *init) {
     return 0;
 }
 
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ VIEW_CMD_PROCESSOR                                           │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Main Command Processing Loop for View
     @ingroup view_engine
     @param init Pointer to the Init structure containing initialization
@@ -723,9 +714,6 @@ int view_cmd_processor(Init *init) {
         view->cmd_arg[0] = '\0';
     }
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ GET_CMD_CHAR                                                 │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get Command Character from User Input
     @ingroup view_engine
     @param view Pointer to the View structure containing the state and
@@ -871,9 +859,6 @@ int get_cmd_char(View *view, off_t *n) {
     ui_wclrtoeol(sfc, CMDLN);
     return (c);
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ GET_CMD_ARG                                                  │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get Command Argument from User Input
     @ingroup view_engine
     @param view Pointer to the View structure containing the state and
@@ -918,9 +903,6 @@ int get_cmd_arg(View *view, char *prompt) {
     c = cf_accept(sfc, CMDLN, view->cmd_arg, flin, fcol, flen);
     return c;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ BUILD_PROMPT_STRING                                          │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Build Prompt String
  *   @ingroup view_engine
     @param view Pointer to the View structure containing the state and
@@ -942,25 +924,16 @@ void build_prompt(View *view) {
     char tmp_str[MAXLEN];
     uint prompt_maxlen = min(MAXLEN - 1, view->cols - 4);
     uint prompt_l = 0;
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ FILE NAME                                                    │
-      ╰──────────────────────────────────────────────────────────────╯*/
     if (view->f_is_pipe)
         strnz__cpy(view->prompt_str, "stdin", prompt_maxlen);
     else
         strnz__cpy(view->prompt_str, view->file_name, prompt_maxlen);
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ COLUMNS                                                      │
-      ╰──────────────────────────────────────────────────────────────╯*/
     if (view->pmincol > 0) {
         sprintf(tmp_str, _("Col %d of %d"), view->pmincol, view->maxcol);
         if (view->prompt_str[0] != '\0')
             strnz__cat(view->prompt_str, "|", prompt_maxlen);
         strnz__cat(view->prompt_str, tmp_str, prompt_maxlen);
     }
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ FILE NUMBER                                                  │
-      ╰──────────────────────────────────────────────────────────────╯*/
     if (view->argc > 1) {
         prompt_l = (uint)strlen(view->prompt_str);
         if (prompt_l > (view->cols - 4) / 2)
@@ -973,9 +946,6 @@ void build_prompt(View *view) {
             }
         }
     }
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ FILE POSITION                                                │
-      ╰──────────────────────────────────────────────────────────────╯*/
     prompt_l = (uint)strlen(view->prompt_str);
     if (prompt_l > (view->cols - 4) / 2)
         return;
@@ -996,9 +966,6 @@ void build_prompt(View *view) {
             strnz__cat(view->prompt_str, tmp_str, prompt_maxlen);
         }
     }
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ END                                                          │
-      ╰──────────────────────────────────────────────────────────────╯*/
     prompt_l = (uint)strlen(view->prompt_str);
     if (prompt_l > (view->cols - 4) / 2)
         return;
@@ -1013,9 +980,6 @@ void build_prompt(View *view) {
         }
     }
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ WRITE_VIEW_BUFFER                                            │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Write buffer contents to files
     @ingroup view_engine
     @param init data structure
@@ -1119,9 +1083,6 @@ void go_to_mark(View *view, uint c) {
     else
         go_to_position(view, view->file_pos);
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ SEARCH                                                       │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Search for Regular Expression Pattern
     @ingroup view_navigation
     @param view Pointer to View Structure
@@ -1314,12 +1275,6 @@ cleanup:
     return rc;
 }
 
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ NAVIGATION                                                   │
-   ╰──────────────────────────────────────────────────────────────╯*/
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ PAGE_PREV                                                    │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief display previous page
     @ingroup view_navigation
     @param view data structure
@@ -1384,9 +1339,6 @@ void page_prev(View *view) {
     }
     page_next(view);
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ PAGE_NEXT                                                    │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Advance to Next Page
     @ingroup view_navigation
     @param view data structure
@@ -1410,9 +1362,6 @@ void page_next(View *view) {
     view->page_top_ln_no = view->ln_no;
     view_display_page(view);
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ DISPLAY_PAGE                                                 │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display Current Page
     @ingroup view_display
     @param view data structure
@@ -1456,9 +1405,6 @@ void view_display_page(View *view) {
     // ui_render();
     // pad_refresh(view);
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ DISPLAY_LINE                                                 │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display Line on Pad
     @ingroup view_display
     param View *view data structure
@@ -1506,9 +1452,6 @@ void display_line(View *view) {
         view->page_bot_ln_no = view->ln_no;
     view->cury++;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ DISPLAY_SPLIT_LINE                                           │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display Split Line on Pad
     @ingroup view_display
     @param view data structure
@@ -1560,9 +1503,6 @@ void display_split_line(View *view) {
             break;
     }
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ DISPLAY_LINE_EOD                                             │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display End of Data
     @ingroup view_display
     @param view data structure
@@ -1582,9 +1522,6 @@ void display_line_eod(View *view) {
     view->page_bot_ln_no = view->ln_no;
     view->ln_no_max = view->ln_no;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ SCROLL_NEXT                                                  │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Scroll Down by n Lines
     @ingroup view_navigation
     @param view Pointer to the View structure containing the state and
@@ -1725,9 +1662,6 @@ void scroll_next(View *view, uint n) {
     }
     return;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ SCROLL_PREV                                                  │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Move the view scope n lines toward the beginning of the file.
  *  @ingroup view_navigation
     @param view Pointer to the View structure containing the state and
@@ -1877,9 +1811,6 @@ void scroll_prev(View *view, uint n) {
     }
     return;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ GET_LINE                                                     │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** __get_line
  */
 void get_line(View *view, off_t line) {
@@ -1938,9 +1869,6 @@ void get_line(View *view, off_t line) {
     view->ln_no = line;
     return;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ GO_TO_EOF                                                    │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Go to End of File
     @ingroup view_navigation
     @param view data structure
@@ -1968,9 +1896,6 @@ void go_to_eof(View *view) {
     view->cury = 0;
     page_next(view);
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ GO_TO_PERCENT                                                │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Go to Percent of File
     @ingroup view_navigation
     @param view data structure
@@ -1985,9 +1910,6 @@ void go_to_percent(View *view, uint percent) {
     pos = (percent * view->file_size) / 100;
     go_to_position(view, pos);
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ GO_TO_LINE                                                   │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Go to Specific Line
     @ingroup view_navigation
     @param view data structure
@@ -2007,9 +1929,6 @@ int go_to_line(View *view, off_t line_idx) {
     page_next(view);
     return 0;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ GO_TO_POSITION                                               │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Go to Specific File Position
     @ingroup view_navigation
     @param view data Structure
@@ -2020,9 +1939,6 @@ void go_to_position(View *view, off_t pos) {
     sync_pos(view, pos);
     page_next(view);
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ LINE_NUMBER                                                  │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get Line Number for a Given File Position
     @ingroup view_navigation
     @param view data structure
@@ -2050,9 +1966,6 @@ off_t line_number(View *view, off_t position) {
     }
     return prev_ln_no;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ INITIALIZE_LINE_TABLE                                        │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize Line Table
     @ingroup view_navigation
     @param view data structure
@@ -2072,9 +1985,6 @@ void initialize_line_table(View *view) {
     view->ln_tbl[0] = 0;
     view->ln_no = 0;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ DESTROY_LINE_TABLE                                           │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Destroy Line Table
     @ingroup view_navigation
     @param view data structure
@@ -2092,9 +2002,6 @@ void destroy_line_table(View *view) {
     view->ln_pos_max = 0;
     view->ln_no = 0;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ INCREMENT_LINE                                               │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Increment Line Index and Update Line Table
     @ingroup view_navigation
     @param view data structure
@@ -2124,9 +2031,6 @@ void increment_ln(View *view) {
     view->ln_pos_max = view->file_pos;
     view->ln_tbl[view->ln_no] = view->file_pos;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ SYNC_LN                                                      │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Synchronize Line Table with Current File Position
     @ingroup view_navigation
     @param view data Structure
@@ -2155,9 +2059,6 @@ void sync_ln(View *view, off_t ln_no) {
             break;
     }
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ SYNC_POS                                                     │
-   ╰──────────────────────────────────────────────────────────────╯*/
 void sync_pos(View *view, off_t pos) {
     int c = 0;
     // Advance view->ln_tbl[view->ln_no] to view->file_pos if necessary
@@ -2176,12 +2077,6 @@ void sync_pos(View *view, off_t pos) {
     }
     view->file_pos = view->ln_tbl[view->ln_no];
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ DISPLAY                                                      │
-   ╰──────────────────────────────────────────────────────────────╯*/
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ PAD_REFRESH                                                  │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @defgroup view_display Manage View Display
     @brief Manage the View Display
  */
@@ -2213,9 +2108,6 @@ int pad_refresh(View *view) {
 #endif
     return 0;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ FMT_LINE                                                     │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Format Line for Display
     @ingroup view_display
     @param view pointer to View structure containing line input and output
@@ -2484,9 +2376,6 @@ int fmt_line(View *view) {
         view->stripped_line_out[x] = '\0';
     return j;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ DECODE_TOKEN                                                 │
-   ╰──────────────────────────────────────────────────────────────╯*/
 // Decodes the next token at buf[0..len-1], sets *bytes_consumed, and returns CellToken
 CellToken decode_token(const char *buf, size_t len, mbstate_t *state, size_t *bytes_consumed) {
     CellToken tok = {.display = {0}, .width = 1, .is_special = false};
@@ -2552,9 +2441,6 @@ CellToken decode_token(const char *buf, size_t len, mbstate_t *state, size_t *by
     tok.is_special = (wc == 0x00A0);
     return tok;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ LOGGING                                                      │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Log Stripped Line Output
     @ingroup view_display
     @param view pointer to View structure containing stripped line output
@@ -2638,9 +2524,6 @@ void log_split_lines(View *view) {
         }
     }
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ PARSE_ANSI_STR                                               │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Parse ANSI SGR Escape Sequence
     @ingroup view_display
     @param ansi_str is the ANSI escape sequence string to parse
@@ -2828,9 +2711,6 @@ int display_prompt(View *view, char *s) {
 #endif
     return (view->curx);
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ VIEW_DISPLAY_HELP                                            │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display View Help File
     @ingroup view_display
     @param init is the current initialization data structure.
@@ -2877,9 +2757,6 @@ void view_display_help(Init *init) {
     destroy_argv(eargc, eargv);
     init->view->f_redisplay_page = true;
 }
-/* ╭──────────────────────────────────────────────────────────────╮
-   │ ENTER_FILE_SPEC                                              │
-   ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief use form to enter a file specification
     @ingroup view_engine
     @param init data structure

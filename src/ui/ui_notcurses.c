@@ -49,9 +49,6 @@ NcPlane *stdplane;
 
 void ui_plane_get_abs_yx(UiSurface *s, ss_t w, int *absy, int *absx);
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GET_BACKEND                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get the current UI backend in use.
  * @return The current UI backend as an enum value of type UiBackend.
  *
@@ -62,9 +59,6 @@ void ui_plane_get_abs_yx(UiSurface *s, ss_t w, int *absy, int *absx);
 UiBackend ui_get_backend() {
     return UI_BACKEND_NOTCURSES;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GET_CAPS                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get the capabilities of the current UI backend.
  * @param caps Pointer to a UiCaps structure to be filled with the capabilities.
  *
@@ -88,9 +82,6 @@ void ui_get_caps(UiCaps *caps) {
     caps->color_pairs = UI_PAIRS;
     caps->pad_relative_yx = true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_INIT                                                      │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize the UI runtime with the specified configuration and SIO.
  * @param cfg Pointer to a UiConfig structure containing configuration options.
  * @param sio Pointer to a SIO structure for input/output operations.
@@ -220,9 +211,6 @@ UiRuntime *ui_init(const UiConfig *cfg, SIO *sio) {
     stdsfc = calloc(1, sizeof(*stdsfc));
     return ui;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SURFACE_NEW                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Create a new UI surface with the specified parameters.
  * @param w The index of the surface to create.
  * @param parent Pointer to the parent UiSurface, or NULL for no parent.
@@ -294,9 +282,6 @@ UiSurface *ui_surface_new(ss_t w, UiSurface *parent, ss_t p, uint lines, uint co
     }
     return s;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SURFACE_BOX                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Create a new UI surface with a border box and optional title.
  * @param parent Pointer to the parent UiSurface, or NULL for no parent.
  * @param p The index of the parent plane to attach to.
@@ -353,9 +338,6 @@ UiSurface *ui_surface_box(UiSurface *parent, ss_t p, uint lines, uint cols, uint
     ui_render();
     return s;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ FAST_EXIT                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
  * @brief Exit the UI application quickly, cleaning up resources.
  * @param s Pointer to the UiSurface to be cleaned up before exiting.
@@ -366,9 +348,6 @@ void fast_exit(UiSurface *s) {
     ui_shutdown();
     exit(EXIT_SUCCESS);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SURFACE_ADDPAD                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Add padding to an existing UI surface.
  * @param s Pointer to the UiSurface to which padding will be added.
  * @param w The index of the new padded surface.
@@ -412,9 +391,6 @@ int ui_surface_addpad(UiSurface *s, ss_t pad, ss_t win, uint lines, uint cols, u
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SURFACE_ADDWIN                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Add a new window to an existing UI surface.
  * @param s Pointer to the UiSurface to which the window will be added.
  * @param w The index of the new window.
@@ -453,9 +429,6 @@ int ui_surface_addwin(UiSurface *s, ss_t w, ss_t p, uint lines, uint cols, uint 
     ui_log(level, "ncplane_create(lines=%d, cols=%d, begy=%d, begx=%d) success", lines, cols, y, x);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_ENDWIN                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Destroy a UI surface and free its resources.
  * @param s Pointer to the UiSurface to be destroyed.
  *
@@ -466,9 +439,6 @@ int ui_surface_addwin(UiSurface *s, ss_t w, ss_t p, uint lines, uint cols, uint 
 void ui_endwin() {
     // ui_shutdown();
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SHUTDOWN                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Shutdown the UI runtime and free all associated resources.
  *
  * This function shuts down the UI runtime by destroying all surfaces, freeing
@@ -528,9 +498,6 @@ void ui_shutdown() {
         }
     }
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SURFACE_DESTROY                                           │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Destroy a UI surface and free its resources.
  * @param s Pointer to the UiSurface to be destroyed.
  *
@@ -559,9 +526,6 @@ void ui_surface_destroy(UiSurface *s) {
         s = NULL;
     }
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SURFACE_MOVE                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Move a UI surface to a new position on the screen.
  * @param s Pointer to the UiSurface to be moved.
  * @param w The index of the window within the surface to move.
@@ -583,9 +547,6 @@ int ui_surface_move(UiSurface *s, ss_t w, uint y, uint x) {
         return ncplane_move_yx(s->mplane[w], y, x) == 0 ? 0 : -1;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SURFACE_RESIZE                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Resize a UI surface to new dimensions.
  * @param s Pointer to the UiSurface to be resized.
  * @param w The index of the window within the surface to resize.
@@ -604,9 +565,6 @@ int ui_surface_resize(UiSurface *s, ss_t w, uint lines, uint cols) {
                ? 0
                : -1;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_CLEAR                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Clear the contents of the standard plane.
  * @return 0 on success, -1 on failure.
  *
@@ -619,9 +577,6 @@ int ui_clear() {
     ncplane_erase_region(stdplane, 0, 0, 0, 0);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_ERASE                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Clear the contents of the specified window within a UI surface.
  * @param s Pointer to the UiSurface containing the window to clear.
  * @param w The index of the window to clear.
@@ -637,9 +592,6 @@ int ui_erase() {
     ncplane_erase_region(stdplane, 0, 0, 0, 0);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WERASE                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Clear the contents of the specified window within a UI surface.
  * @param s Pointer to the UiSurface containing the window to clear.
  * @param w The index of the window to clear.
@@ -655,9 +607,6 @@ int ui_werase(UiSurface *s, ss_t w) {
     ncplane_erase_region(s->mplane[w], 0, 0, 0, 0);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WCLEAR                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Clear the contents of the specified window within a UI surface.
  * @param s Pointer to the UiSurface containing the window to clear.
  * @param w The index of the window to clear.
@@ -673,10 +622,8 @@ int ui_wclear(UiSurface *s, ss_t w) {
     ncplane_erase_region(s->mplane[w], 0, 0, 0, 0);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_TOP_SURFACE                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Move the specified window within a UI surface to the top of the z-order.
+/** @brief Move the specified window within a UI surface to the top of the
+ * z-order.
  * @param s Pointer to the UiSurface containing the window to move.
  * @param w The index of the window to move to the top.
  * @return 0 on success, -1 on failure.
@@ -691,9 +638,6 @@ int ui_top_surface(UiSurface *s, ss_t w) {
     ncplane_move_top(s->mplane[w]);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SURFACE_SHOW                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Show the specified window within a UI surface.
  * @param s Pointer to the UiSurface containing the window to show.
  * @param w The index of the window to show.
@@ -712,9 +656,6 @@ int ui_surface_show(UiSurface *s, ss_t w) {
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SURFACE_HIDE                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Hide the specified window within a UI surface.
  * @param s Pointer to the UiSurface containing the window to hide.
  * @param w The index of the window to hide.
@@ -734,10 +675,8 @@ int ui_surface_hide(UiSurface *s, ss_t w) {
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WMOVE                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Move the cursor to the specified position within a window of a UI surface.
+/** @brief Move the cursor to the specified position within a window of a UI
+ * surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @param y The y-coordinate for the new cursor position.
@@ -754,10 +693,8 @@ int ui_wmove(UiSurface *s, ss_t w, uint y, uint x) {
         return -1;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_CURSOR_MOVE                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Move the cursor to the specified position within a window of a UI surface.
+/** @brief Move the cursor to the specified position within a window of a UI
+ * surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @param y The y-coordinate for the new cursor position.
@@ -774,9 +711,6 @@ int ui_cursor_move(UiSurface *s, ss_t w, uint y, uint x) {
         return -1;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_CURSOR_YX                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get the current cursor position within a window of a UI surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
@@ -789,9 +723,6 @@ int ui_cursor_move(UiSurface *s, ss_t w, uint y, uint x) {
 void ui_cursor_yx(int *y, int *x) {
     notcurses_cursor_yx(ui->nc, y, x);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_ABS_YX                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get the absolute cursor position within a window of a UI surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
@@ -806,16 +737,19 @@ void ui_abs_yx(UiSurface *s, ss_t w, int *y, int *x) {
         return;
     ncplane_abs_yx(s->mplane[w], y, x);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_PLANE_GET_ABS_YX                                          │
-  ╰──────────────────────────────────────────────────────────────╯*/
+/** @brief Get the absolute position of a plane within a UI surface.
+ * @param s Pointer to the UiSurface containing the plane.
+ * @param w The index of the plane within the surface.
+ * @param absy Pointer to an integer to store the absolute y-coordinate of the plane.
+ * @param absx Pointer to an integer to store the absolute x-coordinate of the plane.
+ *
+ * This function retrieves the absolute position of a plane within a UI surface.
+ * If the surface or plane is not initialized, it does nothing.
+ */
 void ui_plane_get_abs_yx(UiSurface *s, ss_t w, int *absy, int *absx) {
     ncplane_translate(s->mplane[w], NULL, absy, absx);
     return;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GETYX                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get the current cursor position within a window of a UI surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
@@ -830,9 +764,6 @@ void ui_getyx(UiSurface *s, ss_t w, uint *y, uint *x) {
         return;
     ncplane_cursor_yx(s->mplane[w], y, x);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GETMAXYX                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get the maximum dimensions of a window within a UI surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
@@ -847,10 +778,8 @@ void ui_getmaxyx(UiSurface *s, ss_t w, uint *y, uint *x) {
         return;
     ncplane_dim_yx(s->mplane[w], y, x);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GETMAXY                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Get the maximum number of lines (rows) of a window within a UI surface.
+/** @brief Get the maximum number of lines (rows) of a window within a UI
+ * surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @return The maximum number of lines (rows) of the window, or -1 on failure.
@@ -866,9 +795,6 @@ int ui_getmaxy(UiSurface *s, ss_t w) {
     ncplane_dim_yx(s->mplane[w], &y, &x);
     return y;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GET_MAXX                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get the maximum number of columns of a window within a UI surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
@@ -884,10 +810,8 @@ int ui_getmaxx(UiSurface *s, ss_t w) {
     ncplane_dim_yx(s->mplane[w], &y, &x);
     return x;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_WSCRL                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Scroll the contents of the specified window up or down by the specified
+/** @brief Scroll the contents of the specified window up or down by the
+ * specified
  * number of lines.
  * @param s The surface containing the window to scroll.
  * @param w The index of the window to scroll.
@@ -939,10 +863,8 @@ int ui_wscrl(UiSurface *s, ss_t w, int r) {
     return 0;
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SCROLLOK                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Enable or disable scrolling for the specified window within a UI surface.
+/** @brief Enable or disable scrolling for the specified window within a UI
+ * surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @param enable True to enable scrolling, false to disable scrolling.
@@ -957,10 +879,8 @@ int ui_scrollok(UiSurface *s, ss_t w, bool enable) {
     ncplane_set_scrolling(s->mplane[w], enable);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_IDCOK                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Enable or disable the keypad for the specified window within a UI surface.
+/** @brief Enable or disable the keypad for the specified window within a UI
+ * surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @param enable True to enable the keypad, false to disable the keypad.
@@ -974,10 +894,8 @@ int ui_idcok(UiSurface *s, ss_t w, bool enable) {
     (void)enable;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_IDLOK                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Enable or disable the use of the keypad for the specified window within a UI surface.
+/** @brief Enable or disable the use of the keypad for the specified window
+ * within a UI surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @param enable True to enable the use of the keypad, false to disable it.
@@ -985,19 +903,14 @@ int ui_idcok(UiSurface *s, ss_t w, bool enable) {
  *
  * This function does nothing.
  */
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_IDLOK                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 int ui_idlok(UiSurface *s, ss_t w, bool enable) {
     (void)s;
     (void)w;
     (void)enable;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SETSCRREG                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Set the scrolling region for the specified window within a UI surface.
+/** @brief Set the scrolling region for the specified window within a UI
+ * surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @param top The top line of the scrolling region.
@@ -1013,10 +926,8 @@ int ui_setscrreg(UiSurface *s, ss_t w, uint top, uint bottom) {
     (void)bottom;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_KEYPAD                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Enable or disable the keypad for the specified window within a UI surface.
+/** @brief Enable or disable the keypad for the specified window within a UI
+ * surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @param enable True to enable the keypad, false to disable it.
@@ -1030,9 +941,6 @@ int ui_keypad(UiSurface *s, ss_t w, bool enable) {
     (void)enable;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GET_SCREEN_SIZE                                           │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get the current screen size in lines and columns.
  * @param lines Pointer to an unsigned integer to store the number of lines (rows).
  * @param cols Pointer to an unsigned integer to store the number of columns.
@@ -1052,9 +960,6 @@ void ui_get_screen_size(uint *lines, uint *cols) {
         *cols = ui->cols;
     ui_log(INFO, "ui_get_screen_size(lines=%u, cols=%u)", *lines, *cols);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_UPDATE_PANEL                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Update the panels and render the UI.
  *
  * This function updates the panels and renders the UI.
@@ -1066,10 +971,8 @@ void ui_update_panels() {
     ui_log(INFO, "notcurses_render(ui->nc)");
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_PLANE_CPY                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Copy a rectangular region from the source plane to the destination plane.
+/** @brief Copy a rectangular region from the source plane to the destination
+ * plane.
  * @param dst Pointer to the destination NcPlane.
  * @param src Pointer to the source NcPlane.
  * @param dst_y The starting y-coordinate in the destination plane.
@@ -1099,9 +1002,6 @@ int ui_plane_cpy(NcPlane *dst, NcPlane *src, int dst_y, int dst_x, int src_y, in
     return 0;
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_RENDER                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Render the UI.
  *
  * This function renders the UI.
@@ -1112,9 +1012,6 @@ void ui_render() {
     notcurses_render(ui->nc);
     ui_log(INFO, "notcurses_render(ui->nc)");
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_PREFRESH                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Refresh the specified window within a UI surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
@@ -1150,9 +1047,6 @@ int ui_prefresh(UiSurface *s, ss_t w, int pminrow, int pmincol, int sminrow, int
     ui_log(INFO, "notcurses_render(ui->nc)");
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SUSPEND                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Suspend the UI and leave the alternate screen.
  *
  * This function suspends the UI and leaves the alternate screen.
@@ -1168,9 +1062,6 @@ int ui_suspend() {
     notcurses_leave_alternate_screen(ui->nc);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_RESUME                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Resume the UI and enter the alternate screen.
  *
  * This function resumes the UI and enters the alternate screen.
@@ -1187,9 +1078,6 @@ int ui_resume() {
     notcurses_render(ui->nc);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DEF_PROG_MODE                                             │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Set the terminal to its default program mode.
  *
  * This function sets the terminal to its default program mode.
@@ -1200,9 +1088,6 @@ int ui_resume() {
 void ui_def_prog_mode() {
     return;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_CURS_SET                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Enable or disable the cursor visibility.
  * @param visible True to enable the cursor, false to disable it.
  * @return 0 on success, -1 on failure.
@@ -1226,10 +1111,8 @@ int ui_curs_set(int visible) {
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_CURSOR_ENABLE_YX                                          │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Enable or disable the cursor at a specific position on the surface and plane specified.
+/** @brief Enable or disable the cursor at a specific position on the surface
+ * and plane specified.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @param y The y-coordinate for the cursor position.
@@ -1257,10 +1140,8 @@ int ui_cursor_enable_yx(UiSurface *s, ss_t w, uint y, uint x, bool visible) {
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_CURSOR_ENABLE                                             │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Enable or disable the cursor at the current position on the surface and plane specified.
+/** @brief Enable or disable the cursor at the current position on the surface
+ * and plane specified.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @param visible True to enable the cursor, false to disable it.
@@ -1287,9 +1168,6 @@ int ui_cursor_enable(UiSurface *s, ss_t w, bool visible) {
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_BKGD                                                      │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Set the background cell for the specified window within a UI surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
@@ -1311,10 +1189,8 @@ int ui_bkgd(UiSurface *s, ss_t w, const UiCell *cell) {
     s->meta[w].bkgd_cell = *cell;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_BKGDSET                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Set the background cell for the specified window within a UI surface without changing the base character.
+/** @brief Set the background cell for the specified window within a UI surface
+ * without changing the base character.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @param cell Pointer to the UiCell representing the background cell.
@@ -1335,10 +1211,8 @@ int ui_bkgdset(UiSurface *s, ss_t w, const UiCell *cell) {
     //                  cell->stylemask, cell->channels);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_BKGRND                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Set the background cell for the specified window within a UI surface without changing the base character.
+/** @brief Set the background cell for the specified window within a UI surface
+ * without changing the base character.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @param cell Pointer to the UiCell representing the background cell.
@@ -1358,10 +1232,8 @@ int ui_bkgrnd(UiSurface *s, ss_t w, const UiCell *cell) {
                      cell->stylemask, cell->channels);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_BKGRNDSET                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Set the background cell for the specified window within a UI surface without changing the base character.
+/** @brief Set the background cell for the specified window within a UI surface
+ * without changing the base character.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @param cell Pointer to the UiCell representing the background cell.
@@ -1381,10 +1253,8 @@ int ui_bkgrndset(UiSurface *s, ss_t w, const UiCell *cell) {
                      cell->stylemask, cell->channels);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GET_NCCELL                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Get the properties of a cell at the current cursor position in a window of a UI surface.
+/** @brief Get the properties of a cell at the current cursor position in a
+ * window of a UI surface.
  * @param sfc Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @param cell Pointer to a UiCell structure to store the cell properties.
@@ -1431,10 +1301,8 @@ int ui_get_nccell(
     *pair = ui_add_pair(fg, bg);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SET_NCCELL                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Set the properties of a cell at the current cursor position in a window of a UI surface.
+/** @brief Set the properties of a cell at the current cursor position in a
+ * window of a UI surface.
  * @param sfc Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @param cell Pointer to a UiCell structure representing the cell properties to set.
@@ -1471,10 +1339,8 @@ int ui_set_nccell(
     nccell_load_egc32(sfc->mplane[w], cell, gc.u32);
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_CELL_FROM_UCP                                             │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Create a UiCell from a Unicode codepoint and specified foreground and background colors.
+/** @brief Create a UiCell from a Unicode codepoint and specified foreground and
+ * background colors.
  * @param ucp Pointer to a wide character string representing the Unicode codepoint.
  * @param fg Pointer to a 32-bit unsigned integer representing the foreground color.
  * @param bg Pointer to a 32-bit unsigned integer representing the background color.
@@ -1502,9 +1368,6 @@ UiCell ui_cell_from_ucp(const wchar_t *ucp, const uint32_t *fg, const uint32_t *
     chan->b_a = chan->f_a = 0x40;
     return cell;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_COLOR_FROM_RGB                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Convert an RGB color to a color index in the UI color palette.
  * @param rgb Pointer to an RGB structure representing the color to convert.
  * @return The color index corresponding to the RGB color, or -1 if the color cannot be added.
@@ -1557,9 +1420,6 @@ uint ui_color_from_rgb(RGB *rgb) {
     }
     return (int)best_idx;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_ADD_PAIR                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Add a new color pair to the UI color pair palette.
  * @param fg The foreground color index for the new color pair.
  * @param bg The background color index for the new color pair.
@@ -1594,10 +1454,8 @@ uint ui_add_pair(uint fg, uint bg) {
     }
     return i;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GET_PAIR                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Get the foreground and background color indices for a given color pair index.
+/** @brief Get the foreground and background color indices for a given color
+ * pair index.
  * @param pair The color pair index.
  * @param fg Pointer to store the foreground color index.
  * @param bg Pointer to store the background color index.
@@ -1608,10 +1466,8 @@ int ui_get_pair(uint16_t pair, uint *fg, uint *bg) {
     *bg = ui_pair[pair].bg;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_GET_CHANNELS_FROM_PAIR                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Get the combined foreground and background color channels for a given color pair index.
+/** @brief Get the combined foreground and background color channels for a given
+ * color pair index.
  * @param pair The color pair index.
  * @return A 64-bit unsigned integer representing the combined foreground and background color channels.
  *
@@ -1641,9 +1497,6 @@ uint64_t ui_get_channels_from_pair(uint16_t pair) {
     ui_channels.b_b = ui_color[bg].b;
     return ui_channels.fb;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_INIT_COLOR_HEX                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize a color from a hexadecimal string representation.
  * @param s A string representing the color in hexadecimal format (e.g., "#RRGGBB").
  * @return The index of the initialized color in the UI color palette, or 0 if the color cannot be added.
@@ -1678,9 +1531,6 @@ uint ui_init_color_hex(char *s) {
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_HEX_TO_RGB                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Convert a hexadecimal color string to an RGB structure.
  * @param s A string representing the color in hexadecimal format (e.g., "#RRGGBB").
  * @return An RGB structure containing the red, green, and blue components of the color.
@@ -1694,9 +1544,6 @@ RGB ui_hex_to_rgb(char *s) {
     sscanf(s, "#%02hhX%02hhX%02hhX", &rgb.r, &rgb.g, &rgb.b);
     return rgb;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_COLOR_CONTENT                                             │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get the RGB components of a color from the UI color palette.
  * @param color The index of the color in the UI color palette.
  * @param r Pointer to store the red component of the color.
@@ -1717,10 +1564,8 @@ int ui_color_content(uint16_t color, uint8_t *r, uint8_t *g, uint8_t *b) {
     *b = ui_color[color].b;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_INIT_COLOR                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Initialize a color in the UI color palette with specified RGB components.
+/** @brief Initialize a color in the UI color palette with specified RGB
+ * components.
  * @param color The index of the color to initialize in the UI color palette.
  * @param r The red component of the color (0-255).
  * @param g The green component of the color (0-255).
@@ -1740,10 +1585,8 @@ int ui_init_color(uint16_t color, uint8_t r, uint8_t g, uint8_t b) {
     ui_color[color].b = b;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_PAIR_CONTENT                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Get the foreground and background color indices for a given color pair index.
+/** @brief Get the foreground and background color indices for a given color
+ * pair index.
  * @param pair The color pair index.
  * @param fg Pointer to store the foreground color index.
  * @param bg Pointer to store the background color index.
@@ -1762,10 +1605,8 @@ int ui_pair_content(uint16_t pair, uint *fg, uint *bg) {
     *bg = (_bg < 0) ? CLR_NT_BG : (uint)_bg;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_INIT_PAIR                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Initialize a color pair in the UI color pair palette with specified foreground and background colors.
+/** @brief Initialize a color pair in the UI color pair palette with specified
+ * foreground and background colors.
  * @param pair The index of the color pair to initialize in the UI color pair palette.
  * @param fg The foreground color index for the color pair.
  * @param bg The background color index for the color pair.
@@ -1784,9 +1625,6 @@ int ui_init_pair(uint16_t pair, uint fg, uint bg) {
     ui_pair[pair].bg = bg;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_CHG_COLOR                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Change the color at a specified index in the UI color palette.
  * @param color_idx The index of the color to change in the UI color palette.
  * @param color Pointer to a 32-bit unsigned integer representing the new color value.
@@ -1813,9 +1651,6 @@ int ui_chg_color(uint16_t color_idx, uint32_t *color) {
     ui_color[color_idx].b = rgb.b;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_NOTCURSES_GET_NC                                          │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get the pointer to the Notcurses context associated with the UI.
  * @return A pointer to the Notcurses context, or NULL if the UI is not initialized.
  *
@@ -1827,10 +1662,8 @@ struct notcurses *ui_notcurses_get_nc() {
         return NULL;
     return ui->nc;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_NOTCURSES_SURFACE_GET_PLANE                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/** @brief Get the pointer to the NcPlane associated with a specific window in a UI surface.
+/** @brief Get the pointer to the NcPlane associated with a specific window in a
+ * UI surface.
  * @param s Pointer to the UiSurface containing the window.
  * @param w The index of the window within the surface.
  * @return A pointer to the NcPlane associated with the specified window, or NULL if the surface is not initialized.
@@ -1844,9 +1677,6 @@ NcPlane *ui_notcurses_surface_get_plane(const UiSurface *s, ss_t w) {
         return NULL;
     return s->mplane[w];
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MBSTR_TO_CELLSTR                                          │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** This function converts a multibyte string to an array of UiCell structures.
     @param sfc Pointer to the UiSurface containing the window.
     @param w The index of the window within the surface.

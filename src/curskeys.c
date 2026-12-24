@@ -33,9 +33,6 @@ int ncurses_input(UiSurface *s, uint w);
 #include "ui_notcurses_internal.h"
 int notcurses_input(UiSurface *s, uint w);
 #endif
-/*╭──────────────────────────────────────────────────────────────╮
-  │ POPUP_CKEYS                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Display Curses Keys
     Responds to curses keys and mouse events, displaying the key code and
     description.
@@ -73,9 +70,6 @@ int popup_ckeys() {
 }
 
 #ifdef NCURSES_UI
-/*╭──────────────────────────────────────────────────────────────╮
-  │ NCURSES_INPUT                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 int ncurses_input(UiSurface *sfc, uint w) {
     (void)w;
     char kstr[KSTRLEN];
@@ -611,9 +605,6 @@ int ncurses_input(UiSurface *sfc, uint w) {
     }
     return 0;
 #else
-/*╭──────────────────────────────────────────────────────────────╮
-  │ NOTCURSES_INPUT                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 int notcurses_input(UiSurface *sfc, uint w) {
     char kstr[KSTRLEN];
     int c = '\0';

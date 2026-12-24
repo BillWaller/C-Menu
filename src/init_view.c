@@ -29,9 +29,6 @@ void view_boxwin_resize(Init *);
 
 ViewStack view_stack;
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ INIT_VIEW_FULL_SCREEN                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize C-Menu View in full screen mode.
     @ingroup init_view
    @param init Pointer to the Init structure containing view settings.
@@ -50,15 +47,9 @@ int init_view_full_screen(Init *init) {
     View *view = init->view;
     view->f_full_screen = true;
     view_calc_full_screen_dimensions(init);
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ 1. WIN                                                       │
-      ╰──────────────────────────────────────────────────────────────╯*/
     view->sfc = ui_surface_new(WIN, nullptr, 0, view->lines, view->cols, 0, 0);
     ui_bkgd(view->sfc, WIN, &cell_nt);
     ui_werase(view->sfc, WIN);
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ 2. LNNO                                                      │
-      ╰──────────────────────────────────────────────────────────────╯*/
     if (view->f_ln) {
         ui_surface_addwin(view->sfc, LNNO, WIN, view->scroll_lines, view->ln_win_cols, 0, 0);
         ui_bkgd(view->sfc, LNNO, &cell_ln);
@@ -66,18 +57,12 @@ int init_view_full_screen(Init *init) {
         ui_scrollok(view->sfc, LNNO, true);
         ui_setscrreg(view->sfc, LNNO, 0, view->scroll_lines);
     }
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ 3. CMDLN                                                     │
-      ╰──────────────────────────────────────────────────────────────╯*/
     ui_surface_addwin(view->sfc, CMDLN, WIN, 1, view->cols, view->scroll_lines, 0);
     ui_bkgd(view->sfc, CMDLN, &cell_nt);
     ui_keypad(view->sfc, CMDLN, true);
     ui_idlok(view->sfc, CMDLN, false);
     ui_idcok(view->sfc, CMDLN, false);
     ui_scrollok(view->sfc, CMDLN, false);
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ 4. PAD                                                       │
-      ╰──────────────────────────────────────────────────────────────╯*/
     ui_surface_addpad(view->sfc, PAD, WIN, view->lines - 1, PAD_COLS - 1, 0, view->ln_win_cols + 1, false);
     // ui_scrollok(view->sfc, PAD, true);
     // ui_setscrreg(view->sfc, PAD, 0, view->scroll_lines);
@@ -93,9 +78,6 @@ int init_view_full_screen(Init *init) {
     return 0;
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ VIEW_FULL_SCREEN_RESIZE                                      │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Resize the full screen view and its components.
     @ingroup window_support
     @param init Pointer to the Init structure containing view settings.
@@ -113,9 +95,6 @@ void view_full_screen_resize(Init *init) {
     ui_render();
     init_view_full_screen(init);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ VIEW_CALC_FULL_SCREEN_DIMENSIONS                             │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Calculate the dimensions for full screen mode.
     @ingroup init_view
     @details This function calculates the dimensions for the full screen mode of
@@ -153,9 +132,6 @@ void view_calc_full_screen_dimensions(Init *init) {
     view->page_bot_ln_no = view->ln_no;
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ INIT_VIEW_BOXWIN                                             │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize the C-Menu View in box window mode.
     @ingroup init_view
     @param init Pointer to the Init structure containing view settings.
@@ -168,9 +144,6 @@ int init_view_boxwin(Init *init) {
     View *view = init->view;
     view->f_full_screen = false;
     view_calc_boxwin_dimensions(init);
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ 1. BOX                                                       │
-      ╰──────────────────────────────────────────────────────────────╯*/
     view->sfc = ui_surface_box(NULL, BOX, view->lines + 2, view->cols + 2, view->begy, view->begx, NULL);
 #ifdef DEBUG_Z_STACK
     ui_bkgd(view->sfc, BOX, &cell_magenta_bg);
@@ -180,9 +153,6 @@ int init_view_boxwin(Init *init) {
 #ifdef DEBUG_IMMED_UI
     ui_render();
 #endif
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ 2. WIN                                                       │
-      ╰──────────────────────────────────────────────────────────────╯*/
     ui_surface_addwin(view->sfc, WIN, BOX, view->lines, view->cols, 1, 1);
     ui_bkgd(view->sfc, WIN, &cell_nt);
     ui_werase(view->sfc, WIN);
@@ -193,9 +163,6 @@ int init_view_boxwin(Init *init) {
 #ifdef DEBUG_IMMED_UI
     ui_render();
 #endif
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ 3. LNNO                                                      │
-      ╰──────────────────────────────────────────────────────────────╯*/
     if (view->f_ln) {
         ui_surface_addwin(view->sfc, LNNO, WIN, view->lines - 1, view->ln_win_cols, 0, 0);
         ui_bkgd(view->sfc, LNNO, &cell_ln);
@@ -211,9 +178,6 @@ int init_view_boxwin(Init *init) {
         ui_render();
 #endif
     }
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ 4. CMDLN                                                     │
-      ╰──────────────────────────────────────────────────────────────╯*/
     ui_surface_addwin(view->sfc, CMDLN, WIN, 1, view->cols, view->lines - 1, 0);
     ui_bkgd(view->sfc, CMDLN, &cell_nt);
     ui_keypad(view->sfc, CMDLN, true);
@@ -228,9 +192,6 @@ int init_view_boxwin(Init *init) {
 #ifdef DEBUG_IMMED_UI
     ui_render();
 #endif
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ 5. PAD                                                       │
-      ╰──────────────────────────────────────────────────────────────╯*/
     ui_surface_addpad(view->sfc, PAD, WIN, view->lines - 1, PAD_COLS - 1, 0, view->ln_win_cols + 1, true);
     ui_bkgd(view->sfc, PAD, &cell_nt);
     UiCaps caps;
@@ -253,9 +214,6 @@ int init_view_boxwin(Init *init) {
     ui_mousemask(0);
     return (0);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ VIEW_BOXWIN_RESIE                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Resize the current window and its box
     @ingroup window_support
     @param init Pointer to the Init structure containing view settings.
@@ -269,9 +227,6 @@ void view_boxwin_resize(Init *init) {
     ui_border_title(init->view->sfc, BOX, init->view->title);
     // initialize_line_table(init->view);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ VIEW_CALC_BOXWIN_DIMENSIONS                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Calculate the dimensions and position of the box window for C-Menu
    View.
     @ingroup init_view
@@ -357,9 +312,6 @@ void view_calc_boxwin_dimensions(Init *init) {
 
 #endif
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ VIEW_INIT_INPUT                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Initialize the input for the C-Menu View.
     @ingroup init_view
     @param init Pointer to the Init structure containing view settings.
@@ -466,9 +418,6 @@ int view_init_input(Init *init, char *file_name) {
         pfds = calloc(nfds, sizeof(struct pollfd));
         pfds[0].fd = view->in_fd;
         pfds[0].events = POLLIN;
-        /*╭──────────────────────────────────────────────────────────────╮
-          │ CREATE TEMPORARY FILE                                        │
-          ╰──────────────────────────────────────────────────────────────╯*/
         view->tmp_fd = memfd_create(_("view_input"), MFD_CLOEXEC);
         if (view->in_fd < 0 || errno != 0) {
             ssnprintf(em0, MAXLEN - 1, "memfd_create failed\n");
@@ -482,9 +431,6 @@ int view_init_input(Init *init, char *file_name) {
         ui_flush_input();
         ssize_t bytes_read = 0;
         ssize_t cum_bytes_read = 0;
-        /*╭──────────────────────────────────────────────────────────────╮
-          │ READ INPUT, WRITE TMP                                        │
-          ╰──────────────────────────────────────────────────────────────╯*/
         while (1) {
             int ready = poll(pfds, nfds, -1);
             if (ready == -1) {
@@ -548,9 +494,6 @@ int view_init_input(Init *init, char *file_name) {
         free(pfds);
         view->in_fd = view->tmp_fd;
     }
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ ALLOCATE BUFFER                                              │
-      ╰──────────────────────────────────────────────────────────────╯*/
     view->buf =
         mmap(nullptr, view->file_size, PROT_READ, MAP_PRIVATE, view->in_fd, 0);
     if (view->buf == MAP_FAILED) {

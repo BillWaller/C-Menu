@@ -139,9 +139,6 @@ char const colors_text[][10] = {
     _("white"), _("orange"), _("bg"), _("abg"), _("bblack"), _("bred"), _("bgreen"),
     _("byellow"), _("bblue"), _("bcyan"), _("bmagenta"), _("bwhite"), _("borange"), ""};
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STANDARD UiCells                                             │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** UiCells for standard UI elements
     @brief Standard UiCells for various UI elements
     @details These UiCells are used throughout the UI to represent standard
@@ -190,9 +187,6 @@ UiCell cell_cyan_bg;
 UiCell cell_magenta_bg;
 UiCell cell_white_bg;
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STANDARD Color Pairs                                         │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** Color pairs for standard UI elements
     @brief Standard color pairs for various UI elements
     @details These color pairs are used throughout the UI to represent standard
@@ -222,9 +216,6 @@ ushort cp_cyan;      /**< cyan */
 ushort cp_magenta;   /**< magenta */
 ushort cp_white;     /**< white */
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STANDARD VGA Colors                                          │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** STDRGB
     @brief Standard RGB values for VGA colors
     @details This array contains the standard RGB values for the 16 VGA colors.
@@ -250,9 +241,6 @@ STDRGB std_color[] = {
     {255, 255, 255}};
 
 bool ui_init_clr_palette(SIO *sio);
-/*╭──────────────────────────────────────────────────────────────╮
-  │ INITIALIZATION                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_initialize_sio
     @brief Initialize the SIO structure and set up color pairs and UiCells
     @ingroup window_support
@@ -271,9 +259,6 @@ void ui_initialize_sio(SIO *sio) {
     BLUE_GAMMA = sio->blue_gamma;
     GRAY_GAMMA = sio->gray_gamma;
     ui_init_clr_palette(sio);
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ INITIALIZE STANDARDIZED COLOR PAIRS                          │
-      ╰──────────────────────────────────────────────────────────────╯*/
     cp_default = ui_add_pair(CLR_NT_FG, CLR_NT_BG);
     cp_fill_char = ui_add_pair(CLR_FILL_CHAR_FG, CLR_FILL_CHAR_BG);
     cp_brackets = ui_add_pair(CLR_BRACKETS_FG, CLR_BRACKETS_BG);
@@ -295,9 +280,6 @@ void ui_initialize_sio(SIO *sio) {
     cp_cyan = ui_add_pair(CLR_FG, CLR_CYAN);
     cp_magenta = ui_add_pair(CLR_FG, CLR_MAGENTA);
     cp_white = ui_add_pair(CLR_FG, CLR_WHITE);
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ INITIALIZE STANDARDIZED UiCells                              │
-      ╰──────────────────────────────────────────────────────────────╯*/
     cell_default = ui_cell_from_ucp(bw_sp, &sio->nt_fg, &sio->nt_bg);
     cell_fill_char = ui_cell_from_ucp(bw_sp, &sio->fill_char_fg, &sio->fill_char_bg);
     mbstate_t mbstate;
@@ -339,9 +321,6 @@ void ui_initialize_sio(SIO *sio) {
     cell_white_bg = ui_cell_from_ucp(bw_sp, &sio->black, &sio->white);
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ INITIALIZE THE UI COLOR PALETTE                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_init_clr_palette
     @brief Initialize the color palette for the UI
     @ingroup window_support
@@ -394,9 +373,6 @@ bool ui_init_clr_palette(SIO *sio) {
     ui_color_cnt = CLR_NCOLORS;
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ MBC_TO_WC                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** mbc_to_wc
     @brief Convert a multibyte character to a wide character
     @ingroup window_support
@@ -416,9 +392,6 @@ void ui_mbc_to_wc(wchar_t wc[2], const char mbc) {
         len = 1;
     }
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_MBSTR_TO_WCSTR                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_mbstr_to_wcstr
     @brief Convert a multibyte string to a wide character string
     @ingroup conversion
@@ -443,9 +416,6 @@ wchar_t *ui_mbstr_to_wcstr(const char *mb_str) {
     mbsrtowcs(wc_str, &src_ptr, wc_count + 1, &state);
     return wc_str;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_ABEND                                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_abend
     @brief Handle abnormal termination of the program
     @ingroup window_support
@@ -462,9 +432,6 @@ void ui_abend(int ec, char *s) {
     fprintf(stderr, _("\n\nABEND: %s (code: %d)\n"), s, ec);
     exit(EXIT_FAILURE);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_TRACKED_SFC_BOX                                           │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_tracked_sfc_box_com
     @brief Create a new surface with a box window
     @ingroup window_support
@@ -496,9 +463,6 @@ int ui_tracked_sfc_box(uint wlines, uint wcols, uint wbegy, uint wbegx, const ch
     ui_render();
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_TRACKED_SFC_SPLIT_BOX                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** surface_split_box_win_new
     @brief Create a new surface with a split box window
     @ingroup window_support
@@ -554,8 +518,6 @@ int ui_tracked_sfc_split_box(uint wlines, uint wcols, uint split_y, uint split_x
 #endif
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_CM_SURFACE_DESTROY                                        │ ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_cm_destroy_surface
     @brief Destroy the most recently created surface
     @ingroup window_support
@@ -568,8 +530,6 @@ int ui_cm_surface_destroy(UiSurface *sfc) {
     sfc_ptr--;
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_BORDER_DRAW                                               │ ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_border_display
     @brief Display a box around the specified window
     @ingroup window_support
@@ -577,7 +537,6 @@ int ui_cm_surface_destroy(UiSurface *sfc) {
     @param w Window identifier for the window to display the box around
     @details This function displays a border around the specified window using the standard box characters. It calculates the maximum dimensions of the window and displays the top, bottom, left, and right borders accordingly. Use this function when you want to visually separate a window from its surroundings.
  */
-
 int ui_border_display(UiSurface *sfc, ss_t w) {
     uint maxy = ui_getmaxy(sfc, w);
     uint maxx = ui_getmaxx(sfc, w);
@@ -600,9 +559,6 @@ int ui_border_display(UiSurface *sfc, ss_t w) {
 #endif
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_BORDER_YSPLIT                                             │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_border_ysplit
     @brief Display a box with a separator line around the specified window
     @ingroup window_support
@@ -626,9 +582,6 @@ int ui_border_ysplit(UiSurface *sfc, ss_t w, uint y) {
 #endif
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_BORDER_YSPLIT_TEXT                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_border_ysplit_text
     @brief Display a box with a separator line and text around the specified window
     @ingroup window_support
@@ -673,9 +626,6 @@ int ui_border_ysplit_text(UiSurface *sfc, char *text_in, uint separator_line) {
 #endif
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_BORDER_TITLE                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_border_title
     @brief Display a box with a title around the specified window
     @ingroup window_support
@@ -715,9 +665,6 @@ int ui_border_title(UiSurface *sfc, ss_t w, const char *title) {
 #endif
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_NEW_CHYRON                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** new_chyron
     @brief Create new chyron structure
     @ingroup UiChyron
@@ -745,9 +692,6 @@ UiChyron *ui_new_chyron(UiSurface *sfc, ss_t w) {
     return chyron;
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_ASSIGN_CHYRON_WIN                                         │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Assign surface and window to chyron structure
     @ingroup UiChyron
@@ -781,8 +725,6 @@ int ui_assign_chyron_win(UiChyron *chyron, UiSurface *sfc, ss_t w, char *y) {
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DESTROY_CHYRON                                            │ ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Destroy UiChyron structure
     @ingroup UiChyron
@@ -804,9 +746,6 @@ UiChyron *ui_destroy_chyron(UiChyron *chyron) {
     chyron = nullptr;
     return chyron;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ IS_SET_CHYRON_KEY                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Check if function key label is set
     @ingroup UiChyron
@@ -819,9 +758,6 @@ bool ui_is_set_chyron_key(UiChyron *chyron, uint k) {
     else
         return false;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SET_CHYRON_KEY_CB                                         │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Set chyron key with color pair (cp)
     @ingroup UiChyron
@@ -841,9 +777,6 @@ void ui_set_chyron_key_cb(UiChyron *chyron, uint k, char *s, uint kc, UiCell cel
     chyron->key[k]->active = true;
     chyron->key[k]->cell_base = cell_base;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SET_CHYRON_KEY                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** set_chyron_key
     @brief Set chyron key with default color pair (cp_nt_rev)
     @ingroup UiChyron
@@ -868,9 +801,6 @@ void ui_set_chyron_key(UiChyron *chyron, uint k, char *s, uint kc) {
     chyron->key[k]->active = true;
     chyron->key[k]->cell_base = cell_nt_rev;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_UNSET_CHYRON_KEY                                          │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Unset chyron key
     @ingroup UiChyron
@@ -880,9 +810,6 @@ void ui_set_chyron_key(UiChyron *chyron, uint k, char *s, uint kc) {
 void ui_unset_chyron_key(UiChyron *chyron, uint k) {
     chyron->key[k]->text[0] = '\0';
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_ACTIVATE_CHYRON_KEY                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
 
 /** activate chyron key
     @ingroup UiChyron
@@ -892,9 +819,6 @@ void ui_unset_chyron_key(UiChyron *chyron, uint k) {
 void ui_activate_chyron_key(UiChyron *chyron, uint k) {
     chyron->key[k]->active = true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_ACTIVATE_ALL_CHYRON_KEYS                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Deactivate chyron key
     @ingroup UiChyron
@@ -904,9 +828,6 @@ void ui_activate_all_chyron_keys(UiChyron *chyron) {
     for (int k = 0; k < CHYRON_KEYS; k++)
         chyron->key[k]->active = true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DEACTIVATE_CHYRON_KEY                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Deactivate chyron key
     @ingroup UiChyron
@@ -916,9 +837,6 @@ void ui_activate_all_chyron_keys(UiChyron *chyron) {
 void ui_deactivate_chyron_key(UiChyron *chyron, uint k) {
     chyron->key[k]->active = false;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DEACTIVATE_ALL_CHYRON_KEYS                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Deactivate all chyron keys
     @ingroup UiChyron
@@ -928,9 +846,6 @@ void ui_deactivate_all_chyron_keys(UiChyron *chyron) {
     for (int k = 0; k < CHYRON_KEYS; k++)
         chyron->key[k]->active = false;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ COMPILE_CHYRON                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
    @brief construct the chyron string from the chyron structure
     @ingroup UiChyron
@@ -982,9 +897,6 @@ void ui_compile_chyron(UiChyron *chyron) {
     ui_mbstr_to_cellstr(chyron->sfc, chyron->w, chyron->cmplx_buf, " ", &cell_base, &pos, MAXLEN - 1);
     chyron->l = end_pos;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ DISPLAY_CHYRON                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
  *   @brief Display chyron on the specified line and column of the surface
     @ingroup UiChyron
@@ -1008,9 +920,6 @@ void ui_display_chyron(UiSurface *sfc, ss_t w, UiChyron *chyron, uint line, uint
     ui_wmove(sfc, w, line, col);
     return;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ GET_CHYRON_KEY                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Get keycode from chyron
     @ingroup UiChyron
@@ -1055,9 +964,6 @@ static inline uint cube_idx(uint c) {
         return 1;
     return (c - 35) / 40; // maps 115..154->2, 155..194->3, 195..234->4, 235..255->5
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_RGB_TO_XTERM256_IDX                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Convert RGB color to XTerm 256 color index
     @ingroup color_management
@@ -1080,9 +986,6 @@ uint ui_rgb_to_xterm256_idx(RGB *rgb) {
     uint b_index = cube_idx(rgb->b);
     return 16 + (36 * r_index) + (6 * g_index) + b_index;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_XTERM256_IDX_TO_RGB                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Convert XTerm 256 color index to RGB
     @ingroup color_management
@@ -1111,9 +1014,6 @@ RGB ui_xterm256_idx_to_rgb(uint idx) {
     }
     return rgb;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_APPLY_GAMMA                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Apply gamma correction to RGB color
     @ingroup color_management
@@ -1139,12 +1039,6 @@ void ui_apply_gamma(RGB *rgb) {
     if (rgb->b != 0 && BLUE_GAMMA > 0.0f && BLUE_GAMMA != 1.0f)
         rgb->b = (int)(pow((rgb->b / 255.0f), 1.0f / BLUE_GAMMA) * 255.0f);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ ERROR HANDLING                                               │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_ANSWER_YN                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Accept a single letter answer
     @ingroup error_handling
@@ -1206,9 +1100,6 @@ int ui_answer_yn(char *msg0, char *msg1, char *msg2, char *msg3) {
     ui_destroy_chyron(chyron);
     return (cmd_key);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_TIMEOUT_PROMPT                                            │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Display a timeout prompt window or print to stderr
     @ingroup error_handling
@@ -1271,9 +1162,6 @@ int ui_timeout_prompt(char *msg0, char *msg1, uint timeout_ms, uint timeout_secs
     ui_render();
     return cmd_key;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_UPDATE_TIMEOUT_PROMPT                                     │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Update the timeout prompt with the remaining time
     @ingroup error_handling
@@ -1296,9 +1184,6 @@ int ui_update_timeout_prompt(UiSurface *sfc, ss_t w, uint timeout_ms) {
     ui_render();
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_REGISTER_READ_FD                                          │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Register an external file descriptor for polling
     @ingroup error_handling
@@ -1317,9 +1202,6 @@ void ui_register_read_fd(int fd, int token_id) {
         ssnprintf(tmp_str, MAXLEN - 1, "ui_ctx.ext_nfds = %ld", ui_ctx.ext_nfds);
     }
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_UNREGISTER_READ_FD                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Unregister an external file descriptor from polling
     @ingroup error_handling
@@ -1338,9 +1220,6 @@ void ui_unregister_read_fd(int fd) {
         }
     }
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_POLL_READ_FD                                              │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Poll for input on registered external files
     @ingroup error_handling
@@ -1356,9 +1235,6 @@ void ui_unregister_read_fd(int fd) {
 int ui_poll_read_fd(int timeout_ms) {
     if (timeout_ms <= 0)
         return 0;
-    /*╭──────────────────────────────────────────────────────────────╮
-      │ POLL FOR INPUT ON REGISTERED EXTERNAL FILES                  │
-      ╰──────────────────────────────────────────────────────────────╯*/
     int token_id = 0;
     int reg_idx;
     nfds_t nfds = 0;
@@ -1387,9 +1263,6 @@ int ui_poll_read_fd(int timeout_ms) {
     }
     return 0;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_DISPLAY_ERROR                                             │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Display an error message window or print to stderr
     @ingroup error_handling
@@ -1458,9 +1331,6 @@ int ui_display_error(char *msg0, char *msg1, char *msg2, char *msg3) {
     ui_destroy_chyron(chyron);
     return (cmd_key);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_PERROR                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Display a simple error message window or print to stderr
     @ingroup error_handling
@@ -1518,8 +1388,6 @@ int ui_perror(char *emsg_str) {
     ui_cm_surface_destroy(sfc);
     return (in_key);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_ACTION_DISPOSITION                                        │ ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Display a simple action disposition message window or print to stderr
     @ingroup error_handling
@@ -1560,12 +1428,6 @@ bool ui_action_disposition(char *title, char *action_str) {
     ui_destroy_chyron(chyron);
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ LOGGING                                                      │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_ISO_8601_TIMESTAMP                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Generate an ISO 8601 timestamp string
     @ingroup logging
@@ -1585,9 +1447,6 @@ char *ui_iso8601_timestamp(char *buf, size_t n, bool local) {
     }
     return buf;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_SUB_SURFACE_STR                                           │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Get string representation of sub-surface type
     @ingroup logging
@@ -1598,9 +1457,6 @@ const char *ui_sub_surface_str(ss_t w) {
         return _("unknown");
     return ss_n[w];
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_OPEN_LOG                                                  │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Open the log file for writing
     @ingroup logging
@@ -1634,9 +1490,6 @@ int ui_open_log() {
     ui_log(INFO, "%s:", em0);
     return ui_log_ctx.fd;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_LOG_WRITE                                                 │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Write a log message to the log file
     @ingroup logging
@@ -1694,12 +1547,6 @@ void ui_log_write(const UiLogLevel level, const char *file, const char *func, co
         perror("Failed to write atomic log record");
     }
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ FORMATTING                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UI_PARSE_ANSI                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Parse ANSI escape sequences for color and attributes
     @ingroup formatting
@@ -1833,9 +1680,6 @@ void ui_parse_ansi(char *ansi_str, attr_t *attrs, uint *cpx) {
         *cpx = ui_add_pair(fg_clr, bg_clr);
     return;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ IS_HEX_STR                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /*
     @brief Check if a string is a valid hexadecimal string
     @ingroup formatting
@@ -1858,9 +1702,6 @@ bool is_hex_str(char *str, uint len) {
         return false;
     return true;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ UNSTR_HEX_CLR                                                │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /**
     @brief Validate and copy a hexadecimal color string
     @ingroup color_management

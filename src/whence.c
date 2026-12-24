@@ -115,9 +115,6 @@ int main(int argc, char **argv) {
     exit(found);
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ WHENCE                                                       │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Find the full path of a file in the directories specified by the PATH
    environment variable
     @param file_spec_p The file specification to search for
@@ -182,9 +179,6 @@ int whence(char *file_spec_p, int flags, char *path_p) {
     }
     return found;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ NEXT_PATH                                                    │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Get the next directory path from a colon-separated list of paths
     @param dp A buffer to store the extracted directory path
     @param pp A pointer to the current position in the path string
@@ -273,9 +267,6 @@ int file_spec_parts(char *file_spec, char *file_path, char *file_name) {
     }
     return (0);
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ ABEND                                                        │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief Exit the program with an error message
     @param pgmid The name of the program
     @param rc The return code to exit with
@@ -288,9 +279,6 @@ void ABEND(char *pgmid, int rc, char *err_msg) {
     exit(EXIT_FAILURE);
 }
 
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRNZ__CPY                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief safer alternative to strncpy
     @ingroup utility_functions
     @details copies string s to d, ensuring that the total length of d does not
@@ -319,9 +307,6 @@ size_t strnz__cpy(char *d, const char *s, size_t max_len) {
     *d = '\0';
     return len;
 }
-/*╭──────────────────────────────────────────────────────────────╮
-  │ STRNZ__CAT                                                   │
-  ╰──────────────────────────────────────────────────────────────╯*/
 /** @brief safer alternative to strncat
     @ingroup utility_functions
     @param d - destination string
