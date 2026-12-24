@@ -637,21 +637,19 @@ If you contribute examples, documentation improvements, or fixes, keeping exampl
 
 ## See also
 
-- [Build](docs/BUILD.md) - build instructions and requirements
-- [API](docs/API.md) - developer-facing API documentation
-- [CHANGELOG](docs/CHANGELOG.md) - project history and notable changes
-- [User Guide](docs/C-Menu-UG.md) - end-user documentation
-- [Augmentation](docs/extras.md) - additional examples and supporting material
-- [FAQ](docs/FAQ.md) - frequently asked questions
-- [Performance](docs/Performance.md) - benchmarks and performance notes
-- [Menu](docs/menu.md) - detailed documentation for the `menu` component
-- [Form](docs/form.md) - detailed documentation for the `form` component
-- [Pick](docs/pick.md) - detailed documentation for the `pick` component
-- [View](docs/view.md) - detailed documentation for the `view` component
-- [Exercises](docs/exercises.md) - exercises to practice using C-Menu components
-- [Valgrind](docs/valgrind.md) - memory-checking notes and best practices
-- [Roadmap](docs/ROADMAP.md) - planned features and future directions'
-- [Contributing](docs/CONTRIBUTING.md) - guidelines for contributing to the project
+
+- [C-Menu Manual Page](docs/cmenu.1.md)
+- [Form Manual Page](docs/form.1.md)
+- [Pick Manual Page](docs/pick.1.md)
+- [View Manual Page](docs/view.1.md)
+- [lf Manual Page](docs/lf.1.md)
+- [rsh Manual Page](docs/rsh.1.md)
+- [timer Manual Page](docs/timer.1.md)
+- [whence Manual Page](docs/whence.1.md)
+- [UAL_UI User Guide](docs/UAL_UI_USER.md)
+- [UAL_UI_API Reference](docs/UAL_UI_API.md)
+- [C-Menu Augmentation](docs/extras.md)
+- [C-Menu FAQ](docs/FAQ.md)
 
 ## Provenance
 
