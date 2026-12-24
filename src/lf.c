@@ -2424,8 +2424,8 @@ int print_file(GlobalContext *__G, ThreadLocal *__tl) {
  * specified ISO 8601 style (local or UTC), and stores the formatted timestamp
  * in the log context's time buffer. The timestamp is enclosed in square brackets.
  *
- * @param __G Pointer to the global context containing timestamp style settings.
  * @param log_ctx Pointer to the log context where the timestamp will be stored.
+ * @param local Boolean flag indicating whether to use local time (true) or UTC (false).
  */
 void iso8601_timestamp(LogCtx *log_ctx, bool local) {
     char buf[64];

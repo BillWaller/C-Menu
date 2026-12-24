@@ -29,6 +29,27 @@
 #include <time.h>
 #include <unistd.h>
 #include <wchar.h>
+/** defgroup conversion Conversion Functions
+ * @brief Functions for converting between multibyte and wide character strings
+ */
+/** @defgroup window_support Window Supprort
+ * @brief Functions for managing UI windows and surfaces
+ */
+/** @defgroup UiChyron Chyron functions
+ * @brief Functions for managing chyron structures and their associated keys
+ */
+/** @defgroup color_management Color Management
+ * @brief Functions for managing colors and color conversions
+ */
+/** @defgroup error_handling Error Handling
+    @brief Display Error messages
+ */
+/** @defgroup logging Logging functions
+ * @brief Functions for logging messages to a log file
+ */
+/** defgroup formatting Formatting functions
+ * @brief Functions for parsing and applying ANSI escape sequences
+ */
 
 BorderWide bw;
 
@@ -229,9 +250,6 @@ STDRGB std_color[] = {
     {255, 255, 255}};
 
 bool ui_init_clr_palette(SIO *sio);
-/** @defgroup window_support Window Supprort
- * @brief Functions for managing UI windows and surfaces
- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ INITIALIZATION                                               │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -403,7 +421,7 @@ void ui_mbc_to_wc(wchar_t wc[2], const char mbc) {
   ╰──────────────────────────────────────────────────────────────╯*/
 /** ui_mbstr_to_wcstr
     @brief Convert a multibyte string to a wide character string
-    @ingroup window_support
+    @ingroup conversion
     @param mb_str Input multibyte string
     @return Pointer to the newly allocated wide character string, or nullptr on error
     @details This function converts a null-terminated multibyte string to a wide
@@ -727,9 +745,6 @@ UiChyron *ui_new_chyron(UiSurface *sfc, ss_t w) {
     return chyron;
 }
 
-/** @defgroup UiChyron Chyron functions
- * @brief Functions for managing chyron structures and their associated keys
- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_ASSIGN_CHYRON_WIN                                         │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1024,8 +1039,14 @@ int ui_get_chyron_key(UiChyron *chyron, uint x) {
     }
     return chyron->key[k]->keycode;
 }
-/** @defgroup color_management Color Management
- * @brief Functions for managing colors and color conversions
+/** @brief Convert RGB color to XTerm 256 color index
+    @ingroup color_management
+    @param rgb RGB color
+    @return XTerm 256 color index
+    @details This function converts an RGB color to the nearest XTerm 256 color
+   index. It first checks if the color is a shade of gray, and if so, it uses
+   the gray ramp. Otherwise, it calculates the nearest color in the 6x6x6 color
+   cube.
  */
 static inline uint cube_idx(uint c) {
     if (c < 48)
@@ -1071,9 +1092,6 @@ uint ui_rgb_to_xterm256_idx(RGB *rgb) {
    first checks if the index is in the standard 16 colors, then checks if it's
    in the 6x6x6 color cube, and finally checks if it's in the gray ramp. */
 RGB ui_xterm256_idx_to_rgb(uint idx) {
-    /** Convert XTerm 256 color index to RGB
-        @param idx - XTerm 256 color index
-        @return RGB struct */
     RGB rgb;
     if (idx > 255)
         idx = 255;
@@ -1124,10 +1142,6 @@ void ui_apply_gamma(RGB *rgb) {
 /*╭──────────────────────────────────────────────────────────────╮
   │ ERROR HANDLING                                               │
   ╰──────────────────────────────────────────────────────────────╯*/
-/**
- * @defgroup error_handling Error Handling
-    @brief Display Error messages
- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_ANSWER_YN                                                 │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1549,9 +1563,6 @@ bool ui_action_disposition(char *title, char *action_str) {
 /*╭──────────────────────────────────────────────────────────────╮
   │ LOGGING                                                      │
   ╰──────────────────────────────────────────────────────────────╯*/
-/** @defgroup logging Logging functions
- * @brief Functions for logging messages to a log file
- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_ISO_8601_TIMESTAMP                                        │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1686,9 +1697,6 @@ void ui_log_write(const UiLogLevel level, const char *file, const char *func, co
 /*╭──────────────────────────────────────────────────────────────╮
   │ FORMATTING                                                   │
   ╰──────────────────────────────────────────────────────────────╯*/
-/** defgroup formatting Formatting functions
- * @brief Functions for parsing and applying ANSI escape sequences
- */
 /*╭──────────────────────────────────────────────────────────────╮
   │ UI_PARSE_ANSI                                                │
   ╰──────────────────────────────────────────────────────────────╯*/
@@ -1696,7 +1704,7 @@ void ui_log_write(const UiLogLevel level, const char *file, const char *func, co
     @brief Parse ANSI escape sequences for color and attributes
     @ingroup formatting
     @param ansi_str ANSI escape sequence string
-    @param attr Pointer to attribute variable to be updated
+    @param attrs Pointer to attribute variable to be updated
     @param cpx Pointer to color pair index to be updated
     @details This function parses an ANSI escape sequence string (e.g., _("\033[31;1m"))
    and updates the provided attribute and color pair index accordingly. It handles
@@ -1853,6 +1861,12 @@ bool is_hex_str(char *str, uint len) {
 /*╭──────────────────────────────────────────────────────────────╮
   │ UNSTR_HEX_CLR                                                │
   ╰──────────────────────────────────────────────────────────────╯*/
+/**
+    @brief Validate and copy a hexadecimal color string
+    @ingroup color_management
+    @param dst Destination buffer to copy the validated string
+    @param str Input string to validate and copy
+    @return true if the input string is a valid hexadecimal color string, false otherwise */
 bool unstr_hex_clr(char *dst, char *str) {
     char *s = str;
     char *e;

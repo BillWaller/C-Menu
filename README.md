@@ -462,8 +462,8 @@ To use C-Menu as a multi-project development environment, start each new project
 ```bash
 cp -Rpdu C-Menu C-Menu-p1
 cp ~/menuapp ~/menuapp-p1
-cp C-Menu ~/menuapp-p1/src
-cp C-Menu ~/menuapp-p1/docs
+cp C-Menu/src ~/menuapp-p1/src
+cp C-Menu/docs ~/menuapp-p1/docs
 ```
 
 To use the new C-Menu-p1, change the CMENU_HOME environment variable to point to the new application directory and add ~/menuapp-p1/bin to the PATH environment variable.
