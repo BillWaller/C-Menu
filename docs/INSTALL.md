@@ -1,4 +1,4 @@
-![C-Menu Introduction](screenshots/C-Menu-Introduction.png)
+![C-Menu Installation](../screenshots/C-Menu-Introduction.png)
 
 # Installation
 
