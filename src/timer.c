@@ -1,17 +1,70 @@
 /*  timer.c
-    high resolution timer as replacement for /bin/time
+    high resolution timer as an alternative to /bin/time
     Copyright © Bill Waller 2025, 2026
     MIT License
     billxwaller@gmail.com
     7t5v3xbwlf
  */
 
-// modern replacement for /bin/time
-// /bin/time shows time in minutes, seconds, and centiseconds
-// timer currently shows time in seconds and milliseconds,
-// but may add variable precision and other information as needed
-// also shows number of voluntary and involuntary context switches
-
+// modern alternative for /bin/time, GNU time, and BSD time
+//
+// Useful standardized output without a custom format string.
+//
+// GNU time and BSD time are feature rich implementations conforming to the
+// POSIX standard for time and resource usage reporting, but their default
+// behavior is not ideal for analyzing and benchmarking modern applications.
+// time's output is somewhat difficult to read and parse, it reports time in
+// centiseconds, which is inadequate for many modern programs, and it generally
+// requires a custom format string to produce usable output.
+//
+// timer is a scaled down implementation that provides minimal, but useful
+// output for performance analysis and benchmarking. It doesn't do anything
+// that GNU and BSD time don't, but it simplifies usage by producing usable
+// output by default. Its output is easy to read and parse, it reports time in
+// milliseconds, and it shows context switches by default. The useer gets
+// repeatable, standardized output without having to remember and specify a
+// complicated custom format string. This makes timer ideal for "on-the-fly"
+// performance tuning and benchmarking modern applications. In addition, timer's
+// source code is small, and easy to read, understand, and modify, making it an
+// ideal resource, as a starting point, for developing custom timer
+// implementations.
+//
+// The following statistics are reported by GNU and BSD time and timer:
+//
+// real - elapsed (wall clock) time in seconds
+// user - time executing user instructions in seconds
+// sys  - time executing kernel instructions in seconds
+// cpu  - sum of run times for all cpus in percent
+// maxrss - maximum memory resident set size in kilobytes
+// minflt - minor page faults
+// majflt - major page faults
+// nvcsw - voluntary context switches
+// nivcsw - involuntary context switches
+//
+// The following statistics reported by /bin/time are not currently reported by
+// timer:
+//
+// - signals received
+// - socket messages sent and received
+// - swaps
+// - file system inputs and outputs
+// - average resident set size of the process
+// - average size of the process's unshared data area
+// - average size of the process's unshared stack area
+// - average size of the process's unshared text area
+// - page size
+// - command name and arguments
+// - exit status
+//
+// The following options are not currently supported by timer:
+//
+// -f format, --format=format
+// -p, --portability
+// -a, --append
+// -v, --verbose
+// -q, --quiet
+//
+//
 #define _GNU_SOURCE
 
 #include <errno.h>

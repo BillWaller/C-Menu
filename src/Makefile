@@ -74,7 +74,8 @@ else
  	BINEXES+=ui/ui_hello ui/ui_visual ui/ui_conformance_ncurses
 endif
 
-MANPAGES:=cmenu.1.gz form.1.gz pick.1.gz view.1.gz lf.1.gz rsh.1.gz whence.1.gz
+MANPAGES:=cmenu.1.gz form.1.gz pick.1.gz view.1.gz lf.1.gz rsh.1.gz \
+		  timer.1.gz whence.1.gz
 
 OTHER:=CMenu.conf
 
@@ -265,28 +266,32 @@ CMenu.conf:
 	echo $(INSTALL_LIB_DIR) >CMenu.conf
 
 cmenu.1.gz:	../docs/cmenu.md
-	pandoc -f markdown-smart -standalone --to man ../docs/cmenu.md -o cmenu.1
+	pandoc -f markdown-smart -standalone --to man ../docs/cmenu.1.md -o cmenu.1
 	gzip -f cmenu.1
 
 lf.1.gz:	../docs/lf.1.md
 	pandoc -f markdown-smart -standalone --to man ../docs/lf.1.md -o lf.1
 	gzip -f lf.1
 
-rsh.1.gz:	../docs/rsh.md
-	pandoc -f markdown-smart -standalone --to man ../docs/rsh.md -o rsh.1
+rsh.1.gz:	../docs/rsh.1.md
+	pandoc -f markdown-smart -standalone --to man ../docs/rsh.1.md -o rsh.1
 	gzip -f rsh.1
 
 view.1.gz:	../docs/view.1.md
 	pandoc -f markdown-smart -standalone --to man ../docs/view.1.md -o view.1
 	gzip -f view.1
 
-form.1.gz:	../docs/form.md
-	pandoc -f markdown-smart -standalone --to man ../docs/form.md -o form.1
+form.1.gz:	../docs/form.1.md
+	pandoc -f markdown-smart -standalone --to man ../docs/form.1.md -o form.1
 	gzip -f form.1
 
-pick.1.gz:	../docs/pick.md
-	pandoc -f markdown-smart -standalone --to man ../docs/pick.md -o pick.1
+pick.1.gz:	../docs/pick.1.md
+	pandoc -f markdown-smart -standalone --to man ../docs/pick.1.md -o pick.1
 	gzip -f pick.1
+
+timer.1.gz:	../docs/timer.1.md
+	pandoc -f markdown-smart -standalone --to man ../docs/timer.1.md -o timer.1
+	gzip -f timer.1
 
 whence.1.gz:	../docs/whence.1.md
 	pandoc -f markdown-smart -standalone --to man ../docs/whence.1.md -o whence.1
@@ -344,6 +349,7 @@ install:
 	install -CDp form.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp pick.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp whence.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp timer.1.gz	-t $(INSTALL_MAN_DIR)
 	./chkinst Makefile $(PREFIX)
 	./manifest.sh
 ifeq ($(DISPLAY_MANIFEST), 1)
@@ -361,6 +367,7 @@ install_man:
 	install -CDp form.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp pick.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp whence.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp timer.1.gz	-t $(INSTALL_MAN_DIR)
 
 uninstall:
 	$(INSTALL_BIN_DIR)/menu \

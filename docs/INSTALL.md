@@ -1,6 +1,6 @@
 # C-Menu - A User Interface Toolkit
 
-![Installation Guide](../screenshots/installation-guide.png)
+![Installation Guide](../screenshots/Installation_hdr.png)
 
 
 
