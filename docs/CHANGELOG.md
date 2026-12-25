@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-25T11:55:21-06:00* - FIXES: Uncommented "test=true" in install.sh, which must be removed if you want it to run in live mode. 
+
+*2026-12-25T11:51:19-06:00* - Update CHANGELOG.md 
+
 *2026-12-25T11:49:07-06:00* - FIXES: Addressed several bugs in C-Menu/install.sh. The permanent test mode has been turned off. To use the test mode, add "test" to the command line, e.g. ./install.sh test. In test mode, install.sh will not make changes to the system, but will display the commands that would have been executed. 
 
 *2026-12-25T07:17:40-06:00* - Update CHANGELOG.md 
