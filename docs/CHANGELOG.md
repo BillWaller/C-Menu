@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-25T11:49:07-06:00* - FIXES: Addressed several bugs in C-Menu/install.sh. The permanent test mode has been turned off. To use the test mode, add "test" to the command line, e.g. ./install.sh test. In test mode, install.sh will not make changes to the system, but will display the commands that would have been executed. 
+
+*2026-12-25T07:17:40-06:00* - Update CHANGELOG.md 
+
 *2026-12-25T07:17:32-06:00* - DOCUMENTATION UPDATES 
 
 *2026-12-24T19:31:27-06:00* - Update CHANGELOG.md 
