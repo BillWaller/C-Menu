@@ -1,6 +1,5 @@
 ![C-Menu Introduction](screenshots/C-Menu-Introduction.png)
 
-
 <!-- mtoc-start -->
 
 * [C-Menu - User Interface Toolkit](#c-menu---user-interface-toolkit)
@@ -15,6 +14,7 @@
       * [CMake Install](#cmake-install)
       * [Makefile Install](#makefile-install)
     * [Start C-Menu](#start-c-menu)
+  * [***New*** C-Menu Documentation](#new-c-menu-documentation)
   * [Why C-Menu?](#why-c-menu)
   * [Components](#components)
   * [Quick Start](#quick-start)
@@ -26,7 +26,6 @@
     * [View](#view)
     * [lf](#lf)
     * [rsh](#rsh)
-  * [Documentation](#documentation)
   * [Why the Design Works](#why-the-design-works)
   * [For Developers](#for-developers)
   * [Managing Multiple Independent C-Menu Projects](#managing-multiple-independent-c-menu-projects)
@@ -35,13 +34,10 @@
     * [Modification](#modification)
   * [Platform and Requirements](#platform-and-requirements)
   * [Contributing](#contributing)
-  * [See also](#see-also)
   * [Provenance](#provenance)
   * [License](#license)
 
 <!-- mtoc-end -->
-
-
 # C-Menu - User Interface Toolkit
 
 ---
@@ -212,6 +208,22 @@ Type:
 ```bash
 menu
 ```
+
+## ***New*** C-Menu Documentation
+
+- [C-Menu Manual Page](docs/cmenu.1.md)
+- [Form Manual Page](docs/form.1.md)
+- [Pick Manual Page](docs/pick.1.md)
+- [View Manual Page](docs/view.1.md)
+- [lf Manual Page](docs/lf.1.md)
+- [rsh Manual Page](docs/rsh.1.md)
+- [rsh how to](../screenshots/rsh_how_to.md)
+- [timer Manual Page](docs/timer.1.md)
+- [whence Manual Page](docs/whence.1.md)
+- [UAL_UI User Guide](docs/UAL_UI_USER.md)
+- [UAL_UI_API Reference](docs/UAL_UI_API.md)
+- [C-Menu Augmentation](docs/Augmentation_Guide.md)
+- [C-Menu FAQ](docs/FAQ.md)
 
 ## Why C-Menu?
 
@@ -443,19 +455,9 @@ Example use case:
 
 This can be useful in tightly controlled environments where short-lived privileged sessions are part of an established workflow.
 
-## Documentation
+Click the following link to see how to use rsh:
 
-Additional documentation is available in the `docs` directory:
-
-- [API](docs/API.md) - developer-facing API documentation
-- [CHANGELOG](docs/CHANGELOG.md) - project history and notable changes
-- [USER GUIDE](docs/C-Menu-UG.md) - end-user documentation
-- [AUGMENTATION](docs/extras.md) - additional examples and supporting material
-- [FAQ](docs/FAQ.md) - frequently asked questions
-- [INSTALLATION](docs/INSTALL.md) - build and installation instructions
-- [PERFORMANCE](docs/Performance.md) - benchmarks and performance notes
-- [VALGRIND](docs/valgrind.md) - memory-checking notes
-- [HTML Documentation](https://decision-inc.com) - published documentation site
+[rsh how to](../screenshots/rsh_how_to.md)
 
 ## Why the Design Works
 
@@ -663,22 +665,6 @@ If you are exploring C-Menu for the first time, a good path is:
 4. Expand into `form`, `view`, and `lf` integrations
 
 If you contribute examples, documentation improvements, or fixes, keeping examples small and practical will help new users learn the system quickly.
-
-## See also
-
-
-- [C-Menu Manual Page](docs/cmenu.1.md)
-- [Form Manual Page](docs/form.1.md)
-- [Pick Manual Page](docs/pick.1.md)
-- [View Manual Page](docs/view.1.md)
-- [lf Manual Page](docs/lf.1.md)
-- [rsh Manual Page](docs/rsh.1.md)
-- [timer Manual Page](docs/timer.1.md)
-- [whence Manual Page](docs/whence.1.md)
-- [UAL_UI User Guide](docs/UAL_UI_USER.md)
-- [UAL_UI_API Reference](docs/UAL_UI_API.md)
-- [C-Menu Augmentation](docs/Augmentation_Guide.md)
-- [C-Menu FAQ](docs/FAQ.md)
 
 ## Provenance
 
