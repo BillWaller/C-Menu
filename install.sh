@@ -9,7 +9,13 @@
 # This script will install or update C-Menu application directories on a Linux
 # system.
 #
-
+# WARNING: This script is pre-release software and is provided as-is.
+# It has been tested, but it may still contain bugs or other issues that could
+# cause problems on your system. Use at your own risk.
+#
+# Currently, this script runs in test mode by default. If you wish to run it in
+# live mode, you can comment out "test=true" at line 22.
+#
 # if [ "$EUID" -ne 0 ]; then
 #   echo "Please run as root"
 #   exit
@@ -30,7 +36,7 @@ mkbak() {
         fi
     done
 }
-# test=true
+test=true
 echo "This is a pre-release version of the C-Menu application directory installer."
 echo "It currently runs in test mode, which means that no files will be copied or"
 echo "deleted, but it will show the commands that would be executed if it were"
