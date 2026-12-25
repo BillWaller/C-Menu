@@ -41,7 +41,7 @@ mkbak() {
     done
 }
 
-test=true
+test=false
 
 if [ "$#" -gt 2 ]; then
     echo "Usage: $0 [cmenu_home]"
