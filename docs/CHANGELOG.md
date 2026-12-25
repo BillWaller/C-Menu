@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-24T18:17:59-06:00* - DOCUMENTATION UPDATES 
+
+*2026-12-24T18:00:50-06:00* - Update CHANGELOG.md 
+
 *2026-12-24T18:00:15-06:00* - FEATURE: Modifications to install.sh script. 
 
 *2026-12-24T14:36:31-06:00* - Update CHANGELOG.md 
