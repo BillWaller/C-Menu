@@ -48,9 +48,6 @@
 ![Screenshots of C-Menu](screenshots/color_chart.png)
 
 ---
-![Uniform Abstraction Layer Context Help](screenshots/API_context.png)
-
----
 ![lf](screenshots/lf_banner.png)
 
 [Introduction to the lf File Finder](docs/lf.md)
@@ -65,6 +62,11 @@
 
 [UAL_UI API Reference](docs/UAL_UI_API.md)
 
+---
+![Uniform Abstraction Layer Context Help](screenshots/API_context.png)
+UAL_UI API Context Sensitive Help in Neovim Editor
+
+---
 ## Installation
 
 ### Install the C-Menu Application Directory
