@@ -50,7 +50,8 @@ export XUSER="$(id -un)"
 Below is an example of the recommended procedure for temporarily assuming root
 authority to run make install.
 
-The user commands are minimal and instant.
+The user commands are minimal and instant, so they blend seamlessly into your
+workflow. After using them a few times, you will find that they become second nature.
 
 ```bash
 xx
