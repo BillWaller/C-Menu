@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-25T15:30:04-06:00* - DOCUMENTATION UPDATES 
+
+*2026-12-25T11:56:06-06:00* - Update CHANGELOG.md 
+
 *2026-12-25T11:55:21-06:00* - FIXES: Uncommented "test=true" in install.sh, which must be removed if you want it to run in live mode. 
 
 *2026-12-25T11:51:19-06:00* - Update CHANGELOG.md 
