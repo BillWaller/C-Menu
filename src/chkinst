@@ -55,9 +55,8 @@ timer"); do
     while [ "$install_path" != "$found_path" ]; do
         found_path=$(whence $file)
         if [ "$install_path" != "$found_path" ]; then
-            perror "$red$found_path not first in PATH$reset"
-            REPLY=$(enterchr "May I delete $found_path? (y/n)->")
-            echo
+            echo "$red$found_path not first in PATH$reset"
+            read -p "May I delete $found_path? (y/n)->" REPLY
             if [ "$REPLY" == "y" ] || [ "$REPLY" = "Y" ]; then
                 if [ ! -w $found_path ]; then
                     perror "$red""insufficient permissions to delete""$found_path$reset"
@@ -94,9 +93,8 @@ whence.1.gz"); do
         install_path=$PREFIX/man/man1/$file
         found_path=$(./lfmp $MANPATH $file 2>/dev/null | sed -n '1p')
         if [ "$install_path" != "$found_path" ]; then
-            perror "$red$found_path not first in PATH$reset"
-            REPLY=$(enterchr "May I delete $found_path? (y/n)->")
-            echo
+            echo "$red$found_path not first in PATH$reset"
+            read -p "May I delete $found_path? (y/n)->" REPLY
             if [ "$REPLY" == "y" ] || [ "$REPLY" = "Y" ]; then
                 if [ ! -w $found_path ]; then
                     perror "$red""insufficient permissions to delete""$found_path$reset"
@@ -122,9 +120,8 @@ for found_path in $(./lfmp $(libs) $file 2>/dev/null 2>&1); do
     found_base=${found_base:0:8}
     found_base=$PREFIX/lib64/$found_base
     if [[ "$found_base" != "$install_path" ]]; then
-        perror "$red$found_path not first in PATH$reset"
-        REPLY=$(enterchr "May I delete $found_path? (y/n)->")
-        echo
+        echo "$red$found_path not first in PATH$reset"
+        read -p "May I delete $found_path? (y/n)->" REPLY
         if [ "$REPLY" == "y" ] || [ "$REPLY" = "Y" ]; then
             if [ ! -w $found_path ]; then
                 perror "$red""insufficient permissions to delete""$found_path$reset"

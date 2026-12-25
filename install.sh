@@ -6,19 +6,9 @@
 #   billxwaller@gmail.com
 #   7t5x0xbwlf
 #
-# This script will install or update C-Menu application directories on a Linux 
+# This script will install or update C-Menu application directories on a Linux
 # system.
 #
-echo "Installing C-Menu application directories..."
-echo 
-echo "If you are installing to a system directory (e.g., /usr/local/bin),"
-echo "you may need to run this script with sudo."
-echo "Do you wish to proceed? (y/n)->"
-read answer
-if [ "$answer" != "y" ] && [ "$answer" != "Y" ]; then
-    echo "install.sh cancelled."
-    exit 1
-fi
 
 # if [ "$EUID" -ne 0 ]; then
 #   echo "Please run as root"
@@ -40,25 +30,93 @@ mkbak() {
         fi
     done
 }
-
-test=false
-
-if [ "$#" -gt 2 ]; then
-    echo "Usage: $0 [cmenu_home]"
+# test=true
+echo "This is a pre-release version of the C-Menu application directory installer."
+echo "It currently runs in test mode, which means that no files will be copied or"
+echo "deleted, but it will show the commands that would be executed if it were"
+echo "live."
+echo
+read -p "Do you wish to proceed? (y/n)->" answer
+if [ "$answer" != "y" ] && [ "$answer" != "Y" ]; then
+    echo "install.sh cancelled."
     exit 1
 fi
-if [ "$#" -eq 1 ]; then
-    CMENU_HOME="$1"
+echo
+if [ "$#" -gt 2 ]; then
+    echo "Usage: $0 [cmenu_home][test]"
+    exit 1
+else
+    if [ "$#" -gt 1 ]; then
+        if [ "$1" == "test" ]; then
+            test=true
+            CMENU_HOME="$2"
+        else
+            if [ "$2" == "test" ]; then
+                test=true
+                CMENU_HOME="$1"
+            else
+                echo "Usage: $0 [cmenu_home][test]"
+                exit 1
+            fi
+        fi
+    else
+        if [ "$#" -eq 1 ]; then
+            CMENU_HOME="$1"
+        else
+            if [ "$CMENU_HOME" != "" ]; then
+                echo "Using CMENU_HOME=$CMENU_HOME set in current environment"
+            else
+                CMENU_HOME="$HOME/menuapp"
+                echo "Using CMENU_HOME=$CMENU_HOME" '(default)'
+            fi
+        fi
+    fi
 fi
 if [ "$CMENU_HOME" == "" ]; then
-    CMENU_HOME="$HOME/menuapp"
+    echo "CMENU_HOME is not set. Please set it to the desired installation directory."
+    exit 1
+else
+    if [ ! -d "$CMENU_HOME" ]; then
+        if [ "$test" == "true" ]; then
+            echo fake: mkdir -p "$CMENU_HOME"
+            rc=0
+            fake_directory=true
+            n=0
+            if [ "$rc" != "0" ]; then
+                echo "Unable to create directory $CMENU_HOME. Please check for errors."
+                exit 1
+            fi
+        else
+            echo mkdir -p "$CMENU_HOME"
+            mkdir -p "$CMENU_HOME"
+            rc=$?
+            if [ "$rc" != "0" ]; then
+                echo "Unable to create directory $CMENU_HOME. Please check for errors."
+                exit 1
+            fi
+        fi
+    fi
 fi
+echo
+if [ "$test" == "true" ]; then
+    echo "Running in test mode."
+else
+    echo "Running in live mode."
+fi
+echo
 CMENU_DIST="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ ! -d "$CMENU_DIST/menuapp" ]; then
+    echo "$CMENU_DIST/menuapp No such directory"
+    exit 1
+fi
 echo "CMENU_DIST is set to $CMENU_DIST"
 echo "CMENU_HOME is set to $CMENU_HOME"
-if [ -d "$CMENU_HOME" ]; then
-    n=$(ls "$CMENU_HOME" | wc -l)
-    if ([ "$n" -ne 0 ]); then
+if [ -d "$CMENU_HOME" ] || [ "$fake_directory" ]; then
+    if [ "$fake_directory" != "true" ]; then
+        n=$(ls $CMENU_HOME | wc -l)
+    fi
+    if ([ $n -ne 0 ]); then
+        echo
         echo "The directory $CMENU_HOME already exists and is not empty. What would you like to do?"
         echo
         echo " 1. Update the existing installation"
@@ -68,25 +126,31 @@ if [ -d "$CMENU_HOME" ]; then
         read -p "Please select an option (1, 2, or 3): " option
         case $option in
         1)
-            cmenu_path=$(cat "$CMENU_HOME"/.path 2>/dev/null)
-            if [ "$cmenu_path" != "$CMENU_HOME" ]; then
-                echo "Warning: The C-Menu application directory does not match $CMENU_HOME/.path"
-                echo "or it was not installed by this script."
-                echo "Updating may cause issues. Do you wish to proceed? (y/n)->"
-                read answer
-                if [ "$answer" != "y" ] && [ "$answer" != "Y" ]; then
-                    echo "Update cancelled."
-                    exit 1
+            #           Verify that the existing installation was installed by
+            #           this script and matches the current CMENU_HOME
+            if [ -f "$CMENU_HOME"/.path ]; then
+                cmenu_path=$(cat "$CMENU_HOME"/.path 2>/dev/null)
+                if [ "$cmenu_path" != "$CMENU_HOME" ]; then
+                    echo "Warning: $CMENU_HOME/.path contains $cmenu_path,"
+                    echo "which does not match the current CMENU_HOME, $CMENU_HOME."
+                    echo "Either it is not in its original location, echo or"
+                    echo "it was not installed by this script."
+                    echo "Updating will overwrite the contents of $CMENU_HOME"
+                    echo
+                    read -p "Do you wish to proceed? (y/n->)" answer
+                    if [ "$answer" != "y" ] && [ "$answer" != "Y" ]; then
+                        echo "install.sh cancelled"
+                        exit 1
+                    fi
                 fi
             fi
             echo "Updating existing installation..."
             if [ "$test" == "true" ]; then
-                echo "Test mode: No files will be copied."
-                echo cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
+                echo fake cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
                 rc=0
             else
-                echo "Live mode: Fles will be copied."
                 echo cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
+                cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
                 rc=$?
             fi
             if [ "$rc" = "0" ]; then
@@ -95,26 +159,30 @@ if [ -d "$CMENU_HOME" ]; then
                 echo "Update failed. Please check for errors."
                 exit 1
             fi
-            if [ "$test" == "false" ]; then
+            if [ "$test" == "true" ]; then
+                echo "echo $CMENU_HOME" '>' "$CMENU_HOME/.path"
+            else
+                # store installation path in a hidden file for future reference
                 echo "$CMENU_HOME" >"$CMENU_HOME"/.path
             fi
             ;;
         2)
+            #           Verify that the existing installation was installed by this script
+            #           and matches the current CMENU_HOME
             cmenu_path=$(cat "$CMENU_HOME"/.path 2>/dev/null)
             if [ "$cmenu_path" != "$CMENU_HOME" ]; then
-                echo "Warning: The C-Menu application directory does not match $CMENU_HOME/.path"
+                echo "Warning: The C-Menu application directory, $CMENU_HOME, >" answer
+                echo 'does not match $CMENU_HOME/.path, ' "$cmenu_path"
                 echo "or it was not installed by this script."
-                echo "Are you sure you wish to remove this directory? (y/n)->"
-                read answer
+                echo
+                read -p "Are you sure you wish to remove this directory? (y/n)->" answer
                 if [ "$answer" != "y" ] && [ "$answer" != "Y" ]; then
                     echo "Remove application directory cancelled."
                     exit 1
                 fi
             fi
-            echo "Removing existing installation..."
             if [ "$test" == "true" ]; then
-                echo "Test mode: No files will be removed."
-                echo cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
+                echo fake rm -rf "$CMENU_HOME"
                 rc=0
             else
                 echo "Live mode: Fles will be deleted."
@@ -127,30 +195,15 @@ if [ -d "$CMENU_HOME" ]; then
                 echo "Unable to remove $CMENU_HOME. Please check for errors."
                 exit 1
             fi
-            echo "Installing fresh copy..."
             if [ "$test" == "true" ]; then
-                echo "Test mode: No files will be copied."
-                echo cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
+                echo fake cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
                 rc=0
             else
-                echo "Live mode: Fles will be copied."
-                if [ ! -d "$CMENU_HOME" ]; then
-                    mkdir -p "$CMENU_HOME"
-                    rc=$?
-                fi
-                if [ "$rc" != "0" ]; then
-                    echo "Unable to create directory $CMENU_HOME. Please check for errors."
-                    exit 1
-                fi
                 echo cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
+                cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
                 rc=$?
             fi
-            if [ "$rc" = "0" ]; then
-                echo "Installation completed successfully."
-            else
-                echo "Installation failed. Please check for errors."
-                exit 1
-            fi
+            #           Store the installation path in a hidden file for future reference
             echo "$CMENU_HOME" >"$CMENU_HOME"/.path
             ;;
         3)
@@ -164,30 +217,58 @@ if [ -d "$CMENU_HOME" ]; then
         esac
     else
         if [ "$test" == "true" ]; then
-            echo "Test mode: No files will be copied."
-            echo cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
+            echo fake mkdir -p "$CMENU_HOME"
+            echo fake cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
             rc=0
         else
-            echo "Live mode: Fles will be copied."
-            echo cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
+            echo mkdir -p "$CMENU_HOME"
+            mkdir -p "$CMENU_HOME"
+            rc=$?
+            if [ "$rc" != "0" ]; then
+                echo "Unable to create directory $CMENU_HOME. Please check for errors."
+                exit 1
+            fi
+            if [ ! -d "$CMENU_DIST"/menuapp ]; then
+                echo "$CMENU_DIST/menuapp No such directory"
+                exit 1
+            fi
+            echo cp -Rpdu "$CMENU_DIST/menuapp/* $CMENU_HOME"
+            cp -Rpdu "$CMENU_DIST"/menuapp/* "$CMENU_HOME" >/dev/null
             rc=$?
         fi
-        echo "Creating directory $CMENU_HOME"
-        echo cp -Rpdu "$CMENU_DIST"/menuapp "$CMENU_HOME"
-        if [ "$rc" == "0" ]; then
-            echo "Installation in $CMENU_HOME completed successfully."
+        #       Store the installation path in a hidden file for future
+        #       reference
+        if [ "$test" == "true" ]; then
+            echo '$CMENU_HOME" >$CMENU_HOME/.path'
         else
-            echo "Installation in $CMENU_HOME failed. Please check for errors."
-            exit 1
+            echo "$CMENU_HOME" >"$CMENU_HOME"/.path
         fi
-        echo "$CMENU_HOME" >"$CMENU_HOME"/.path
     fi
 fi
+if [ ! -d "$CMENU_HOME" ] && [ $fake_directory != true ]; then
+    echo "Installation failed. $CMENU_HOME does not exist."
+    exit 1
+fi
+if [ "$rc" -ne "0" ]; then
+    echo "Installation failed. Please check for errors."
+    exit 1
+fi
 echo
-echo export CMENU_HOME=$CMENU_HOME >"$CMENU_HOME"/"$SHELL".rc
-echo PATH=$CMENU_HOME/bin:$PATH >>"$CMENU_HOME"/"$SHELL".rc
-echo
-echo "Installation completed successfully."
+if [ $fake_directory ]; then
+    echo 'export CMENU_HOME=$CMENU_HOME >"$CMENU_HOME"/"$SHELL".rc'
+    echo 'PATH=$CMENU_HOME/bin:$PATH >"$CMENU_HOME"/"$SHELL".rc'
+else
+    echo export CMENU_HOME=$CMENU_HOME >"$CMENU_HOME"/"$SHELL".rc
+    echo PATH=$CMENU_HOME/bin:$PATH >>"$CMENU_HOME"/"$SHELL".rc
+fi
+if [ "$rc" == "0" ]; then
+    echo
+    echo "Installation in $CMENU_HOME completed successfully."
+else
+    echo
+    echo "Installation in $CMENU_HOME failed. Please check for errors."
+    exit 1
+fi
 echo
 echo "To use the application directory in $CMENU_HOME, please add"
 echo
@@ -196,4 +277,4 @@ echo
 echo 'to your cmenu start-up script, alias, or shell function,'
 echo 'or if you want it to be your default C-Menu application'
 echo 'directory, source it from your shell configuration file'
-echo '(e.g., ~/.bashrc or ~/.zshrc), and restart your terminal.
+echo '(e.g., ~/.bashrc or ~/.zshrc), and restart your terminal.'
