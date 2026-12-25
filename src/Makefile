@@ -265,7 +265,7 @@ $(LIB_STATIC): $(LIB_OBJS)
 CMenu.conf:
 	echo $(INSTALL_LIB_DIR) >CMenu.conf
 
-cmenu.1.gz:	../docs/cmenu.md
+cmenu.1.gz:	../docs/cmenu.1.md
 	pandoc -f markdown-smart -standalone --to man ../docs/cmenu.1.md -o cmenu.1
 	gzip -f cmenu.1
 
