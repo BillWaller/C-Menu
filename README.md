@@ -217,7 +217,7 @@ menu
 - [View Manual Page](docs/view.1.md)
 - [lf Manual Page](docs/lf.1.md)
 - [rsh Manual Page](docs/rsh.1.md)
-- [rsh how to](../screenshots/rsh_how_to.md)
+- [rsh how to](docs/rsh_how_to.md)
 - [timer Manual Page](docs/timer.1.md)
 - [whence Manual Page](docs/whence.1.md)
 - [UAL_UI User Guide](docs/UAL_UI_USER.md)
