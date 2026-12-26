@@ -158,3 +158,13 @@ bill@bw1(1)~▶menu
 ```
 
 Enjoy your C-Menu experience!
+
+### C-Menu Directory Structure
+
+Because C-Menu is designed to be a framework for building applications, its
+directory structure is organized to support the concept of self-contained applications. The C-Menu distribution contains an example application directory, generally installed in ~/menuapp. This directory contains everything needed to run the example C-Menu application. When the developer begins to build custom applications, the first step is to clone the example application directory and then modify it to meet the requirements of the new application. The developer can quickly switch between C-Menu applications by changing the CMENU_HOME environment variable and the PATH prefix. Because the C-Menu application directory is self-contained, it can be copied to any location on any system that supports C-Menu.
+
+```
+
+
+
