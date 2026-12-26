@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-25T19:20:13-06:00* - DOCUMENTATION UPDATES 
+
+*2026-12-25T19:14:05-06:00* - Update CHANGELOG.md 
+
 *2026-12-25T19:12:30-06:00* - FIXES: Added 8 manual pages cmenu, form, lf, pick, rsh, timer, view, and whence to CMakeLists.txt. 
 
 *2026-12-25T18:02:14-06:00* - Update CHANGELOG.md 
