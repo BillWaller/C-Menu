@@ -216,14 +216,21 @@ menu
 - [Pick Manual Page](docs/pick.1.md)
 - [View Manual Page](docs/view.1.md)
 - [lf Manual Page](docs/lf.1.md)
+- [lf Overview](docs/lf.md)
 - [rsh Manual Page](docs/rsh.1.md)
 - [rsh how to](docs/rsh_how_to.md)
 - [timer Manual Page](docs/timer.1.md)
 - [whence Manual Page](docs/whence.1.md)
 - [UAL_UI User Guide](docs/UAL_UI_USER.md)
 - [UAL_UI_API Reference](docs/UAL_UI_API.md)
+- [merge_ls_colors](docs/merge_ls_colors.md)
+- [C-Menu User Guide](docs/C-Menu-UG.md)
 - [C-Menu Augmentation](docs/Augmentation_Guide.md)
+- [C-Menu Command Line Interface](docs/C-Menu_CLI.md)
 - [C-Menu FAQ](docs/FAQ.md)
+- [C-Menu Overview](docs/OVERVIEW.md)
+- [C-Menu Preview](docs/PREVIEW.md)
+- [C-Menu Themes](docs/themes.md)
 
 ## Why C-Menu?
 
