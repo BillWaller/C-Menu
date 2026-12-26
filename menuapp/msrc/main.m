@@ -21,11 +21,11 @@
 :     Cash Receipts
 !form receipt.f -i receipt.dat -o receipt.dat
 :     Rustlings Source
-!pick -S "lf rustlings -L \".*exercises.*\.rs$\" -d4 -S -T9" -v -n 1 -T "Rustlings Source - Edit" -c "nvim %%"
+!pick -S "lf rustlings -L -tf -r \".*exercises.*\.rs$\" -d4 -S -T9" -v -n 1 -T "Rustlings Source - Edit" -c "nvim %%"
 :     Mixed Files
 !pick -S "lf -S photos -d3" -v -n 1 -T "Mixed Files" -c "gimp %%"
 :     Edit Photos
-!pick -S "lf -S photos "\.*\.(jpg|png)$\"" -v -n 1 -T "Photos - Gimp" -c "gimp 
+!pick -S "lf -S photos -r "\.*\.(jpg|png)$\"" -v -n 1 -T "Photos - Gimp" -c "gimp 
 # %%"
 :     -PView Manual Pages
 !pick -S "listman.sh" -n 1 -T \"Select Manual Page to View\" -c "readman.sh %%"
@@ -34,11 +34,11 @@
 :     -SView C-Menu Source with Tree-Sitter
 !pick -S project_src -n 1 -T "Select Project Source to Highlight" -c "view -L 60 -C 85 -S \"tree-sitter highlight %%\""
 :     -TView Source with Tree-Sitter
-!pick -n1 -S "lf -S -d 5 . \".*\.(rs|c|h|sh|lua|py|cpp|js|html|css)$\"" -T "Select Source File to Highlight" -c "view -L 60 -C 85 -S \"tree-sitter highlight %%\""
+!pick -n1 -S "lf -S -d 5 -r \".*\.(rs|c|h|sh|lua|py|cpp|js|html|css)$\"" -T "Select Source File to Highlight" -c "view -L 60 -C 85 -S \"tree-sitter highlight %%\""
 :   View LSP Log
 !view -w -L60 -C80 ~/.local/state/nvim/logs/lsp.log
 :   View XTerm 256 Color Chart
-!view -Nf -L40 -C40 ~/menuapp/data/colors.txt
+!view -Nf -L60 -C40 ~/menuapp/data/colors.txt
 :     Help Menu
 !menu help.m
 :     -BMenu Description With Bat Syntax Highlighting
