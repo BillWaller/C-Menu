@@ -44,6 +44,11 @@ export XUSER="$(id -un)"
 [ "$XUSER" = "root" ] && export PS1="\[\e[1;31m\]\u@\h(\l)\W▶\[\e[0m\]"
 ```
 
+## What does rsh stand for?
+
+Some have suggested that rsh stands for "remote shell" or "root shell helper". The name is not an acronym, but rather a play on words. It is derived from two expressions, first the pirate vibe,"Arrr", and the second, "shh", as in "shh, be quiet".
+The combination of these two expressions gives us "rsh", which is a fun and memorable name for a command line utility that gives you root authority, but which you shouldn't advertise because of the security implications.
+
 ---
 ## Example Use Case - make install
 
