@@ -59,7 +59,7 @@ LIB_STATIC:=libcm.a
 INSTALL_LIB_DIR:=$(PREFIX)/lib64
 BUILD_DIR:=$(CURDIR)
 INSTALL_BIN_DIR:=$(PREFIX)/bin
-INSTALL_MAN_DIR:=$(PREFIX)/man/man1
+INSTALL_MAN_DIR:=$(PREFIX)/share/man/man1
 RPATH:=./:$(INSTALL_LIB_DIR):$(LIB_DIR)
 PAM_DIR:=/etc/pam.d
 CX:=-std=gnu2y
@@ -350,7 +350,7 @@ install:
 	install -CDp pick.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp whence.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp timer.1.gz	-t $(INSTALL_MAN_DIR)
-	./chkinst Makefile $(PREFIX)
+	./chkinst Makefile $(PREFIX) 2>&1
 	./manifest.sh
 ifeq ($(DISPLAY_MANIFEST), 1)
 	cat manifest.txt
