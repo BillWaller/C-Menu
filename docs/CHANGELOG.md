@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-26T14:49:38-06:00* - FEATURES: enhanced lf to accept multiple -r and -e options. You can still use compound regular expressions to do the same thing, but it may be more intuitive for some users to use multiple -r and -e options. Update the build system to install manual pages in $PREFIX/share/man instead of $PREFIX/man. This is the standard in modern Linux distributions. 
+
+*2026-12-26T08:34:41-06:00* - Update CHANGELOG.md 
+
 *2026-12-26T08:34:31-06:00* - DOCUMENTATION UPDATES 
 
 *2026-12-25T20:20:26-06:00* - Update CHANGELOG.md 
