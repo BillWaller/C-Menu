@@ -8,7 +8,7 @@
 cmake_minimum_required(VERSION 4.1)
 
 set (CMAKE_C_STANDARD 23)
-SET (CMAKE_C_STANDARD_REQUIRED ON)
+set (CMAKE_C_STANDARD_REQUIRED ON)
 
 set(UI "NCURSES_UI" CACHE STRING "UI Backend selection: NCURSES_UI or
 NOTCURSES_UI")
@@ -27,6 +27,7 @@ else()
 endif()
 
 find_package(PkgConfig REQUIRED)
+
 
 # Find Gettext Tools natively
 find_package(Gettext REQUIRED)
@@ -258,6 +259,7 @@ install(
   DESTINATION lib64
   EXPORT cm_export)
 
+
 install(
   EXPORT cm_export
   DESTINATION lib64/cmake/cm
@@ -265,6 +267,54 @@ install(
 
 file(GLOB HEADERS "include/*.h")
 install(FILES ${HEADERS} DESTINATION include)
+
+# ------------------------------------------------------------------
+
+include(GNUInstallDirs)
+
+find_program(PANDOC_EXECUTABLE pandoc REQUIRED)
+find_program(GZIP_EXECUTABLE gzip REQUIRED)
+
+set(MAN1_PAGES
+    cmenu
+    form
+    lf
+    pick
+    rsh
+    timer
+    view
+    whence
+)
+
+set(MAN1_OUTPUTS "")
+
+foreach(page IN LISTS MAN1_PAGES)
+    set(src "${CMAKE_CURRENT_SOURCE_DIR}/../docs/${page}.1.md")
+    set(man_tmp "${CMAKE_CURRENT_BINARY_DIR}/${page}.1")
+    set(man_gz "${CMAKE_CURRENT_BINARY_DIR}/${page}.1.gz")
+
+    add_custom_command(
+    OUTPUT "${man_gz}"
+    COMMAND "${PANDOC_EXECUTABLE}" -f markdown-smart --standalone --to man "${src}" -o "${man_tmp}"
+    COMMAND "${GZIP_EXECUTABLE}" -f "${man_tmp}"
+    DEPENDS "${src}"
+    COMMENT "Building man page ${page}.1.gz"
+    VERBATIM
+  )
+
+    list(APPEND MAN1_OUTPUTS "${man_gz}")
+endforeach()
+
+# Attach the generated files to the default 'all' target
+add_custom_target(manpages ALL DEPENDS ${MAN1_OUTPUTS})
+
+# Install to $CMAKE_INSTALL_PREFIX/share/man/man1 (standard on Linux/openSUSE)
+install(FILES ${MAN1_OUTPUTS} DESTINATION "${CMAKE_INSTALL_MANDIR}/man1")
+
+
+
+# ------------------------------------------------------------------
+
 
 # Install Compiled .mo Translation Files into correct target hierarchy
 if(PO_FILES)

@@ -226,7 +226,7 @@ menu
 - [merge_ls_colors](docs/merge_ls_colors.md)
 - [C-Menu User Guide](docs/C-Menu-UG.md)
 - [C-Menu Augmentation](docs/Augmentation_Guide.md)
-- [C-Menu Command Line Interface](docs/C-Menu_CLI.md)
+- [C-Menu Command Line Interface](docs/C-Menu-CLI.md)
 - [C-Menu FAQ](docs/FAQ.md)
 - [C-Menu Overview](docs/OVERVIEW.md)
 - [C-Menu Preview](docs/PREVIEW.md)
