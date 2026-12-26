@@ -67,6 +67,12 @@ Included with C-Menu is lf, a ridiculously fast and feature rich file finder.
 [lf Manual Page](docs/lf.1.md)
 
 ---
+![rsh](screenshots/C-Menu_rsh_hdr.png)
+
+- [rsh Manual Page](docs/rsh.1.md)
+- [rsh how to](docs/rsh_how_to.md)
+
+---
 
 ![Uniform Abstraction Layer for User Interfaces](screenshots/UAL_UI_header.png)
 
