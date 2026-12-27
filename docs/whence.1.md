@@ -53,6 +53,10 @@ for any corresponding short options.
 
 If successful, whence prints the list of matching files to standard output and returns the number of matching files. If unsuccessful, whence returns 0.
 
+# THE NAME
+
+Because nobody says "whence is this file located?" anymore.
+
 # EXAMPLES
 
 

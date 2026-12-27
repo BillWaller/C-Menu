@@ -728,27 +728,6 @@ extern UiCell cell_white_bg;
 #define KEY_ALTRIGHT 0x23c
 #endif
 
-const char *sgr_c[] = {
-    [CLR_BLACK] = "\033[30m",
-    [CLR_RED] = "\033[31m",
-    [CLR_GREEN] = "\033[32m",
-    [CLR_YELLOW] = "\033[33m",
-    [CLR_BLUE] = "\033[34m",
-    [CLR_CYAN] = "\033[35m",
-    [CLR_MAGENTA] = "\033[36m",
-    [CLR_WHITE] = "\033[37m",
-    [CLR_BBLACK] = "\033[1;30m",
-    [CLR_BRED] = "\033[1;31m",
-    [CLR_BGREEN] = "\033[1;32m",
-    [CLR_BYELLOW] = "\033[1;33m",
-    [CLR_BBLUE] = "\033[1;34m",
-    [CLR_BCYAN] = "\033[1;35m",
-    [CLR_BMAGENTA] = "\033[1;36m",
-    [CLR_BWHITE] = "\033[1;37m",
-    [CLR_ORANGE] = "\033[38;5;214m",
-    [CLR_BORANGE] = "\033[1;38;2;255;150;0m",
-    [CLR_RESET] = "\033[0m",
-};
 /** @brief Convert a Unicode code point to a UTF-8 encoded GCluster.
     @param cp The Unicode code point to convert.
     @param g Pointer to a GCluster structure where the UTF-8 encoded result will be stored.
