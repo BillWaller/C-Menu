@@ -17,9 +17,18 @@ rsh [-i] [-D] [COMMAND_ARGUMENTS...]
 
 # DESCRIPTION
 
-Type xx<enter> to assume root authority. Your shell prompts will become and remain bright red until you type x<enter> to exit the root shell. This will serve to keep you mindful of your elevated privileges. Total time to switch from user to root and back is no longer several precious concentration breaking seconds, but nanoseconds. It's so natural, it will become a habit you barely even think about, allowing you to minimize your exposure. Mistakes made with root authority may have severe consequences.
+rsh is a utility that runs commands with root privileges. If no command is specified, rsh starts a login shell with root privileges. The utility is designed to be used by trusted users who need to perform administrative tasks on the system.
 
-Although outside threats to systems security are sensational and newsworthy, the truth is that some of the most destructive events are of internal origin, and not born of malice, but of momentary lapses of attention. No one wants to be the person who deletes company records, wipes out a critical database, or removes the boss's user account by mistake. rsh is designed to help administrators and developers minimize exposure to disasters that could ruin a day, a career, or a life.
+rsh doesn't ask for a password, and it preserves the user's environment. It's as
+simple as:
+
+```
+user@node(2)src▶xx
+<span style="fgcolor: #f00000;">root@node(2)src▶</span>do root work 
+<span style="fgcolor: #f00000;">root@node(2)src▶</span>x
+user@node(2)src▶
+```
+
 
 # NOTE
 
