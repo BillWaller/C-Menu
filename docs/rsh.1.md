@@ -22,12 +22,11 @@ rsh is a utility that runs commands with root privileges. If no command is speci
 rsh doesn't ask for a password, and it preserves the user's environment. It's as
 simple as:
 
+$\textcolor{#ff7f00}{\text{root@node(2)src▶}}$
+
 user@node(2)src▶xx
-
 $\textcolor{#ff7f00}{\text{root@node(2)src▶}}$do root work
-
 $\textcolor{#ff7f00}{\text{root@node(2)src▶}}$x
-
 user@node(2)src▶
 
 The root prompt will normally be set to an OSHA approved safety color. 
