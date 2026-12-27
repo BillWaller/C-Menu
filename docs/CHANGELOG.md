@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-27T15:00:13-06:00* - DOCUMENTATION UPDATES 
+
+*2026-12-27T14:33:55-06:00* - Update CHANGELOG.md 
+
 *2026-12-27T14:32:45-06:00* - FIXES: sgr_c in ui_backend.h was causing a compiler error. That is now fixed. 
 
 *2026-12-27T12:22:55-06:00* - Update CHANGELOG.md 
