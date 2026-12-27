@@ -511,8 +511,8 @@ This can be useful in tightly controlled environments where short-lived privileg
 
 Click the following link to see how to use rsh:
 
-[rsh Manual Page](../docs/rsh.1.md)
-[rsh how to](../screenshots/rsh_how_to.md)
+- [rsh Manual Page](../docs/rsh.1.md)
+- [rsh how to](../screenshots/rsh_how_to.md)
 
 ---
 ## Why the Design Works
@@ -536,11 +536,16 @@ That makes it a strong fit for:
 - systems with limited resources
 
 ---
+![UAL_UI](screenshots/UAL_UI_header.png)
+
 ## For Developers
 
 For more sophisticated developers, complex applications can be be built using the C-Menu and UAL_UI APIs. These APIs are fully integrated with modern editors and IDEs. As you type C-Menu and UAL_UI function names, you automatically get auto-completion and inline documentation, making it easy to learn and use. That's why C-Menu is an indispensable tool for skill levels ranging from shell script hobbyists to professional developers and system administrators.
 
 The UAL_UI abstracts away the arcane nuances of back-end user interface libraries and gives you access to high-level capabilities, so you can focus on building your application rather than the underlying implementation. C-Menu is full of practical examples and documentation to jump-start your trek into building high performance, user friendly applications.
+
+- [UAL_UI User Guide](docs/UAL_UI_USER.md)
+- [UAL_UI API Reference](docs/UAL_UI_API.md)
 
 ---
 ## Managing Multiple Independent C-Menu Projects
