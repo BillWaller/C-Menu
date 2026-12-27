@@ -22,6 +22,8 @@ rsh is a utility that runs commands with root privileges. If no command is speci
 rsh doesn't ask for a password, and it preserves the user's environment. It's as
 simple as:
 
+<span style="color: #e63946;">Red text</span>
+
 $\textcolor{#ff7f00}{\text{root@node(2)src▶}}$
 
 user@node(2)src▶xx
