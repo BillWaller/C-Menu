@@ -63,7 +63,7 @@ timer"); do
             read -p "May I delete $found_path? (y/n)->" REPLY
             if [ "$REPLY" == "y" ] || [ "$REPLY" = "Y" ]; then
                 if [ ! -w $found_path ]; then
-                    perror "$red""insufficient permissions to delete""$found_path$reset"
+                    echo "$red""insufficient permissions to delete""$found_path$reset"
                     echo "Enter the following command to delete $found_path:"
                     echo "sudo rm -f $found_path"
                     echo "and run chkinst again"
@@ -127,7 +127,7 @@ whence.1.gz"); do
 done
 file="libcm.so"
 install_path=$PREFIX/lib64/$file
-for found_path in $(./lfmp $(libs) $file 2>/dev/null 2>&1); do
+for found_path in $(./lfmp $(libs) /$file 2>/dev/null 2>&1); do
     found_base=$(basename $found_path)
     found_base=${found_base:0:8}
     found_base=$PREFIX/lib64/$found_base
