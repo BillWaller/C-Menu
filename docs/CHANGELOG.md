@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-26T22:47:24-06:00* - DOCUMENTATION UPDATES 
+
+*2026-12-26T16:43:02-06:00* - Update CHANGELOG.md 
+
 *2026-12-26T16:12:24-06:00* - FIXES: C-Menu/menuapp/msrc/main.m: lf commands in main.m were using regular expressions without the -r option, a practice now deprecated in C-Menu. Before the previous commit, lf allowed regular expressions and base paths to be specified as non-option arguments. This was a mistake, and could in some circumstances, lead to confusion as to which argument was the intended base path, and which was the intended regular expression. To avoid that confusion, the -r and -e options are now required when specifying regular expressions. 
 
 *2026-12-26T14:53:01-06:00* - Update CHANGELOG.md 
