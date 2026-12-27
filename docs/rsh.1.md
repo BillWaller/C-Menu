@@ -17,18 +17,22 @@ rsh [-i] [-D] [COMMAND_ARGUMENTS...]
 
 # DESCRIPTION
 
-rsh is a utility that runs commands with root privileges. If no command is specified, rsh starts a login shell with root privileges. The utility is designed to be used by trusted users who need to perform administrative tasks on the system.
+rsh is a utility that runs commands with root privileges. If no command is specified, rsh starts an interactive shell with root privileges. The transition is instant and seamless, and the user only notices that the name in the next prompt changes to root, and the color of the prompt is red, orange, or yellow. The root shell retains the user's environment, including the current working directory, and any environment variables that were set before invoking rsh.
 
 rsh doesn't ask for a password, and it preserves the user's environment. It's as
 simple as:
 
+$\color{red}{\text{root@node(2)src▶}}$
+$\textcolor{#ff7f00}{\text{root@node(2)src▶}}$
+
 ```
 user@node(2)src▶xx
-<span style="fgcolor: #f00000;">root@node(2)src▶</span>do root work 
-<span style="fgcolor: #f00000;">root@node(2)src▶</span>x
+root@node(2)src▶do root work 
+root@node(2)src▶x
 user@node(2)src▶
 ```
 
+The root prompt will normally be set to an OSHA approved safety color. 
 
 # NOTE
 
@@ -36,7 +40,8 @@ Throughout this manual, you will see references to "user_name". This is a placeh
 
 # ROOT SHELL
 
-The root shell used by rsh is defined with the SHELL environment variable.
+rsh launches the shell specified in the SHELL environment variable, preserving
+the user's environment.
 
 # SHELL MODE
 
