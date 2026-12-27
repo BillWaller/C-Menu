@@ -554,7 +554,9 @@ typedef enum {
     CLR_BMAGENTA,
     CLR_BCYAN,
     CLR_BWHITE,
+    CLR_ORANGE,
     CLR_BORANGE,
+    CLR_RESET,
     CLR_FG,
     CLR_BG,
     CLR_BOX_FG,
@@ -582,6 +584,29 @@ typedef enum {
     CLR_NCOLORS
 } ColorsEnum;
 
+#define BLACK(str) "\033[30m" str "\033[0m"
+#define RED(str) "\033[31m" str "\033[0m"
+#define GREEN(str) "\033[32m" str "\033[0m"
+#define YELLOW(str) "\033[33m" str "\033[0m"
+#define BLUE(str) "\033[34m" str "\033[0m"
+#define MAGENTA(str) "\033[35m" str "\033[0m"
+#define CYAN(str) "\033[36m" str "\033[0m"
+#define WHITE(str) "\033[37m" str "\033[0m"
+#define ORANGE(str) "\033[38;5;208m" str "\033[0m"
+#define BBLACK(str) "\033[90m" str "\033[0m"
+#define BRED(str) "\033[91m" str "\033[0m"
+#define BGREEN(str) "\033[92m" str "\033[0m"
+#define BYELLOW(str) "\033[93m" str "\033[0m"
+#define BBLUE(str) "\033[94m" str "\033[0m"
+#define BCYAN(str) "\033[96m" str "\033[0m"
+#define BMAGENTA(str) "\033[95m" str "\033[0m"
+#define BWHITE(str) "\033[97m" str "\033[0m"
+#define BOLD(str) "\033[1m" str "\033[0m"
+#define UNDERLINE(str) "\033[4m" str "\033[0m"
+#define REVERSE(str) "\033[7m" str "\033[0m"
+#define RESET(str) "\033[0m" str "\033[0m"
+#define CLEAR_SCREEN "\033[2J\033[H"
+#define ANSI_RESET "\033[0m"
 
 /** BOX WIDE UNICODE CODEPOINTS */
 
@@ -703,6 +728,27 @@ extern UiCell cell_white_bg;
 #define KEY_ALTRIGHT 0x23c
 #endif
 
+const char *sgr_c[] = {
+    [CLR_BLACK] = "\033[30m",
+    [CLR_RED] = "\033[31m",
+    [CLR_GREEN] = "\033[32m",
+    [CLR_YELLOW] = "\033[33m",
+    [CLR_BLUE] = "\033[34m",
+    [CLR_CYAN] = "\033[35m",
+    [CLR_MAGENTA] = "\033[36m",
+    [CLR_WHITE] = "\033[37m",
+    [CLR_BBLACK] = "\033[1;30m",
+    [CLR_BRED] = "\033[1;31m",
+    [CLR_BGREEN] = "\033[1;32m",
+    [CLR_BYELLOW] = "\033[1;33m",
+    [CLR_BBLUE] = "\033[1;34m",
+    [CLR_BCYAN] = "\033[1;35m",
+    [CLR_BMAGENTA] = "\033[1;36m",
+    [CLR_BWHITE] = "\033[1;37m",
+    [CLR_ORANGE] = "\033[38;5;214m",
+    [CLR_BORANGE] = "\033[1;38;2;255;150;0m",
+    [CLR_RESET] = "\033[0m",
+};
 /** @brief Convert a Unicode code point to a UTF-8 encoded GCluster.
     @param cp The Unicode code point to convert.
     @param g Pointer to a GCluster structure where the UTF-8 encoded result will be stored.

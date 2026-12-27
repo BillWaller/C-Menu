@@ -5,6 +5,11 @@
 * [C-Menu - User Interface Toolkit](#c-menu---user-interface-toolkit)
   * [Installation](#installation)
     * [Install the C-Menu Application Directory](#install-the-c-menu-application-directory)
+      * [Four Ways to Download C-Menu Source Code](#four-ways-to-download-c-menu-source-code)
+        * [Web Browser](#web-browser)
+        * [Zip Archive](#zip-archive)
+        * [GitHub SSH](#github-ssh)
+        * [GitHub CLI (Easiest if you have the GitHub CLI Installed)](#github-cli-easiest-if-you-have-the-github-cli-installed)
     * [Check Build Requirements](#check-build-requirements)
     * [Prepare the Build Environment](#prepare-the-build-environment)
     * [Build the C-Menu Executables, Libraries, and Manual Pages](#build-the-c-menu-executables-libraries-and-manual-pages)
@@ -90,16 +95,34 @@ Full IDE and text editor integration with auto-completion and inline documentati
 ---
 ## Installation
 
+---
 ### Install the C-Menu Application Directory
 
 Follow these steps to install the example C-Menu application directory:
 
 1\. Download the C-Menu source code from the github repository.
 
+#### Four Ways to Download C-Menu Source Code
+
+##### Web Browser
+
+https://github.com/BillWaller/C-Menu.git
+
+##### Zip Archive
+
+https://github.com/BillWaller/C-Menu/archive/refs/heads/main.zip
+
+##### GitHub SSH
+
+git@github.com:BillWaller/C-Menu.git
+
+##### GitHub CLI (Easiest if you have the GitHub CLI Installed)
+
 ```bash
 gh repo clone BillWaller/C-Menu
 ```
 
+---
 2\. In your .bashrc or .zshrc, add the following lines to set the CMENU_HOME environment variable and prepend the C-Menu binary directory to your PATH environment variable:
 
 ```bash
@@ -113,6 +136,7 @@ export PATH=$CMENU_HOME/bin:$PATH
 cp -Rpdu menuapp $CMENU_HOME
 ```
 
+---
 ### Check Build Requirements
 
 - CMake 3.10 or higher, or GNU Make 4.0 or higher
@@ -121,6 +145,7 @@ cp -Rpdu menuapp $CMENU_HOME
 - A terminal that supports 256 colors and mouse input
 - Recommended terminals: Ghostty, Kitty, or Alacritty
 
+---
 ### Prepare the Build Environment
 
 Change to the source directory, C-Menu/src, and type:
@@ -164,6 +189,7 @@ CMENU_SRC=/usr/local/src/C-Menu
 PREFIX=/home/user/menuapp
 ```
 
+---
 ### Build the C-Menu Executables, Libraries, and Manual Pages
 
 #### CMake Build
@@ -181,6 +207,7 @@ cmake.sh script finishes, change to the build directory and type:
 make
 ```
 
+---
 #### Makefile Build
 
 To build with GNU Makefile, remain in the source directory, C-Menu/src, and type:
@@ -191,6 +218,7 @@ make
 
 ### Install the C-Menu Executables, Libraries, and Manual Pages
 
+---
 #### CMake Install
 
 Change to the C-Menu/src/build directory and type:
@@ -199,6 +227,7 @@ Change to the C-Menu/src/build directory and type:
 sudo make install
 ```
 
+---
 #### Makefile Install
 
 Change to the C-Menu/src directory and type:
@@ -207,6 +236,7 @@ Change to the C-Menu/src directory and type:
 sudo make install
 ```
 
+---
 ### Start C-Menu
 
 Type:
@@ -215,6 +245,7 @@ Type:
 menu
 ```
 
+---
 ## ***New*** C-Menu Documentation
 
 - [C-Menu Manual Page](docs/cmenu.1.md)
@@ -238,6 +269,7 @@ menu
 - [C-Menu Preview](docs/PREVIEW.md)
 - [C-Menu Themes](docs/themes.md)
 
+---
 ## Why C-Menu?
 
 C-Menu is built for users who want terminal applications that are:
@@ -250,6 +282,7 @@ C-Menu is built for users who want terminal applications that are:
 
 Instead of treating menus, forms, selection lists, and viewers as separate one-off programs, C-Menu treats them as reusable building blocks that can be assembled into complete applications.
 
+---
 ## Components
 
 | Component | Purpose                                            | Typical Use                                            |
@@ -263,6 +296,7 @@ Instead of treating menus, forms, selection lists, and viewers as separate one-o
 | `C-Keys`  | Keyboard and mouse diagnostic utility              | Input testing and terminal diagnostics                 |
 
 
+---
 ## Quick Start
 
 See [BUILD](docs/BUILD.md) for full build and install instructions.
@@ -285,6 +319,7 @@ Minimal example:
 
 This example shows one of C-Menu’s core ideas: the menu itself is simple, and the power comes from composing components and external commands.
 
+---
 ## Core Concepts
 
 C-Menu applications are usually built from plain text description files and command lines.
@@ -303,6 +338,7 @@ This makes C-Menu especially effective when you want to combine:
 - terminal UI components
 - low-latency workflows
 
+---
 ## Examples
 
 ### Menu
@@ -330,6 +366,7 @@ Use `menu` when you want:
 - a consistent front end for scripts and utilities
 - a terminal-native application shell
 
+---
 ### Form
 
 `form` is used for entering, editing, validating, and processing structured data.
@@ -370,6 +407,7 @@ Use `form` when you need:
 - query/update cycles
 - integration with external programs
 
+---
 ### Pick
 
 `pick` displays a list of items and lets the user select one or more of them.
@@ -403,6 +441,7 @@ Use `pick` when you need:
 - single- or multi-select workflows
 - dispatching selected items to external commands
 
+---
 ### View
 
 `view` is a fast read-only viewer for files and command output.
@@ -430,6 +469,8 @@ Example:
 - large text files
 - command output that should remain read-only
 
+---
+![lf](screenshots/lf_banner.png)
 ### lf
 
 `lf` is C-Menu’s regular expression file finder. The name can be read as either **list files** or **lightweight find**.
@@ -454,8 +495,8 @@ Example integration with `pick`:
 !pick -S "lf -d 5 '.*\.c$'" -T "Project Tree - Select File to Edit" -c nvim %%
 ```
 
-For performance notes and additional details, see [PERFORMANCE](docs/Performance.md).
-
+---
+![rsh](screenshots/C-Menu_rsh_hdr2.png)
 ### rsh
 
 `rsh` provides a root-shell-oriented administrative workflow intended as an alternative approach to repeatedly invoking `su` or `sudo` for certain tasks.
@@ -470,8 +511,10 @@ This can be useful in tightly controlled environments where short-lived privileg
 
 Click the following link to see how to use rsh:
 
+[rsh Manual Page](../docs/rsh.1.md)
 [rsh how to](../screenshots/rsh_how_to.md)
 
+---
 ## Why the Design Works
 
 C-Menu’s design is effective because it keeps the UI layer simple and composable.
@@ -492,12 +535,14 @@ That makes it a strong fit for:
 - operations workflows
 - systems with limited resources
 
+---
 ## For Developers
 
 For more sophisticated developers, complex applications can be be built using the C-Menu and UAL_UI APIs. These APIs are fully integrated with modern editors and IDEs. As you type C-Menu and UAL_UI function names, you automatically get auto-completion and inline documentation, making it easy to learn and use. That's why C-Menu is an indispensable tool for skill levels ranging from shell script hobbyists to professional developers and system administrators.
 
 The UAL_UI abstracts away the arcane nuances of back-end user interface libraries and gives you access to high-level capabilities, so you can focus on building your application rather than the underlying implementation. C-Menu is full of practical examples and documentation to jump-start your trek into building high performance, user friendly applications.
 
+---
 ## Managing Multiple Independent C-Menu Projects
 
 C-Menu is not just an application, but also an API designed for developers. Before installing C-Menu for the first time, it may be helpful to understand how C-Menu is structured and how it can be used as a development environment.
@@ -571,6 +616,7 @@ the self-contained application directories makes it very easy to:
 
 Just set your environment variables to point to the application you want, and run the executables.
 
+---
 ## The C-Menu Self-contained Environment
 
 The C-Menu Application Directory contains user data and the C-Menu executables and libraries. The application directory is a self-contained environment that can be copied to another system and used immediately, assuming the target system has the requisite libraries and dependencies installed.
@@ -579,6 +625,7 @@ The C-Menu executables, libraries, and man pages are installed with the applicat
 
 To run C-Menu, just set the environment variable, CMENU_HOME, and prepend the C-Menu binary directory to your PATH environment variable.
 
+---
 ### Troubleshooting
 
 The chkinst script checks if the cmenu executables, man pages, and libraries are correctly installed in the specified prefix directory and are the first in the PATH, MANPATH, and LIBPATH respectively.
@@ -639,6 +686,7 @@ normally ~/menuapp/bin, to your PATH environment variable. See C-Menu_bashrc.md 
 
 Also confirm that libcm.so is in your library path as represented by /etc/ld.so.conf. Then, with root privileges, run the ldconfig command to update the shared library cache.
 
+---
 ### Modification
 
 The user is free to modify the source code and build their own version of
@@ -648,6 +696,7 @@ Additionally, modification should be done in a separate branch or fork of the C-
 
 Valgrind and Helgrind are recommended for checking for memory leaks and threading issues. The C-Menu source code has been tested with Valgrind and Helgrind, and any issues found have been fixed. However, it is always a good idea to run these tools on your own modified version of C-Menu, to ensure that there are no new issues introduced.
 
+---
 ## Platform and Requirements
 
 C-Menu is designed for Linux and terminal-based operation.
@@ -668,6 +717,7 @@ Optional integrations may depend on additional external tools such as:
 
 Refer to [INSTALLATION](docs/INSTALL.md) for the exact build and runtime details.
 
+---
 ## Contributing
 
 If you are exploring C-Menu for the first time, a good path is:
@@ -679,10 +729,12 @@ If you are exploring C-Menu for the first time, a good path is:
 
 If you contribute examples, documentation improvements, or fixes, keeping examples small and practical will help new users learn the system quickly.
 
+---
 ## Provenance
 
 Bill Waller, the author of C-Menu, has been developing software for over 30 years. His experience includes founding a software company that built, marketed, and installed an IBM RISC/6000 based Radio / TV Station Management System for more than 500 radio and TV stations worldwide. He sold that software company to RCS in New York which later sold to iHeart Radio. Bill's lifetime dream was to build system administration and developer utilities, and In November of 2025, he started building C-Menu, and has since added the Uniform Abstrasction Layer for User Interfaces (UAL_UI) and his super fast lf file finder. Quoting Bill, "I wanted to build a toolkit that was fast, modular, and script-friendly, and that could be used to create powerful terminal-based applications without the overhead of a heavyweight GUI stack. C-Menu is the result of that vision." What drives Bill? In his words, "I want to build tools that make life easier for developers and system administrators, and that help them get their work done faster and more efficiently. C-Menu is my contribution to that goal."
 
+---
 ## License
 
 ```

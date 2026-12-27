@@ -38,18 +38,28 @@ mkbak() {
 }
 test=true
 echo "This is a pre-release version of the C-Menu application directory installer."
-echo "It currently runs in test mode, which means that no files will be copied or"
-echo "deleted, but it will show the commands that would be executed if it were"
-echo "live."
+echo "It currently runs in test mode by default, which means that no files will"
+echo "be copied or deleted, but it will show the commands that would be executed"
+echo "if it were live."
+echo
+echo "If you wish to run this script in live mode, enter "'"'live'"'" at the prompt."
+# echo
+# echo "If you wish to run this script in test mode, enter "'"'test'"'" at the
+# prompt."
 echo
 read -p "Do you wish to proceed? (y/n)->" answer
-if [ "$answer" != "y" ] && [ "$answer" != "Y" ]; then
-    echo "install.sh cancelled."
-    exit 1
+if [ "$answer" == "live" ]; then
+    test=false
+    echo "Running in live mode."
+else
+    if [ "$answer" != "y" ] && [ "$answer" != "Y" ]; then
+        echo "install.sh cancelled."
+        exit 1
+    fi
 fi
 echo
 if [ "$#" -gt 2 ]; then
-    echo "Usage: $0 [cmenu_home][test]"
+    echo "Usage: $0 [cmenu_home]"
     exit 1
 else
     if [ "$#" -gt 1 ]; then
@@ -79,14 +89,16 @@ else
     fi
 fi
 if [ "$CMENU_HOME" == "" ]; then
-    echo "CMENU_HOME is not set. Please set it to the desired installation directory."
+    echo "CMENU_HOME is not set. Please set it to the desired installation directory,"
+    echo "or specify it as an argument to this script."
+    echo "Usage: $0 [cmenu_home]"
     exit 1
 else
     if [ ! -d "$CMENU_HOME" ]; then
         if [ "$test" == "true" ]; then
-            echo fake: mkdir -p "$CMENU_HOME"
+            echo test: mkdir -p "$CMENU_HOME"
             rc=0
-            fake_directory=true
+            test_directory=true
             n=0
             if [ "$rc" != "0" ]; then
                 echo "Unable to create directory $CMENU_HOME. Please check for errors."
@@ -117,8 +129,8 @@ if [ ! -d "$CMENU_DIST/menuapp" ]; then
 fi
 echo "CMENU_DIST is set to $CMENU_DIST"
 echo "CMENU_HOME is set to $CMENU_HOME"
-if [ -d "$CMENU_HOME" ] || [ "$fake_directory" ]; then
-    if [ "$fake_directory" != "true" ]; then
+if [ -d "$CMENU_HOME" ] || [ "$test_directory" ]; then
+    if [ "$test_directory" != "true" ]; then
         n=$(ls $CMENU_HOME | wc -l)
     fi
     if ([ $n -ne 0 ]); then
@@ -152,7 +164,7 @@ if [ -d "$CMENU_HOME" ] || [ "$fake_directory" ]; then
             fi
             echo "Updating existing installation..."
             if [ "$test" == "true" ]; then
-                echo fake cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
+                echo test cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
                 rc=0
             else
                 echo cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
@@ -188,7 +200,7 @@ if [ -d "$CMENU_HOME" ] || [ "$fake_directory" ]; then
                 fi
             fi
             if [ "$test" == "true" ]; then
-                echo fake rm -rf "$CMENU_HOME"
+                echo test rm -rf "$CMENU_HOME"
                 rc=0
             else
                 echo "Live mode: Fles will be deleted."
@@ -202,7 +214,7 @@ if [ -d "$CMENU_HOME" ] || [ "$fake_directory" ]; then
                 exit 1
             fi
             if [ "$test" == "true" ]; then
-                echo fake cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
+                echo test cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
                 rc=0
             else
                 echo cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
@@ -223,8 +235,8 @@ if [ -d "$CMENU_HOME" ] || [ "$fake_directory" ]; then
         esac
     else
         if [ "$test" == "true" ]; then
-            echo fake mkdir -p "$CMENU_HOME"
-            echo fake cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
+            echo test mkdir -p "$CMENU_HOME"
+            echo test cp -Rpdu "$CMENU_DIST/menuapp/*" "$CMENU_HOME"
             rc=0
         else
             echo mkdir -p "$CMENU_HOME"
@@ -251,7 +263,7 @@ if [ -d "$CMENU_HOME" ] || [ "$fake_directory" ]; then
         fi
     fi
 fi
-if [ ! -d "$CMENU_HOME" ] && [ $fake_directory != true ]; then
+if [ ! -d "$CMENU_HOME" ] && [ $test_directory != true ]; then
     echo "Installation failed. $CMENU_HOME does not exist."
     exit 1
 fi
@@ -260,7 +272,7 @@ if [ "$rc" -ne "0" ]; then
     exit 1
 fi
 echo
-if [ $fake_directory ]; then
+if [ $test_directory ]; then
     echo 'export CMENU_HOME=$CMENU_HOME >"$CMENU_HOME"/"$SHELL".rc'
     echo 'PATH=$CMENU_HOME/bin:$PATH >"$CMENU_HOME"/"$SHELL".rc'
 else
