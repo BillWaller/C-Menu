@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
-#   benchlf
-#   relative performance of top file finders, find, fd, and lf
-#   lf - A Lightning Fast File Finder
-#   Copyright © Bill Waller 2025, 2026
-#   MIT License
-#   billxwaller@gmail.com
-#   7t5x0xbwlf
-#
+# benchlf
+# relative performance of top file finders, find, fd, and lf
+# lf - A lightning fast, lock-free, multi-threaded file finder for linux
+# Copyright © Bill Waller 2025, 2026
+# MIT License
+# billxwaller@gmail.com
+# 7t5v3xbwlf
+
 directory="/home/bill"
 
-a[1]="find $directory"
-a[2]="fd . -H -I $directory"
-
+a[0]="/usr/bin/find -O3 $directory"
+a[1]="./lf -F -H -CN -T15 $directory"
+a[2]="/usr/bin/fd . -H -I $directory"
+PUT="./lf"
+flag=""
 red="[0;31m"
 green="[0;32m"
 reset="[0m"
@@ -21,9 +23,21 @@ for i in "${!a[@]}"; do
     CommandStr="${a[$i]}"
     Command=$(echo $CommandStr | cut -d' ' -f1)
     echo $CommandStr
-    /bin/time -o time.out $CommandStr | wc -l >wc.out
-    grep -v "^Command" time.out
-    if [ "$Command" = "find" ]; then
+    outfile="$Command.out"
+    if [ "$flag" = "c" ]; then
+        #        /bin/time -o time.out $CommandStr >$outfile
+        timer -o time.out $CommandStr >$outfile
+        wc -l $outfile | cut -d' ' -f1 >wc.out
+    else
+        if [ "$flag" == "n" ]; then
+            /bin/time -o time.out $CommandStr | wc -l >wc.out
+        else
+            ./timer -o time.out $CommandStr | wc -l >wc.out
+        fi
+    fi
+    # grep -v "^Command" time1.out
+    cat time.out
+    if [ "$Command" = "/usr/bin/find" ]; then
         expected=$(cat wc.out)
         expected=$(($expected - 1))
         echo "found $(cat wc.out) files"
@@ -40,11 +54,13 @@ for i in "${!a[@]}"; do
         fi
     fi
 done
+rm time.out wc.out
+exit 0
 echo ================================================
-CommandStr="./lf -H $directory"
-for i in 10 11 12 13 14 15 16; do
+CommandStr="$PUT -H $directory"
+for i in 6 7 8 9 10 11 12 13 14 15 16; do
     echo $CommandStr -T$i
-    /bin/time -o time.out $CommandStr -T$i | wc -l >wc.out
+    timer -o time.out $CommandStr -T$i | wc -l >wc.out 2>&1
     grep -v "^Command" time.out
     echo -n "expected $expected, "
     if [ "$expected" = "$(cat wc.out)" ]; then

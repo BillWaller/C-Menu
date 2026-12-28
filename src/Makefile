@@ -75,7 +75,7 @@ else
 endif
 
 MANPAGES:=cmenu.1.gz form.1.gz pick.1.gz view.1.gz lf.1.gz rsh.1.gz \
-		  timer.1.gz whence.1.gz
+		  detach.1.gz timer.1.gz whence.1.gz
 
 OTHER:=CMenu.conf
 
@@ -289,6 +289,10 @@ pick.1.gz:	../docs/pick.1.md
 	pandoc -f markdown-smart -standalone --to man ../docs/pick.1.md -o pick.1
 	gzip -f pick.1
 
+detach.1.gz:	../docs/detach.1.md
+	pandoc -f markdown-smart -standalone --to man ../docs/detach.1.md -o detach.1
+	gzip -f detach.1
+
 timer.1.gz:	../docs/timer.1.md
 	pandoc -f markdown-smart -standalone --to man ../docs/timer.1.md -o timer.1
 	gzip -f timer.1
@@ -349,6 +353,7 @@ install:
 	install -CDp form.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp pick.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp whence.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp detach.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp timer.1.gz	-t $(INSTALL_MAN_DIR)
 	./chkinst Makefile $(PREFIX) 2>&1
 	./manifest.sh
@@ -367,22 +372,32 @@ install_man:
 	install -CDp form.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp pick.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp whence.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp detach.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp timer.1.gz	-t $(INSTALL_MAN_DIR)
 
 uninstall:
-	$(INSTALL_BIN_DIR)/menu \
-	$(INSTALL_BIN_DIR)/form \
-	$(INSTALL_BIN_DIR)/pick \
-	$(INSTALL_BIN_DIR)/view \
-	$(INSTALL_BIN_DIR)/ckeys \
-	$(INSTALL_BIN_DIR)/detach \
-	$(INSTALL_BIN_DIR)/rsh \
-	$(INSTALL_BIN_DIR)/rsh_static \
-	$(INSTALL_BIN_DIR)/rsh_pam \
-	$(INSTALL_BIN_DIR)/ush \
-	$(INSTALL_BIN_DIR)/enterchr \
-	$(INSTALL_BIN_DIR)/enterstr \
-	$(INSTALL_BIN_DIR)/stripansi \
-	$(INSTALL_BIN_DIR)/timer \
-	$(INSTALL_BIN_DIR)/lf \
-	$(INSTALL_LIB_DIR)/libcm.so
+	rm -f $(INSTALL_BIN_DIR)/menu
+	rm -f $(INSTALL_BIN_DIR)/form
+	rm -f $(INSTALL_BIN_DIR)/pick
+	rm -f $(INSTALL_BIN_DIR)/view
+	rm -f $(INSTALL_BIN_DIR)/ckeys
+	rm -f $(INSTALL_BIN_DIR)/detach
+	rm -f $(INSTALL_BIN_DIR)/rsh
+	rm -f $(INSTALL_BIN_DIR)/rsh_static
+	rm -f $(INSTALL_BIN_DIR)/rsh_pam
+	rm -f $(INSTALL_BIN_DIR)/enterchr
+	rm -f $(INSTALL_BIN_DIR)/enterstr
+	rm -f $(INSTALL_BIN_DIR)/stripansi
+	rm -f $(INSTALL_BIN_DIR)/timer
+	rm -f $(INSTALL_BIN_DIR)/lf
+	rm -f $(INSTALL_LIB_DIR)/libcm.so*
+	rm -f $(INSTALL_MAN_DIR)/cmenu.1.gz
+	rm -f $(INSTALL_MAN_DIR)/cmenu.1.gz
+	rm -f $(INSTALL_MAN_DIR)/lf.1.gz
+	rm -f $(INSTALL_MAN_DIR)/rsh.1.gz
+	rm -f $(INSTALL_MAN_DIR)/view.1.gz
+	rm -f $(INSTALL_MAN_DIR)/form.1.gz
+	rm -f $(INSTALL_MAN_DIR)/pick.1.gz
+	rm -f $(INSTALL_MAN_DIR)/whence.1.gz
+	rm -f $(INSTALL_MAN_DIR)/detach.1.gz
+	rm -f $(INSTALL_MAN_DIR)/timer.1.gz

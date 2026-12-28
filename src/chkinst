@@ -40,6 +40,7 @@ if [ "$PREFIX" != "" ]; then
         exit 1
     fi
 fi
+export PATH=$PREFIX/bin:$PATH
 IFS="
 "
 f_success=false

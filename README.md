@@ -557,8 +557,6 @@ developers working on multiple independent applications, and users who want to
 run different versions of C-Menu, each with its own configuration files,
 scripts, and data files. Each application directory contains the source code, executables, libraries, and manual pages as a compatible set that can be copied to another system and used immediately.
 
-To run C-Menu, you can set the environment variable, CMENU_HOME, and prepend the C-Menu binary directory to your PATH environment variable, or run the convenience scripts in the application directory, start and dev.
-
 ---
 ## Managing Multiple Independent C-Menu Projects
 
@@ -599,18 +597,18 @@ environment variable to point to the global C-Menu binary directory.
 ---
 ### Troubleshooting
 
-The chkinst script checks if the cmenu executables, man pages, and libraries are correctly installed in the specified prefix directory and are the first in the PATH, MANPATH, and LIBPATH respectively.
+The chkinst script verifies that the cmenu executables, man pages, and libraries are correctly installed in the specified prefix directory and are the first found in the PATH, MANPATH, and LIBPATH respectively.
 
 Cd to the C-Menu/src directory and type:
 
 ```bash
-./chkinst
+./chkinst $CMENU_HOME
 ```
-
 
 You should see a list of installed files similar to the following:
 
-```./chkinst /home/bill/menuapp
+```bash
+./chkinst /home/bill/menuapp
 /home/bill/menuapp/bin/form ok
 /home/bill/menuapp/bin/lf ok
 /home/bill/menuapp/bin/menu ok

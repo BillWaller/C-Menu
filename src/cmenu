@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+#   cmenu
+#   Set environment variables and start cmenu in the specified directory
+#   or the current directory if no directory is specified.
+#   C-Menu - A User Interface Toolkit
+#   Copyright © Bill Waller 2025, 2026
+#   MIT License
+#   billxwaller@gmail.com
+#   7t5x0xbwlf
+
+if [ "$#" -gt 0 ]; then
+    if [ ! -d "$1" ]; then
+        echo "Error: $1 is not a valid directory."
+        echo "usage: cmenu [directory]"
+        exit 1
+    fi
+    cmenu_dir="$1"
+    cd "$cmenu_dir"
+    shift
+fi
+CMENU_HOME="$(cd $cmenu_dir && pwd)"
+cd - >/dev/null 2>&1
+export PATH=$CMENU_HOME/bin:$PATH
+menupath="$(which menu 2>/dev/null)"
+if [ "$menupath" != "$CMENU_HOME/bin/menu" ]; then
+    echo "Error: menu command not found in $CMENU_HOME/bin."
+    echo "Please ensure that the cmenu package is installed and the bin directory is in your PATH."
+    exit 1
+fi
+export CMENU_SRC="$CMENU_HOME/src"
+menu "$@"
