@@ -90,7 +90,6 @@ int main(int argc, char **argv) {
     char exec_cmd[MAXLEN] = "/usr/bin/bash";
     char *p;
     int c;
-    bool ssh_login = false;
     int status;
     pid_t pid;
 
@@ -140,17 +139,9 @@ int main(int argc, char **argv) {
         strncpy(exec_cmd, p, MAXLEN - 1);
     cargv[0] = strdup(exec_cmd);
     c = 1;
-    if (argc > 0) {
-        for (int i = 1; i < argc; i++) {
-            if (strcmp(argv[i], "-i") == 0) {
-                cargv[c++] = strdup("-i");
-            } else if (strcmp(argv[i], "-D1") == 0 && ssh_login) {
-                fprintf(stderr, _("SSH authentication succeeded\n"));
-            } else {
-                cargv[c++] = strdup(argv[i]);
-            }
-        }
-    }
+    if (argc > 0)
+        for (int i = 1; i < argc; i++)
+            cargv[c++] = strdup(argv[i]);
     cargv[c] = nullptr;
     pid = fork();
     switch (pid) {
