@@ -284,6 +284,8 @@ set(MAN1_PAGES
     timer
     view
     whence
+    detach
+    merge_ls_solors
 )
 
 set(MAN1_OUTPUTS "")

@@ -4,11 +4,21 @@
 <!-- mtoc-start -->
 
 * [lf](#lf)
-  * [Building lf](#building-lf)
+  * [Download lf](#download-lf)
+    * [Download the Source Code](#download-the-source-code)
+      * [HTTPS](#https)
+      * [SSH](#ssh)
+      * [GitHub CLI](#github-cli)
+  * [CMake Build System](#cmake-build-system)
+  * [Makefile Build System](#makefile-build-system)
+  * [Documentation](#documentation)
+  * [Resolving PATH Conflicts](#resolving-path-conflicts)
+  * [Install in a Custom Path](#install-in-a-custom-path)
+    * [CMake Build System With Custom Path](#cmake-build-system-with-custom-path)
+    * [Makefile Build System With Custom Path](#makefile-build-system-with-custom-path)
   * [Augmentation](#augmentation)
-  * [lf Examples:](#lf-examples)
-    * [Short format sorted](#short-format-sorted)
-    * [Long format sorted](#long-format-sorted)
+    * [Sample lf Output](#sample-lf-output)
+    * [lf with Xargs](#lf-with-xargs)
     * [lf as Pick input](#lf-as-pick-input)
     * [lf with C-Menu Pick](#lf-with-c-menu-pick)
       * [lf and Pick with Rustlings Exercises](#lf-and-pick-with-rustlings-exercises)
@@ -48,48 +58,96 @@
 
 # lf
 
-## Building lf
+---
+## Download lf
 
-Initial build:
+### Download the Source Code
 
-Change to the source directory, lf/src, and:
-
-1. Generate the Build system inside the "build" folder.
+#### HTTPS
 
 ```bash
-cmake -B build -DCMAKE_BUILD_TYPE=Release
+https://github.com/BillWaller/lf.git
 ```
 
-2. Compile the project
+#### SSH
 
 ```bash
-cmake --build build
+git@github.com:BillWaller/lf.git
 ```
 
-3. Install the binaries (Default prefix is /usr/local)
+#### GitHub CLI
 
 ```bash
-sudo cmake --install build
-```
-
-4. If you want to make sure that the lf you just installed is the same one in
-   your PATH, from lf/src, run the following command:
-
-```bash
-    which lf
+gh repo clone BillWaller/lf
 ```
 
 ---
+## CMake Build System
 
-- To install lf in a custom path (the PREFIX variable from your Makefile), swap step 1 with:
+Change to the source directory, lf/src, and type:
 
 ```bash
-    cmake -B build -DCMAKE_INSTALL_PREFIX=/your/custom/path \
-          -DCMAKE_BUILD_TYPE=Release
+./build.sh
+```
+
+Still in the lf/src directory, type:
+
+```bash
+sudo ./build.sh install
 ```
 
 ---
+## Makefile Build System
 
+Change to the source directory, lf/src, and type:
+
+```bash
+make
+```
+
+Still in the lf/src directory, type:
+
+```bash
+    sudo make install
+```
+
+---
+## Documentation
+
+[lf manual page](docs/lf.1.md)
+[timer manual page](docs/timer.1.md)
+[merge_ls_colors manual page](docs/merge_ls_colors.1.md)
+
+---
+## Resolving PATH Conflicts
+
+If you get a message that lf, timer, and/or lf.1.gz are not "first in PATH", this is normal, and indicates that an older file with the same name is already in your PATH, preceding the file you are installing. To prevent the older file from being found first in the search order, answer "y" when the installer asks if it can delete the older file. Once the older file is removed, a message confirming that the new file is "ok", means it will be the first found.
+
+```bash
+    /home/user/menuapp/bin/lf not first in PATH
+    May I delete /home/usr/menuapp/bin/lf? (y/n)->y
+    /usr/local/bin/lf ok
+```
+
+---
+## Install in a Custom Path
+
+To install lf in a custom path, such as $HOME/.local/bin, execute build.sh
+  with that path as the argument. For example:
+
+### CMake Build System With Custom Path
+
+```bash
+    sudo ./build.sh install $HOME/.local/bin
+```
+
+### Makefile Build System With Custom Path
+
+```bash
+    sudo make install PREFIX=$HOME/.local/bin
+```
+
+---
 ## Augmentation
 
 For shell scripting, it is strongly recommended that you augment lf with xargs, an application that builds and executes command lines from standard input. See:
@@ -104,11 +162,13 @@ Usage:
 lf [option ...] [path] | xargs [option ...] [command] [initial-argument ...]
 ```
 
-## lf Examples:
+---
+### Sample lf Output
 
-[lf manual page](docs/lf.1.md)
+Below, find and lf produce identical information, though they do look different.
+Find is on the left, and lf (bordered in red) is on the right.
 
-### Short format sorted
+![find vs lf](../screenshots/lf_find.png)
 
 A simple lf command on a small subdirectory.
 
@@ -121,7 +181,7 @@ A simple lf command on a small subdirectory.
 
 ![lf Screenshot](../screenshots/lf_dircolors.png)
 
-### Long format sorted
+### lf with Xargs
 
 ![lf long form](../screenshots/lf_dircolors2.png)
 
@@ -193,8 +253,7 @@ Some have suggested that lf stands for "lightweight finder", "lightning fast fil
 
 ### find (GNU findutils) version 4.11.0
 
-Considered to be the Gold standard, Find It is the most widely used file finder on the planet. It's rock-solid stability and exceptional speed for a single-threaded finder make it the top choice of millions of users worldwide. Find is a great choice when reliability, compatibility, and a full set of features is important. Literally every Unix and Linux distribution ships with find, and it is the default file finder on most systems. No matter which distribution you use, many if its scripts and utilities rely on find. This is what you call a no-brainer. You must have find installed on your system, and that is not debatable. You might as well embrace it.
-kkkk
+Considered to be the Gold standard, Find It is the most widely used file finder on the planet. It's rock-solid stability and exceptional speed for a single-threaded finder make it the top choice of millions of users worldwide. Find is a great choice when reliability, compatibility, and a full set of features is important. Literally every Unix and Linux distribution ships with find, and it is the default file finder on most systems. No matter which distribution you use, many of its scripts and utilities rely on find. This is what you call a no-brainer. You must have find installed on your system, and that is not debatable.
 
 ### fd version 10.5.0
 
@@ -202,7 +261,7 @@ A modern and capable alternative to find, fd is written in Rust and is designed 
 
 ### lf version 0.3.3
 
-lf is a new file finder that is designed to be fast, efficient, and easy to use. It is written in C23, the latest version of the C programming language, and it uses advanced software technologies to achieve its speed and efficiency. lf is a good choice for users who want a fast, multi-threaded file finder that is easy to use and has a small footprint.
+lf is a new file finder that is designed to be fast, efficient, and easy to use. It is written in C23, the latest version of the C programming language, and it uses advanced software technologies to achieve its superior speed and efficiency. lf is a good choice for users who want a fast, multi-threaded file finder that is easy to use and has a small footprint.
 
 ## Summary of The Three File Finders
 
@@ -217,9 +276,9 @@ So, get all three file finders and try them out for yourself. You will find that
 
 We can't rely on the next generation of hardware to magically make our software faster. If we want more for our money, we must recapture some of our hardware investment through software performance. It's not just about how long it takes a particular program to run, but how reducing the load frees up system resources so every other program can run faster. The hardware has carried the software for too long, and it's time for the software to carry the hardware. 
 
-We saw an opportunity using landmark C23 tools, to create a file finder that is ten times faster than find and three times faster than fd. That was the easy part. Because the competition is so good, it had to be easy to use, reliable, and useful. And because SSD's are no longer cheap, it is Just as important that it is small, and not just small, but ultra-small. We wanted a file finder so small it could be easily installed on any system, and would consume minimal disk space and memory. If we could do that, we knew it would be a winner. We concentrated on building and streamlining rock-solid core-logic, packed in the most advanced software technologies, and optimized it to be extremely performant.
+We saw an opportunity using landmark C23 tools, to create a file finder that is ten times faster than find and three times faster than fd. That was the easy part. Because the competition is so good, it had to be easy to use, reliable, and useful. And because SSD's are no longer cheap, it is Just as important that it is small, and not just small, but ultra-small. We wanted a file finder so small it could be easily installed on any system, and would consume minimal disk space and memory. If we could do that while retaining a comprehensive feature set, we knew it would be a winner. We concentrated on building and streamlining rock-solid core-logic, packed in the most advanced software technologies, and optimized it to be extremely performant.
 
-At the present time, lf conspicuously does not have an ignore files feature, and it's not because we don't think it's a good feature. We simply haven't settled on a design, and there are several ways we can go. We expect to add an ignore files in the not too distant future, but we will choose right over fast. In the meantime, there is certainly nothing wrong with fd if you need an ignore files feature. fd's ignore files feature is a well-designed and widely used implementation.
+At the present time, lf conspicuously does not have an ignore files feature, and it's not because we don't think it's a good feature. We simply haven't settled on an implementation design, and there are several ways we can go. We expect to add an ignore files in the not too distant future, but we will choose right over fast. In the meantime, there is certainly nothing wrong with fd if you need an ignore files feature. fd's ignore files feature is a well-designed and widely used implementation.
 
 lf provides an extremely useful and unique feature, the ability check for and report cyclic symbolic links while traversing directories, with barely any impact on performance. If you have ever had a cyclic symbolic link in your directory tree, you know how frustrating it can be to have a file finder get stuck in an infinite loop. Cyclic symbolic links are a common problem, and they can be difficult to detect. If you want a file finder that can perform a complete and thorough scan of your directory tree, reporting not only links to nowhere, but cyclic symbolic links as well, then you will want lf.
 
@@ -234,7 +293,7 @@ Always take benchmarks with a grain of salt. The results can vary depending on t
 
 
 | Run | Command               | Centiseconds | CPU% | Memory | Faults | Files   |
-| --- | --------------------- | ------------ | ---- | ------ | ------ | ------- |
+| --- | --------------------- | -----------: | ---: | ------ | -----: | ------- |
 | A1  | find /home/bill       | 86           | 99   | 35,108 | 12,116 | 451,127 |
 | A3  | fd . -H -I /home/bill | 28           | 567  | 46,828 | 13,412 | 451,126 |
 | A2  | lf -F -H /home/bill   | 7            | 1038 | 62,348 | 998    | 451,126 |
@@ -265,7 +324,7 @@ benchmarks on a multi-tasking operating system. The results are similar to the f
 
 
 | Run | Command               | Centiseconds | CPU% | Memory | Faults | Files   |
-| --- | --------------------- | ------------ | ---- | ------ | ------ | ------- |
+| --- | --------------------- | -----------: | ---: | -----: | -----: | ------- |
 | B1  | find /home/bill       | 75          | 99   | 35,244 | 12,231 | 456,485 |
 | B3  | fd . -H -I /home/bill | 24          | 582  | 50,404 | 12,931 | 456,484 |
 | B2  | lf -F -H /home/bill   | 6           | 1028 | 62,472 | 966    | 456,484 |
@@ -289,6 +348,8 @@ expected 456484 files, found 456484 files
 0inputs+0outputs (0major+12931minor)pagefaults 0swaps
 expected 456484 files, found 456484 files
 
+---
+
 ## Benchmark Notes and Disclaimer
 
 1\. find counts the root directory as a file, while fd and lf do not. This
@@ -308,7 +369,7 @@ it didn't seem to make much difference.
 
 
 | Binary | Size in Bytes | Notes    |
-| ------ | ------------- | -------- |
+| ------ | ------------: | -------- |
 | find   | 221,480       | stripped |
 | fd     | 3,644,336     | stripped |
 | lf     | 75,456        | stripped |
@@ -321,7 +382,7 @@ objectionable nor surprising, given the incredibly generous feature set of find.
 
 ### fd
 
-This is the one thing about fd that is a little surprising. Notice that the fd executable is roughly 60 times that of lf. That is a significant difference in size, ~and it is a testament to the efficiency of the lf implementation~ \[sic\]. I struck the second part of that sentence for fear someone might not realize it was tongue-in-cheek. However, the first part is true. The size differential here has nothing to do with programmer skill or coding efficiency. It's simply because fd was written in Rust and lf was written in C.
+This is the one thing about fd that is a little surprising. Notice that the fd executable is roughly 60 times that of lf. That is a significant difference in size, ~and it is a testament to the efficiency of the lf implementation~ \[sic_\]. I struck the second part of that sentence for fear someone might not realize it was tongue-in-cheek. However, the first part is true. The size differential here has nothing to do with programmer skill or coding efficiency. It's simply because fd was written in Rust and lf was written in C.
 
 Don't get me wrong. I read the Rust book and worked all of the Rustlings exercises more than once. I have written several programs from scratch in Rust. Rust is a great language, but in its present state, it is not ideal for low-level system engineering applications such as file finders. One needs only to extrapolate the size of a Linux Kernel written in Rust to see that.
 
@@ -457,7 +518,7 @@ The restriction of ~10 million files has been removed.
 ```
 lf - A lightning fast, lock-free, multi-threaded file finder for linux
 Copyright © Bill Waller 2025, 2026
-MIT_LICENSE
+MIT License
 billxwaller@gmail.com
 7t5v3xbwlf
 ```
