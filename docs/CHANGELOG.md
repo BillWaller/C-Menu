@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-28T08:39:13-06:00* - FIXES: Modified the chkinst script to use which and find instead of whence and lf because on initial install, the whence and lf commands are not available. Also, removed the daemon.c file from the src directory and moved it to src/work/daemon.c. 
+
+*2026-12-27T20:33:53-06:00* - Update CHANGELOG.md 
+
 *2026-12-27T20:33:39-06:00* - DOCUMENTATION UPDATES 
 
 *2026-12-27T15:55:10-06:00* - Update CHANGELOG.md 
