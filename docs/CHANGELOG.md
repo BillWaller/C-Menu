@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-28T17:06:59-06:00* - DOCUMENTATION UPDATES 
+
+*2026-12-28T11:56:19-06:00* - Update CHANGELOG.md 
+
 *2026-12-28T11:55:45-06:00* - DOCUMENTATION UPDATE: Added manual page for merge_ls_colors. 
 
 *2026-12-28T11:08:13-06:00* - Update CHANGELOG.md 
