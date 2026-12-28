@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-28T11:55:45-06:00* - DOCUMENTATION UPDATE: Added manual page for merge_ls_colors. 
+
+*2026-12-28T11:08:13-06:00* - Update CHANGELOG.md 
+
 *2026-12-28T11:06:41-06:00* - FIXES: Corrected an error in Makefile so that the manual page for detach is generated correctly. Other minor changes to the Makefile and README.md. 
 
 *2026-12-28T08:40:53-06:00* - Update CHANGELOG.md 
