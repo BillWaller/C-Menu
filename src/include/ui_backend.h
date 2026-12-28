@@ -48,7 +48,6 @@ extern "C" {
 #define ATTR_FORMAT(archetype, fmt_idx, first_arg) [[gnu::format(archetype, fmt_idx, first_arg)]]
 #endif
 #endif
-
 #ifndef ATTR_FORMAT
 #if defined(__GNUC__) || defined(__clang__)
 #define ATTR_FORMAT(archetype, fmt_idx, first_arg) __attribute__((format(archetype, fmt_idx, first_arg)))

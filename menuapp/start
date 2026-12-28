@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#   start
+#   set the environment variables and execute the menu program
+#   C-Menu - A User Interface Toolkit
+#   Copyright © Bill Waller 2025, 2026
+#   MIT License
+#   billxwaller@gmail.com
+#   7t5x0xbwlf
+
+CMENU_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export CMENU_SRC=$CMENU_HOME/src
+export PATH=$CMENU_HOME/bin:$PATH
+if [ "$?" != "0" ]; then
+    echo menu not found in PATH
+    echo check for errors
+fi
+menu

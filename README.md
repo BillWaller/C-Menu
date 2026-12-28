@@ -33,8 +33,9 @@
     * [rsh](#rsh)
   * [Why the Design Works](#why-the-design-works)
   * [For Developers](#for-developers)
-  * [Managing Multiple Independent C-Menu Projects](#managing-multiple-independent-c-menu-projects)
   * [The C-Menu Self-contained Environment](#the-c-menu-self-contained-environment)
+  * [Managing Multiple Independent C-Menu Projects](#managing-multiple-independent-c-menu-projects)
+  * [Managing Multiple C-Menu Projects with the Same C-Menu Version](#managing-multiple-c-menu-projects-with-the-same-c-menu-version)
     * [Troubleshooting](#troubleshooting)
     * [Modification](#modification)
   * [Platform and Requirements](#platform-and-requirements)
@@ -548,70 +549,38 @@ The UAL_UI abstracts away the arcane nuances of back-end user interface librarie
 - [UAL_UI API Reference](docs/UAL_UI_API.md)
 
 ---
+## The C-Menu Self-contained Environment
+
+The C-Menu Application Directory is a self-contained environment that includes
+everything you need to run a particular C-Menu application. It was designed for
+developers working on multiple independent applications, and users who want to
+run different versions of C-Menu, each with its own configuration files,
+scripts, and data files. Each application directory contains the source code, executables, libraries, and manual pages as a compatible set that can be copied to another system and used immediately.
+
+To run C-Menu, you can set the environment variable, CMENU_HOME, and prepend the C-Menu binary directory to your PATH environment variable, or run the convenience scripts in the application directory, start and dev.
+
+---
 ## Managing Multiple Independent C-Menu Projects
 
-C-Menu is not just an application, but also an API designed for developers. Before installing C-Menu for the first time, it may be helpful to understand how C-Menu is structured and how it can be used as a development environment.
-
-To use C-Menu as a multi-project development environment, start each new project by cloning the C-Menu application directories. If you intend to modify the C-Menu source for the project, also clone the C-Menu/src and C-Menu/docs directories. For example:
+A developer can name menu application directories according to the project they are working on, and then switch between them instantly with the scripts provided in the C-Menu application directories. To run C-Menu in a particular application directory, type:
 
 ```bash
-cp -Rpdu C-Menu C-Menu-p1
-cp ~/menuapp ~/menuapp-p1
-cp C-Menu/src ~/menuapp-p1/src
-cp C-Menu/docs ~/menuapp-p1/docs
+/usr/local/myproject/start
 ```
 
-To use the new C-Menu-p1, change the CMENU_HOME environment variable to point to the new application directory and add ~/menuapp-p1/bin to the PATH environment variable.
+The C-Menu executables in each application directory are independent of each
+other, so you can run multiple versions of C-Menu simultaneously on the same system without conflicts. Each application directory can have its own configuration files, scripts, and data files, making it easy to manage multiple projects.
+
+To work on the C-Menu source code for a specific project, you can open that application's source directory by typing:
 
 ```bash
-export CMENU_HOME=~/menuapp-p1
-PATH=~/menuapp-p1/bin:$PATH
-export CMENU_SRC=~/menuapp-p1/src
+/usr/local/myproject/dev
 ```
 
-Then modify the source and/or the application files in \~/menuapp-p* as needed per the requirements of your project.
+That script will set the proper environment variables and change to the source directory for that project. You can then modify the source code, build, and test your changes with the same CMake and Makefile commands, without affecting other projects. You can make modifications to the source code without affecting any other project.
 
-In ~/menuapp-p1/src, modify Prefix.mk to point to \~/menuapp-p1:
-
-```bash
-echo PREFIX=/home/user/menuapp-p1 >Prefix.mk
-```
-
-To use C-Menu-p1, change the CMENU_HOME environment variable to point to the new application directory, ~/menuapp-p1. Then modify the C-Menu-p1 source and/or the application files in \~/menuapp-p1 per the requirements of your project. In the C-Menu-p1 source directory, modify the Makefile or CMake PREFIX to install the executables and libraries in the \~/menuapp-p1 application directory. Keep the original C-Menu source and application directories as masters for creating new projects.
-
-TIP: Set up aliases in your shell configuration file to quickly switch between different C-Menu projects. For example:
-
-```bash
-alias cmenu1='export CMENU_HOME=~/menuapp-p1; export PATH=~/menuapp-p1/bin:$PATH'
-alias cmenu2='export CMENU_HOME=~/menuapp-p2; export PATH=~/menuapp-p2/bin:$PATH'
-```
-
-If you have bash, you can add the following configuration to your ~/.bashrc, so
-you can quickly change to the project directory and change your CMENU_HOME
-environment variable by typing p1.
-
-```bash
-# prepend a directory to the PATH environment variable if not already present
-prepend_path() {
-    case ":${PATH}:" in
-    *:"$1":*) ;;
-    *)
-        PATH="$1:$PATH"
-        ;;
-    esac
-}
-p1() {
-    export CMENU_HOME="$HOME/menuapp""-p1"
-    export CMENU_SRC="$CMENU_HOME"/src"
-    [ -d "$CMENU_HOME/bin" ] && prepend_path "$CMENU_HOME/bin"
-    cd "$CMENU_SRC"
-    ls || return
-}
-```
-
-
-Installing and accessing the C-Menu executables, libraries, and man pages from
-the self-contained application directories makes it very easy to:
+Installing and accessing the C-Menu executables, libraries, man pages and source
+code from the self-contained application directories makes it very easy to:
 
 - build, test, and deploy customized C-Menu applications
 - manage multiple versions of C-Menu
@@ -619,16 +588,13 @@ the self-contained application directories makes it very easy to:
 - run different versions of C-Menu simultaneously on the same system without
   conflicts
 
-Just set your environment variables to point to the application you want, and run the executables.
-
 ---
-## The C-Menu Self-contained Environment
+## Managing Multiple C-Menu Projects with the Same C-Menu Version
 
-The C-Menu Application Directory contains user data and the C-Menu executables and libraries. The application directory is a self-contained environment that can be copied to another system and used immediately, assuming the target system has the requisite libraries and dependencies installed.
-
-The C-Menu executables, libraries, and man pages are installed with the application files in self-contained application directories.
-
-To run C-Menu, just set the environment variable, CMENU_HOME, and prepend the C-Menu binary directory to your PATH environment variable.
+It is just as easy to install C-Menu's executables, libraries, and man pages in
+a global location, and then run multiple independent C-Menu projects that
+contain different configuration files, scripts, and data. Just set the PATH
+environment variable to point to the global C-Menu binary directory. 
 
 ---
 ### Troubleshooting

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#   dev
+#   set the environment variables and cd to the C-Menu source directory
+#   C-Menu - A User Interface Toolkit
+#   Copyright © Bill Waller 2025, 2026
+#   MIT License
+#   billxwaller@gmail.com
+#   7t5x0xbwlf
+
+CMENU_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PATH=$CMENU_HOME/bin:$PATH
+export CMENU_SRC=$CMENU_HOME/src
+cd "$CMENU_SRC"/src
+$SHELL

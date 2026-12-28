@@ -41,7 +41,7 @@
 #ifndef MAXLEN
 #define MAXLEN 256
 #endif
-
+#define MAXARGS 64
 #ifdef VERBOSE
 bool F_VERBOSE = true;
 #else
@@ -86,7 +86,7 @@ void ABEND(int e, char const *);
     @endcode
     */
 int main(int argc, char **argv) {
-    char *cargv[30];
+    char *cargv[MAXARGS];
     char exec_cmd[MAXLEN] = "/usr/bin/bash";
     char *p;
     int c;
