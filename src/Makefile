@@ -75,7 +75,7 @@ else
 endif
 
 MANPAGES:=cmenu.1.gz form.1.gz pick.1.gz view.1.gz lf.1.gz rsh.1.gz \
-		  detach.1.gz timer.1.gz whence.1.gz
+		  detach.1.gz timer.1.gz whence.1.gz merge_ls_colors.1.gz
 
 OTHER:=CMenu.conf
 
@@ -293,6 +293,10 @@ detach.1.gz:	../docs/detach.1.md
 	pandoc -f markdown-smart -standalone --to man ../docs/detach.1.md -o detach.1
 	gzip -f detach.1
 
+merge_ls_colors.1.gz:	../docs/merge_ls_colors.1.md
+	pandoc -f markdown-smart -standalone --to man ../docs/merge_ls_colors.1.md -o merge_ls_colors.1
+	gzip -f merge_ls_colors.1
+
 timer.1.gz:	../docs/timer.1.md
 	pandoc -f markdown-smart -standalone --to man ../docs/timer.1.md -o timer.1
 	gzip -f timer.1
@@ -355,6 +359,7 @@ install:
 	install -CDp whence.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp detach.1.gz	-t $(INSTALL_MAN_DIR)
 	install -CDp timer.1.gz	-t $(INSTALL_MAN_DIR)
+	install -CDp merge_ls_colors.1.gz	-t $(INSTALL_MAN_DIR)
 	./chkinst Makefile $(PREFIX) 2>&1
 	./manifest.sh
 ifeq ($(DISPLAY_MANIFEST), 1)
