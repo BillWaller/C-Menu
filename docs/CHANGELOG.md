@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-29T17:40:37-06:00* - FEATURE ADD: New feature: lf now supports options to specify file event types for date-time searches, including access time, birth time, status change time, and modification time. 
+
+*2026-12-29T09:44:12-06:00* - Update CHANGELOG.md 
+
 *2026-12-29T09:42:36-06:00* - FIXES: Reworked date-time entry to include date-time delta with the new -A,--newer_than, and -B,--older_than. Tested with fd as a baseline and found lf had code errors that caused the date-range selection to be incorrect. The new code is now correct and matches fd's behavior. Added documentation and screenshots to reflect the new behavior. Added a new test file to test the new behavior. The new test file is not yet complete, but it works for ad hoc testing. The new test file will be used to test future modifications and distributed with lf source code. Also found a bug in ui_notcurses.c that was causing view to fail with the -Nf (line numbering false) option. Fixed the bug and tested. 
 
 *2026-12-28T17:14:48-06:00* - Update CHANGELOG.md 
