@@ -310,7 +310,8 @@ clean:
 	CMenu.conf manifest.txt manifest.ls perf.* x xx* *.[aeos] *.diff *.so \
 	*.cflow *.gc.. *.out *.1 *.1.gz CMakeFiles cmake_install.cmake \
 	   	CMakeCache.txt CMakefile CMAKE_BUILD_TYPE=Debug gdb.log ui/*.o \
-	ui/ui_conformance_notcurses ui/ui_conformance_ncurses ui_hello ui_visual
+	ui/ui_conformance_notcurses ui/ui_conformance_ncurses ui_hello ui_visual \
+	lf.help lf.debug lf_help lf_debug
 
 helgrind: lf
 	valgrind --tool=helgrind --log-file=helgrind/helgrind.out -s \

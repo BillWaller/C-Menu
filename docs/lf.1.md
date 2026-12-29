@@ -25,7 +25,7 @@ Usage: lf [-ciLSR?V] [-C[ANT]] [-F[ANT]] [-T threads] [-a time] [-b time]
             name] [--xdev=bool] [--re=regex] [--ere=regex] [--sort]
             [--sort_reverse] [--file_log=IE4YNDATSLZX]
             [--disp_log=CIE4YNDAOTSLZX] [--help] [--usage] [--version]
-            [[31mDIRECTORY[0m] [[31mREGULAR EXPRESSION[0m]
+            [DIRECTORY]
 
 # DESCRIPTION
 
@@ -123,11 +123,20 @@ If the "o" argument to "H" is specified, it must be followed by a space
 
 # DATE-RANGES
 
--a list files modified after the specified date-time
--b list files modified before the specified date-time
+-a, --after      list files modified after the specified date-time
+-A, --newer_than list files newer than the specified date-time delta
+-b, --before     list files modified before the specified date-time delta
+-B, --older_than list files older than the specified date-time delta
 
 NOTE: For the purpose of this document, the term date-time will refer to a date, a
 time, or a date and time specified in standard ISO 8601 format:
+
+The date-time delta is the difference between the current time and the time to be used for comparison. The date-time delta is expressed as a number followed by a unit of time. The units of time are:
+
+    y - years
+    d - days
+    h - hours
+    m - minutes
 
 A user may specify only the date, only the time, or both the date and time.
 
@@ -139,12 +148,13 @@ A user may specify only the date, only the time, or both the date and time.
     lf -a 2026-10-08
     lf -a 22:35:00
 
+    lf -A 1h30m
+    lf -B 2y
+
 ```
 
 
-If the date and time are specified, they should be separated by the letter "T".
-The "-" is used to separate year, month, and day, and the ":" is used to separate
-hours, minutes, and seconds.
+If the date-time is specified in ISO 8601 format, the date and time should be separated by the letter "T". The "-" is used to separate year, month, and day, and the ":" is used to separate hours, minutes, and seconds.
 
 AFTER and BEFORE options may be specified in any order. If both options are specified, lf will list files modified after the AFTER date-time and before the BEFORE date-time.
 It is an error to specify a BEFORE date-time that is earlier than the AFTER date-time.
@@ -260,6 +270,14 @@ the following command:
     specified directory. By default, lf includes files on all file systems.
 
 # REGULAR EXPRESSIONS
+
+Both of the regular expression options, -r and -e may be specified multiple
+times on the command line. lf will include files that match any of the regular
+expressions specified with the -r option and exclude files that match any of the
+regular expressions specified with the -e option.
+
+While multiple regular expressions may be specified as compound expressions, it
+may be more intuitive to specify multiple regular expressions with multiple -r or -e options. Either method is valid, and will produce the same results.
 
 -r, --re=Regular expression to search for
 
@@ -516,13 +534,15 @@ lf can do the same thing, with the following command:
 lf -DBO
 ```
 
-The "-D" option tells lf to display error messages.
-The "B" argument to the "-D" option tells lf to display error messages about broken symbolic links.
-The "O" argument to the "-D" option tells lf to display only files with errors,
-and because the "B" option is specified, only broken symbolic links will be displayed.
+The "-D" option controls the display of error messages.
+The "B" argument to the "-D" option displays error messages when encountering broken symbolic links.
+The "O" argument to the "-D" option displays only files with errors,
+and because the "B" option is specified, only broken symbolic links will be listed.
 
-The following directory contains badlink1, and badlink2, which are broken
-symbolic links, and cyclic, which is a symbolic link that points to its parent.
+The following directory contains badlink1, and badlink2, are symbolic links to non-existent files, and cyclic, which is a symbolic link to to its parent, lftest.
+
+With no options, lf lists all files in the lftest directory, including the
+broken and cyclic symbolic links.
 
 ```bash
 bill@bw1(1)src▶./lf lftest
@@ -530,6 +550,9 @@ lftest/badlink1
 lftest/badlink2
 lftest/cyclic
 ```
+
+The -DB option does the same thing, but prints error messages about broken
+symbolic links to the standard error stream, so it can be captured separately.
 
 ```bash
 bill@bw1(1)src▶./lf -DB lftest
@@ -540,7 +563,8 @@ lftest/badlink2
 lftest/cyclic/
 ```
 
-With the -DB option, lf prints error messages about the broken symbolic links, and lists the broken links and the cyclic link.
+
+With the -DBO option, lf only lists the members of lftest that are broken symbolic links. This output is suitable for input to an xarg command or a script.
 
 ```bash
 bill@bw1(1)src▶./lf -DBO lftest
@@ -548,7 +572,7 @@ lftest/badlink1
 lftest/badlink2
 ```
 
-But, with the -DBO option, lf prints only the broken symbolic links, and does not print any error messages or the cyclic link.
+But, with the -DYO option, lf prints only the broken symbolic links.
 
 ```bash
 bill@bw1(1)src▶./lf -DYO lftest
@@ -563,7 +587,21 @@ lf -L -DBO /usr/lib64
 /usr/lib64/abiword-3.0/liburing-ffi.so
 ```
 
-Now, here's something you can't do with find or fd. You can use lf to list all cyclic symbolic links in a directory tree.
+Now, here's something you can't do with find or fd. You can search for cyclic symbolic links in a directory tree at nearly full speed.
+
+Well, you can actually do something similar, but it is neither easy, nor fast, nor pretty. These workarounds rely on the stat function call to return an ELOOP error. That works by repeatedly attempting to dereferencing the links until the count of attempts exceeds the maximum number of symbolic links allowed. Perhaps Linus will see fit to remedy that some day.
+
+The following command lists all cyclic symbolic links in the ./lf_test_dir directory tree:
+
+```bash
+find -L ./lf_test_dir 2>&1 | grep -E "loop|Too many levels"
+find: File system loop detected; the following directory is part of the cycle: ‘./lf_test_dir/link_to_parent’
+```
+
+```bash
+fd -H -I -L --show-errors '^$' ./lf_test_dir 2>&1 | grep -E "loop|Too many levels"
+[fd error]: File system loop found: ./lf_test_dir/link_to_parent points to an ancestor ./lf_test_dir
+```
 
 The following command lists all files in the lftest directory, and prints an
 error message to standard error about the cyclic link. The other two files in
@@ -643,6 +681,13 @@ needed.
 List all files in the current directory and its subdirectories that have a .txt extension:
 
     lf -r '.*\.txt$'
+
+List all files in the current directory and its subdirectories that have a .txt
+or a .md extension.
+
+    lf -r '.*\.(txt|md)$'
+
+    lf -r '\.txt$' -r '\.md$'
 
 List all C source files in the /usr/src directory that were modified after January 1, 2025:
 

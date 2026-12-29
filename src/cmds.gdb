@@ -1,2 +1,2 @@
-b pick_engine.c:924
+b ui_notcurses.c:ui_surface_addpad
 run

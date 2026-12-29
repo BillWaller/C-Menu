@@ -381,7 +381,8 @@ int ui_surface_addpad(UiSurface *s, ss_t pad, ss_t win, uint lines, uint cols, u
     if (!hidden) {
         ncplane_move_above(s->mplane[pad], s->mplane[VIEWPORT]);
         // PAD sits right on top of its background
-        ncplane_move_above(s->mplane[LNNO], s->mplane[pad]);
+        if (s->mplane[LNNO] != NULL)
+            ncplane_move_above(s->mplane[LNNO], s->mplane[pad]);
         // Line numbers sit above PAD, clipping it on the left
         ncplane_move_above(s->mplane[CMDLN], s->mplane[pad]);
         // Command line sits above PAD, clipping it on the bottom
