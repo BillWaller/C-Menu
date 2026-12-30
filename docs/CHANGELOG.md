@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-30T06:48:14-06:00* - DOCUMENTATION UPDATE: Before recent commits, the lf manual page stated: "A regular expression may be specified as the second non-option positional argument on the command line or as an argument to the -r option."  That is no longer true. Regular expressions must now be specified as arguments to the -r or -e options.  This commit updates the manual page to reflect this change. 
+
+*2026-12-29T22:09:59-06:00* - Update CHANGELOG.md 
+
 *2026-12-29T22:09:15-06:00* - FEATURE ADD: lf date-range / file event type selection options. 
 
 *2026-12-29T17:43:15-06:00* - Update CHANGELOG.md 
