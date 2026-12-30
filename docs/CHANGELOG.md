@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-29T22:09:15-06:00* - FEATURE ADD: lf date-range / file event type selection options. 
+
+*2026-12-29T17:43:15-06:00* - Update CHANGELOG.md 
+
 *2026-12-29T17:40:37-06:00* - FEATURE ADD: New feature: lf now supports options to specify file event types for date-time searches, including access time, birth time, status change time, and modification time. 
 
 *2026-12-29T09:44:12-06:00* - Update CHANGELOG.md 
