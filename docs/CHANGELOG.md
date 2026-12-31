@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-31T05:03:18-06:00* - DOCUMENTATION UPDATES 
+
+*2026-12-30T11:06:14-06:00* - Update CHANGELOG.md 
+
 *2026-12-30T11:06:04-06:00* - FIXES: A last-minute change before the previous commit created a bug in the date-time selection logic that caused it not to function properly. That has been fixed and we are continuing our testing. We are not only looking for bugs, but the differences in implementations that will affect the way the three finders can be used. 
 
 *2026-12-30T06:56:26-06:00* - Update CHANGELOG.md 
