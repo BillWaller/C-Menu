@@ -1,4 +1,4 @@
-![lf A New Lightning Fast File Finder](../screenshots/lf_banner.png)
+![lf A New Lightning Fast File Finder](screenshots/lf_banner.png)
 
 
 <!-- mtoc-start -->
@@ -45,6 +45,8 @@
   * [Comparative Executable Sizes](#comparative-executable-sizes)
     * [Find](#find)
     * [fd](#fd)
+  * [Known Differences Between Find and Lf](#known-differences-between-find-and-lf)
+  * [lf as a File System Diagnostic](#lf-as-a-file-system-diagnostic)
   * [For Advanced Developers](#for-advanced-developers)
     * [lf Memory and Thread Safety](#lf-memory-and-thread-safety)
     * [-fsanitize=thread and -fsanitize=address](#-fsanitizethread-and--fsanitizeaddress)
@@ -168,7 +170,7 @@ lf [option ...] [path] | xargs [option ...] [command] [initial-argument ...]
 Below, find and lf produce identical information, though they do look different.
 Find is on the left, and lf (bordered in red) is on the right.
 
-![find vs lf](../screenshots/lf_find.png)
+![find vs lf](screenshots/lf_find.png)
 
 A simple lf command on a small subdirectory.
 
@@ -179,11 +181,11 @@ A simple lf command on a small subdirectory.
     lf -C -S
 ```
 
-![lf Screenshot](../screenshots/lf_dircolors.png)
+![lf Screenshot](screenshots/lf_dircolors.png)
 
 ### lf with Xargs
 
-![lf long form](../screenshots/lf_dircolors2.png)
+![lf long form](screenshots/lf_dircolors2.png)
 
 ### lf as Pick input
 
@@ -205,7 +207,7 @@ This pick command displays lf output in pick window, and a preview of each file 
 
 #### lf and Pick with Rustlings Exercises
 
-![lf Rustlings Exercises](../screenshots/rustlings-a2.png)
+![lf Rustlings Exercises](screenshots/rustlings-a2.png)
 
 
 #### lf and Pick with Gimp
@@ -217,7 +219,7 @@ a pick window previews each file in a separate window as you move the selector b
 !pick -S "lf -S photos -d3" -v -n 1 -T "Mixed Files" -c "gimp %%"
 ```
 
-![lf with pick](../screenshots/View_Photos.png)
+![lf with pick](screenshots/View_Photos.png)
 
 ## lf Help
 
@@ -227,7 +229,7 @@ The following is the output of the lf help command in C-Menu View:
     lf --help
 ```
 
-![lf help Screenshot](../screenshots/lf_help.png)
+![lf help Screenshot](screenshots/lf_help.png)
 
 [lf manual page](docs/lf.1.md)
 
@@ -386,6 +388,66 @@ This is the one thing about fd that is a little surprising. Notice that the fd e
 
 Don't get me wrong. I read the Rust book and worked all of the Rustlings exercises more than once. I have written several programs from scratch in Rust. Rust is a great language, but in its present state, it is not ideal for low-level system engineering applications such as file finders. One needs only to extrapolate the size of a Linux Kernel written in Rust to see that.
 
+## Known Differences Between Find and Lf
+
+The following is actual output from find and lf on a small directory tree.
+Notice in test cases that the lf output is identical to the find output, except
+in cases 5 and 6, where lf reports the cyclic symbolic links, loop_a and loop_b,
+while find does not. We will not attempt to analyze the apparent discrepancy in
+the find implementation, nor will we imitate it. loop_a and loop_b are cyclic
+symbolic links and lf reports them as such, while find does not. We think you
+will find that useful, if not comforting.
+
+```
+1. . -mindepth 1 -xtype f                 | 1. -xf
+./link_to_file                            | link_to_file
+./link_to_link_to_file                    | link_to_link_to_file
+./real_dir/nested_file                    | real_dir/nested_file
+./real_file                               | real_file
+----------------------------------------- | -----------------------
+2. . -mindepth 1 -xtype d                 | 2. -xd
+./link_to_dir                             | link_to_dir/
+./real_dir                                | real_dir/
+----------------------------------------- | -----------------------
+3. . -mindepth 1 -xtype l                 | 3. -xl
+./broken_link                             | broken_link
+./loop_a                                  | loop_a
+./loop_b                                  | loop_b
+----------------------------------------- | -----------------------
+4. . -mindepth 1 ( -xtype f -o -xtype d ) | 4. -xfd
+./link_to_dir                             | link_to_dir/
+./link_to_file                            | link_to_file
+./link_to_link_to_file                    | link_to_link_to_file
+./real_dir                                | real_dir/
+./real_dir/nested_file                    | real_dir/nested_file
+./real_file                               | real_file
+----------------------------------------- | -----------------------
+5. -L . -mindepth 1 -type l               | 5. -L -tl
+./broken_link                             | broken_link
+                                          | loop_a
+                                          | loop_b
+----------------------------------------- | -----------------------
+6. -L . -mindepth 1 -xtype l              | 6. -L -xl
+./broken_link                             | broken_link
+./link_to_dir                             | link_to_dir/
+./link_to_file                            | link_to_file
+./link_to_link_to_file                    | link_to_link_to_file
+                                          | loop_a
+                                          | loop_b
+----------------------------------------- | -----------------------
+```
+
+## lf as a File System Diagnostic
+
+The lf -D option is a powerful tool for diagnosing file system issues. It has 14
+different arguments that can be used to analyze performance and find problems.
+For example, if you want a list of all broken symbolic links in a directory tree, you would use -DBO, which can be read as, Display (-D), Broken Links (B), and Only (O).
+To get a list of all cyclic symbolic links, you would use -DYO. The Y means
+report cyclic symbolic links. You can also use multiple arguments with -D, such
+as -DBYO to display broken and cyclic symbolic links. 
+
+![lf as a File System Diagnostic](screenshots/lf_fs_diag.png)
+
 ## For Advanced Developers
 
 - To build a Debug variant, toggle the build flag: 
@@ -483,7 +545,7 @@ total      194 (2 x 97)
 
 ### Logging
 
-![lf3 logging](../screenshots/lf_log.png)
+![lf3 logging](screenshots/lf_log.png)
 
 Above is a screenshot of an lf debugging log in view. Notice that it uses a "Coders Timestamp" instead of the usual ISO_8601 timestamp. The Coders Timestamp is a pair of 64-bit integers that represent the number of milliseconds, microseconds, and nanoseconds elapsed since the program was started as well as an interval timer to track time between log entries. It is used for high-resolution timing and logging in lf, and it provides a far more precise measure of time than the standard ISO_8601 format. Most importantly, it contains meaningful information for developers who are debugging and profiling the performance of lf.
 
