@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2026-12-31T21:37:11-06:00* - DOCUMENTATION UPDATES 
+
+*2026-12-31T21:35:17-06:00* - Update CHANGELOG.md 
+
 *2026-12-31T21:25:21-06:00* - UPGRADE: Replaced fstatat() calls in lf.c with statx() to provide additional functionality and improved performance. The statx() system call was used in the date-time range options to allow selection by Access time, Change time, Birth time, and Modification time. We had to use statx() instead of fstatat() to get the birth time of files, and because they use different structures, we were not able to use the cached results of fstatat() calls. We also revamped the implementation of the -x, --xtype option to use statx() instead of fstatat(). 
 
 *2026-12-31T05:03:30-06:00* - Update CHANGELOG.md 
