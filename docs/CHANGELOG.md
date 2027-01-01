@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2027-01-01T15:38:16-06:00* - FIXES: General clean-up of the lf.c finder (tree walker) and the lf test scripts. 
+
+*2026-12-31T21:37:20-06:00* - Update CHANGELOG.md 
+
 *2026-12-31T21:37:11-06:00* - DOCUMENTATION UPDATES 
 
 *2026-12-31T21:35:17-06:00* - Update CHANGELOG.md 
