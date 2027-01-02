@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2027-01-01T20:19:28-06:00* - FEATURE UPGRADE: Hardened the -U, Unlink (delete) option to prevent TOCTOU vulnerabilities. The -U option now checks if the file is a symbolic link before unlinking it, and will refuse to unlink symbolic links. This prevents attackers from exploiting the time-of-check to time-of-use (TOCTOU) vulnerability by replacing the file with a symbolic link after the check but before the unlink operation. 
+
+*2027-01-01T15:39:17-06:00* - Update CHANGELOG.md 
+
 *2027-01-01T15:38:16-06:00* - FIXES: General clean-up of the lf.c finder (tree walker) and the lf test scripts. 
 
 *2026-12-31T21:37:20-06:00* - Update CHANGELOG.md 
