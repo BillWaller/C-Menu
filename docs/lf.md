@@ -1,4 +1,4 @@
-![lf A New Lightning Fast File Finder](screenshots/lf_banner.png)
+![lf A New Lightning Fast File Finder](../screenshots/lf_banner.png)
 
 
 <!-- mtoc-start -->
@@ -170,7 +170,7 @@ lf [option ...] [path] | xargs [option ...] [command] [initial-argument ...]
 Below, find and lf produce identical information, though they do look different.
 Find is on the left, and lf (bordered in red) is on the right.
 
-![find vs lf](screenshots/lf_find.png)
+![find vs lf](../screenshots/lf_find.png)
 
 A simple lf command on a small subdirectory.
 
@@ -181,11 +181,11 @@ A simple lf command on a small subdirectory.
     lf -C -S
 ```
 
-![lf Screenshot](screenshots/lf_dircolors.png)
+![lf Screenshot](../screenshots/lf_dircolors.png)
 
 ### lf with Xargs
 
-![lf long form](screenshots/lf_dircolors2.png)
+![lf long form](../screenshots/lf_dircolors2.png)
 
 ### lf as Pick input
 
@@ -207,7 +207,7 @@ This pick command displays lf output in pick window, and a preview of each file 
 
 #### lf and Pick with Rustlings Exercises
 
-![lf Rustlings Exercises](screenshots/rustlings-a2.png)
+![lf Rustlings Exercises](../screenshots/rustlings-a2.png)
 
 
 #### lf and Pick with Gimp
@@ -219,7 +219,7 @@ a pick window previews each file in a separate window as you move the selector b
 !pick -S "lf -S photos -d3" -v -n 1 -T "Mixed Files" -c "gimp %%"
 ```
 
-![lf with pick](screenshots/View_Photos.png)
+![lf with pick](../screenshots/View_Photos.png)
 
 ## lf Help
 
@@ -229,7 +229,7 @@ The following is the output of the lf help command in C-Menu View:
     lf --help
 ```
 
-![lf help Screenshot](screenshots/lf_help.png)
+![lf help Screenshot](../screenshots/lf_help.png)
 
 [lf manual page](docs/lf.1.md)
 
@@ -446,7 +446,7 @@ To get a list of all cyclic symbolic links, you would use -DYO. The Y means
 report cyclic symbolic links. You can also use multiple arguments with -D, such
 as -DBYO to display broken and cyclic symbolic links. 
 
-![lf as a File System Diagnostic](screenshots/lf_fs_diag.png)
+![lf as a File System Diagnostic](../screenshots/lf_fs_diag.png)
 
 ## For Advanced Developers
 
@@ -545,7 +545,7 @@ total      194 (2 x 97)
 
 ### Logging
 
-![lf3 logging](screenshots/lf_log.png)
+![lf3 logging](../screenshots/lf_log.png)
 
 Above is a screenshot of an lf debugging log in view. Notice that it uses a "Coders Timestamp" instead of the usual ISO_8601 timestamp. The Coders Timestamp is a pair of 64-bit integers that represent the number of milliseconds, microseconds, and nanoseconds elapsed since the program was started as well as an interval timer to track time between log entries. It is used for high-resolution timing and logging in lf, and it provides a far more precise measure of time than the standard ISO_8601 format. Most importantly, it contains meaningful information for developers who are debugging and profiling the performance of lf.
 
