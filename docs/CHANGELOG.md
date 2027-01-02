@@ -2,6 +2,10 @@
 
 ## C-Menu-0.2.9
 
+*2027-01-01T20:27:38-06:00* - DOCUMENTATION UPDATES 
+
+*2027-01-01T20:20:00-06:00* - Update CHANGELOG.md 
+
 *2027-01-01T20:19:28-06:00* - FEATURE UPGRADE: Hardened the -U, Unlink (delete) option to prevent TOCTOU vulnerabilities. The -U option now checks if the file is a symbolic link before unlinking it, and will refuse to unlink symbolic links. This prevents attackers from exploiting the time-of-check to time-of-use (TOCTOU) vulnerability by replacing the file with a symbolic link after the check but before the unlink operation. 
 
 *2027-01-01T15:39:17-06:00* - Update CHANGELOG.md 
